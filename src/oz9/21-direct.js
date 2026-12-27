@@ -2,7 +2,7 @@
 (() => {
   /* episode: [[toestand, beloning, volgende], …] */
   const EP = [[['A', 0, 'B'], ['B', 2, 'G']], [['A', 1, 'G']], [['A', 0, 'B'], ['B', 4, 'G']], [['A', -2, 'G']], [['C', 0, 'B'], ['B', 2, 'G']]], g = .5;
-  const pad = (e, nu = -1) => `<span class="episode">${e.map(([s, r, t], i) => `<span class="${i === nu ? 'nu' : ''}">${s}</span><i>${komma(r)}</i>${i === e.length - 1 ? `<span>${t}</span>` : ''}`).join('')}</span>`;
+  const pad = (e, nu = -1, eerste = null) => `<span class="episode">${e.map(([s, r, t], i) => `<span class="${i === nu ? 'nu' : ''}"${naarStap(eerste === null ? null : eerste + i)}>${s}</span><i>${komma(r)}</i>${i === e.length - 1 ? `<span>${t}</span>` : ''}`).join('')}</span>`;
   const opbrengst = (e, s) => { const i = e.findIndex(x => x[0] === s); return i < 0 ? null : e.slice(i).reduce((t, x, k) => t + g ** k * x[1], 0); };
   function direct(root) {
     vak(root, 'Opgave', '<p>De agent volgt een vast beleid. Het getal op elke pijl is de beloning. γ = 0,5. Bij <b>directe evaluatie</b> kijk je per bezoek aan een toestand hoeveel er daarna binnenkwam. De schatting <b>U</b> is het gemiddelde daarvan.</p>');
@@ -26,8 +26,8 @@
     const toon = v => { inst.a = v.a; if (w) zet(); };
     regelaars(k, [['a', 'α (leersnelheid)', .1, 1, .1, .5]], toon);
     w = wissel(add(root, '<div class="blad"></div>'));
-    const zet = () => w.zet(v => { const S = loop([...inst.v].map(Number), inst.a); return stapblad(v, S.map((s, i) => ({ t: i ? `Van <b>${s.s}</b> naar ${s.t}, met beloning ${s.r}. Het doel is ${s.r} + 0,5 · ${komma(s.ut)} = <b>${komma(s.doel)}</b>.<br><code style="white-space:normal">U(${s.s}) = ${komma(s.oud)} + ${komma(inst.a)} · (${komma(s.doel)} − ${komma(s.oud)}) = <b>${komma(s.U[s.s])}</b></code>${i === S.length - 1 ? `<br><b>Klaar:</b> U(A) = ${komma(s.U.A)} en U(B) = ${komma(s.U.B)}.` : ''}` : 'Alle schattingen staan op 0.', soort: i === S.length - 1 ? 'goed' : '',
-      fig: `<h2>Episodes</h2><div class="eps">${[...inst.v].map(n => pad(EP[n - 1], +n === s.n ? s.i : -1)).join('')}</div>`, rest: tabel(['Na stap', 'U(A)', 'U(B)'], S.slice(0, i + 1).map((q, j) => [j ? `${q.s} → ${q.t}` : 'start', [komma(q.U.A), j && q.s === 'A' ? 'nu' : ''], [komma(q.U.B), q.s === 'B' ? 'nu' : '']]), { cls: 'smal' }) })), { min: 130 }); });
+    const zet = () => w.zet(v => { const S = loop([...inst.v].map(Number), inst.a); return stapblad(v, S.map((s, i) => ({ t: i ? `Van <b>${s.s}</b> naar ${s.t}, met beloning ${s.r}. Het doel is ${s.r} + 0,5 · ${komma(s.ut)} = <b>${komma(s.doel)}</b>.<br><code style="white-space:normal">U(${s.s}) = ${komma(s.oud)} + ${komma(inst.a)} · (${komma(s.doel)} − ${komma(s.oud)}) = <b>${komma(s.U[s.s])}</b></code>${i === S.length - 1 ? `<br><b>Klaar:</b> U(A) = ${komma(s.U.A)} en U(B) = ${komma(s.U.B)}.` : ''}` : 'Alle schattingen staan op 0. Klik op een toestand om naar die stap te gaan.', soort: i === S.length - 1 ? 'goed' : '',
+      fig: `<h2>Episodes</h2><div class="eps">${[...inst.v].map((n, j) => pad(EP[n - 1], +n === s.n ? s.i : -1, 1 + [...inst.v].slice(0, j).reduce((t, m) => t + EP[m - 1].length, 0))).join('')}</div>`, rest: tabel(['Na stap', 'U(A)', 'U(B)'], S.map((q, j) => [j ? `${q.s} → ${q.t}` : 'start', ...['A', 'B'].map(x => j > i ? '·' : [komma(q.U[x]), j && q.s === x ? 'nu' : ''])]), { cls: 'smal', stap: j => j }) })), { min: 130 }); });
     zet();
     vragen(root, 'Vergelijk met directe evaluatie', [
       ['Directe evaluatie gaf U(A) = 1,33 en U(B) = 3. Waarom is TD lager?', 'Met een vaste α = 0,5 is TD een voortschrijdend gemiddelde dat bij 0 begint. Na twee metingen (2 en 4) zit U(B) nog dicht bij de start.'],

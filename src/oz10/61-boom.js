@@ -6,16 +6,19 @@
   function bouw(root) {
     let pad = '';
     vak(root, 'Opgave', '<p>CART en CANE zijn positief. TART, CANT en TIRE zijn negatief. In elke knoop mag je naar <b>één letter</b> kijken. Kies telkens de letter waarmee je de meeste woorden juist indeelt (greedy). In een tak voorspel je wat daar het vaakst voorkomt.</p>');
-    const k = add(root, '<section class="vak"></section>'), z = add(root, '<div class="blad"></div>');
-    const toon = i => {
-      const L = pad ? W.filter(w => w[0][0] === pad) : W, S = [0, 1, 2, 3].map(j => score(L, j)), m = Math.max(...S), basis = juist(L);
-      z.innerHTML = `<section class="vak"><h2>Splits op de ${NR[i]} letter: ${S[i]} van ${L.length} juist</h2><div class="takken">${split(L, i).map(([c, g]) => `<div class="tak"><b class="letter">${c}</b><div class="rij">${g.map(w => woord(w, i)).join('')}</div><p>Voorspel <b>${g.filter(w => w[1]).length > g.length / 2 ? '+' : g.filter(w => w[1]).length === g.length / 2 ? 'om het even' : '−'}</b>: ${juist(g)} van ${g.length} juist.</p></div>`).join('')}</div></section>
-      <section class="vak"><h2>Vergelijk</h2>${tabel(['Letter', 'Juist'], S.map((s, j) => [NR[j], [`${s} / ${L.length}`, s === m ? 'ok' : '']]), { cls: 'smal', rij: j => j === i ? 'hier' : '' })}<p style="margin-top:10px">${!pad ? 'De <b>eerste letter</b> is de beste: enkel CANT staat dan nog fout.' : pad === 'C' ? `Zonder verder te splitsen heb je hier al ${basis} van 3 juist. <b>Geen enkele letter doet beter</b>: CANT verschilt met één letter van CART en met één van CANE, maar nergens van allebei tegelijk. Je stopt.` : 'Beide woorden zijn negatief. <b>Alles is al juist</b>, dus je stopt.'}</p></section>`;
+    const t = add(root, `<section class="vak spel">${spelkop('Kies een letter')}<div data-r></div><div class="bericht" role="status"></div><div data-t></div></section>`);
+    const stand = { '': {}, C: {}, T: {} }; let letter = null;
+    const slot = { '': 'De <b>eerste letter</b> is de beste: enkel CANT staat dan nog fout.', C: 'Zonder te splitsen heb je hier al 2 van 3 juist. <b>Geen enkele letter doet beter</b>, dus je stopt.', T: 'Beide woorden zijn negatief. <b>Alles is al juist</b>, dus je stopt.' };
+    const teken = () => {
+      const L = pad ? W.filter(w => w[0][0] === pad) : W, S = stand[pad], n = Object.keys(S).length, m = Math.max(...Object.values(S)), f = document.activeElement?.dataset?.l;
+      $('[data-r]', t).innerHTML = `<div class="schuif"><table class="woorden"><tr>${NR.map((r, i) => `<th scope="col"><button type="button" data-l="${i}" class="${i === letter ? 'gekozen' : ''}" aria-pressed="${i === letter}">${r}</button></th>`).join('')}<th></th></tr>${L.map(([w, p]) => `<tr>${[...w].map((c, i) => `<td class="${i === letter ? 'nu' : ''}">${c}</td>`).join('')}<td class="${p ? 'ok' : 'mis'}">${p ? '+' : '−'}</td></tr>`).join('')}<tr>${NR.map((_, i) => `<td class="${i in S ? n === 4 && S[i] === m ? 'ok' : '' : 'dof'}">${i in S ? `${S[i]}/${L.length}` : '?'}</td>`).join('')}<td class="dof">juist</td></tr></table></div>`;
+      if (f !== undefined) $(`[data-l="${f}"]`, t)?.focus();
+      meld(t, n === 4 ? 'goed' : '', n === 4 ? slot[pad] : letter === null ? 'Klik bovenaan op een letter om daarop te splitsen.' : `De ${NR[letter]} letter geeft ${S[letter]} van ${L.length} juist. Probeer ook de andere.`, '', `${n} van 4 geprobeerd`);
+      $('[data-t]', t).innerHTML = letter === null ? '' : `<div class="takken">${split(L, letter).map(([c, g]) => `<div class="tak"><b class="letter">${c}</b><div class="rij">${g.map(w => woord(w, letter)).join('')}</div><p>Voorspel <b>${g.filter(w => w[1]).length > g.length / 2 ? '+' : g.filter(w => w[1]).length === g.length / 2 ? 'om het even' : '−'}</b>: ${juist(g)} van ${g.length} juist.</p></div>`).join('')}</div>`;
     };
-    let rol = 0; const r1 = add(k, '<div class="rij" style="margin-bottom:8px"><span style="min-width:60px">Knoop</span></div>'), r2 = add(k, '<div class="rij"><span style="min-width:60px">Letter</span></div>');
-    keuze(r1, 'Knoop', [['', 'Wortel'], ['C', 'Tak C'], ['T', 'Tak T']], '', v => { pad = v; toon(rol); });
-    keuze(r2, 'Letter', NR.map((n, i) => [i, `${n} letter`]), 0, v => { rol = +v; toon(rol); });
-    vak(root, 'De boom', `<div class="takken"><div class="tak"><b class="letter">C</b><p>Voorspel <b>+</b></p><div class="rij">${W.filter(w => w[0][0] === 'C').map(w => woord(w, 0)).join('')}</div></div><div class="tak"><b class="letter">T</b><p>Voorspel <b>−</b></p><div class="rij">${W.filter(w => w[0][0] === 'T').map(w => woord(w, 0)).join('')}</div></div></div><p style="margin-top:10px">Vraag enkel de eerste letter. Dat geeft <b>4 van de 5</b> juist. Een tweede niveau helpt niet.</p>`);
+    keuze($('.spelkop', t), 'Knoop', [['', 'Wortel'], ['C', 'Tak C'], ['T', 'Tak T']], '', v => { pad = v; letter = null; teken(); });
+    t.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; letter = +b.dataset.l; stand[pad][letter] = score(pad ? W.filter(w => w[0][0] === pad) : W, letter); teken(); });
+    vragen(root, 'De boom', [['Hoe ziet de volledige boom eruit?', 'Vraag enkel de <b>eerste letter</b>. Bij C voorspel je +, bij T voorspel je −. Dat geeft <b>4 van de 5</b> juist. Een tweede niveau helpt niet.'], ['Waarom helpt splitsen in tak C niet?', 'CANT verschilt met één letter van CART en met één van CANE, maar nergens van allebei tegelijk.']]);
   }
   registerOpgave({ id: 'oz10-boom', zitting: 10, nr: '6', titel: 'Beslissingsboom', tabs: [{ id: 'splitsen', titel: 'Splitsen', bouw }] });
   registerOpgave({ id: 'oz10-netwerk', zitting: 10, nr: '7', titel: 'Neuraal netwerk', tabs: [{ id: 'speeltuin', titel: 'Speeltuin', bouw: speeltuin }] });

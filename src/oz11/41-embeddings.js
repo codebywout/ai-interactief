@@ -4,11 +4,15 @@
   const buren = (z, i) => z.map((_, j) => j).filter(j => j !== i && Math.abs(j - i) <= 2), tel = (w, k) => Z.reduce((s, z) => s + z.reduce((t, x, i) => t + (x.toLowerCase() === w ? buren(z, i).filter(j => z[j].toLowerCase() === k).length : 0), 0), 0);
   const cos = (a, b) => (a[0] * b[0] + a[1] * b[1]) / Math.hypot(...a) / Math.hypot(...b), V = Object.fromEntries(D.map(w => [w, [tel(w, 'saw'), tel(w, 'hear')]]));
   function tellen(root) {
-    const k = vak(root, '1. Tel de buren', `${ZELF}<p>Woorden met gelijkaardige buren betekenen vaak iets gelijkaardigs. Tel daarom voor elk woord welke woorden er hoogstens <b>twee plaatsen</b> van af staan.</p>`), z = add(root, '<section class="vak"></section>'), t = add(root, '<section class="vak"></section>');
-    keuze(k, 'Woord', D.map(w => [w, w]), 'man', w => {
-      z.innerHTML = `<h2>Buren van “${w}”</h2><div class="twee">${[Z.slice(0, 5), Z.slice(5)].map(h => `<div>${h.map(s => { const c = s.findIndex(x => x.toLowerCase() === w), b = c < 0 ? [] : buren(s, c); return `<p class="zin">${s.map((x, j) => `<span class="${j === c ? 'dit' : b.includes(j) ? 'volgt' : ''}">${x}</span>`).join(' ')}</p>`; }).join('')}</div>`).join('')}</div>`;
-      t.innerHTML = `<h2>De tellingen</h2>${tabel(['', ...K.map(x => x === 'i' ? 'I' : x)], D.map(d => [`<b>${d}</b>`, ...K.map(x => [tel(d, x), x === 'saw' || x === 'hear' ? 'nu' : ''])]), { rij: i => D[i] === w ? 'hier' : '' })}<p style="margin-top:8px">Elke rij is een <b>vector</b> die het woord voorstelt: een embedding. Hieronder gebruiken we enkel “saw” en “hear”. Leestekens tellen niet als woord.</p>`;
-    });
+    vak(root, '1. Tel de buren', `${ZELF}<p>Woorden met gelijkaardige buren betekenen vaak iets gelijkaardigs. Tel daarom voor elk woord welke woorden er hoogstens <b>twee plaatsen</b> van af staan.</p>`);
+    const z = add(root, '<section class="vak"></section>'), t = add(root, '<section class="vak"></section>');
+    let w = 'man';
+    const teken = () => {
+      z.innerHTML = `<h2>Klik op man, ring of bell</h2><div class="twee">${[Z.slice(0, 5), Z.slice(5)].map(h => `<div>${h.map(s => { const c = s.findIndex(x => x.toLowerCase() === w), b = c < 0 ? [] : buren(s, c); return `<p class="zin">${s.map((x, j) => { const l = x.toLowerCase(), cls = j === c ? 'dit' : b.includes(j) ? 'volgt' : ''; return D.includes(l) ? `<button type="button" data-w="${l}" class="${cls}">${x}</button>` : `<span class="${cls}">${x}</span>`; }).join(' ')}</p>`; }).join('')}</div>`).join('')}</div>`;
+      t.innerHTML = `<h2>De tellingen</h2>${tabel(['', ...K.map(x => x === 'i' ? 'I' : x)], D.map(d => [`<b>${d}</b>`, ...K.map(x => [tel(d, x), x === 'saw' || x === 'hear' ? 'nu' : ''])]), { cls: 'dicht', rij: i => D[i] === w ? 'hier' : '' })}<p style="margin-top:8px">Elke rij is een <b>vector</b> die het woord voorstelt: een embedding. Hierna gebruiken we enkel “saw” en “hear”.</p>`;
+    };
+    z.addEventListener('click', ev => { const b = ev.target.closest('[data-w]'); if (!b) return; const i = [...z.querySelectorAll('[data-w]')].indexOf(b); w = b.dataset.w; teken(); z.querySelectorAll('[data-w]')[i].focus({ preventScroll: true }); });
+    teken();
   }
   function vlak(root) {
     const k = vak(root, '2 en 3. Hoek tussen woorden', '<p>Teken elk woord als pijl, met “saw” horizontaal en “hear” verticaal. Wijzen twee pijlen dezelfde kant op, dan lijken de woorden op elkaar. Dat meet je met de cosinus van de hoek: <code>cos = (a·b) / (|a|·|b|)</code>. Bij 1 is de richting gelijk, bij 0 staan ze loodrecht.</p>'), z = add(root, '<div class="twee"><section class="vak"></section><section class="vak"></section></div>'), u = add(root, '<section class="vak"></section>');

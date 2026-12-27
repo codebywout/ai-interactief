@@ -1,7 +1,7 @@
 /* Opgave 3 · Tekst genereren */
 (() => {
   const W = ['<bos>', 'London', 'hate', 'England', 'live', 'in', 'I', '<eos>'], M = [[0, .15, 0, .15, 0, .2, .5, 0], [0, 0, 0, .35, .05, .45, .05, .1], [0, .5, 0, .5, 0, 0, 0, 0], [0, 0, 0, 0, 0, .2, .05, .75], [0, .1, 0, .1, 0, .6, 0, .2], [0, .45, 0, .4, 0, 0, 0, .15], [0, 0, .25, 0, .7, 0, 0, .05]];
-  const zin = p => p.slice(1).map(i => e(W[i])).join(' ') || '&lt;bos&gt;', T = r => tabel(['', ...W.slice(1).map(e)], M.map((x, i) => [`<b>${e(W[i])}</b>`, ...x.slice(1).map((v, j) => [v ? komma(v) : '·', r.includes(i) ? v === Math.max(...x) ? 'ok' : 'nu' : v ? '' : 'dof'])]));
+  const zin = p => p.slice(1).map(i => e(W[i])).join(' ') || '&lt;bos&gt;', T = r => tabel(['', ...W.slice(1).map(e)], M.map((x, i) => [`<b>${e(W[i])}</b>`, ...x.slice(1).map((v, j) => [v ? komma(v) : '·', r.includes(i) ? v === Math.max(...x) ? 'ok' : 'nu' : v ? '' : 'dof'])]), { cls: 'dicht' });
   function greedy(root) {
     vak(root, 'Opgave', `${ZELF}<p>De tabel geeft de kans op het volgende woord (kolom) na het vorige (rij). <b>Greedy</b> kiest altijd het woord met de hoogste kans.</p>`);
     const p = [0], st = [{ t: 'Begin bij &lt;bos&gt;. Kijk telkens in de rij van het laatste woord.', fig: T([0]) }];

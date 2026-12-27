@@ -43,7 +43,9 @@ function speler(root, aantal, toon, tempo = 2600) {
   };
   addEventListener('keydown', toets);
   pauze(); zet(0);
-  return () => { clearInterval(timer); removeEventListener('keydown', toets); };
+  const uit = () => { clearInterval(timer); removeEventListener('keydown', toets); };
+  uit.naar = n => { pauze(); zet(n); };
+  return uit;
 }
 
 /* Keuzeknoppen naast elkaar. opties: [[waarde, tekst], …] */

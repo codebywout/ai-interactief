@@ -1,41 +1,69 @@
 /* Gedeelde bouwstenen voor oefenzitting 5 en later. */
 const komma = (v, n = 3) => { const r = Math.round(v * 10 ** n) / 10 ** n; return (r || 0).toString().replace('.', ',').replace('-', '−'); };
+const duizend = t => t.replace(/^(\d{2,3})(\d{3})(?=,|$)/, '$1 $2');
 const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
 /* breuk als tekst, vereenvoudigd: 0.75 → 3/4 */
 const alsBreuk = (v, max = 60) => { for (let n = 1; n <= max; n++) { const t = Math.round(v * n); if (Math.abs(v * n - t) < 1e-9) return n === 1 ? `${t}` : `${t}/${n}`.replace('-', '−'); } return komma(v); };
-const tabel = (kop, rijen, { cls = '', rij = () => '' } = {}) => `<div class="schuif"><table class="${cls}">${kop ? `<tr>${kop.map(k => `<th scope="col">${k}</th>`).join('')}</tr>` : ''}${rijen.map((r, i) => `<tr class="${rij(i)}">${r.map(c => Array.isArray(c) ? `<td class="${c[1]}">${c[0]}</td>` : `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+/* maakt een element klikbaar: spring in een stapblad naar stap n */
+const naarStap = n => n === null ? '' : ` data-stap="${n}" tabindex="0"`;
+const tabel = (kop, rijen, { cls = '', rij = () => '', stap = () => null } = {}) => `<div class="schuif"><table class="${cls}">${kop ? `<tr>${kop.map(k => `<th scope="col">${k}</th>`).join('')}</tr>` : ''}${rijen.map((r, i) => `<tr class="${rij(i)}"${naarStap(stap(i))}>${r.map(c => Array.isArray(c) ? `<td class="${c[1]}">${c[0]}</td>` : `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const vak = (root, titel, html) => add(root, `<section class="vak">${titel ? `<h2>${titel}</h2>` : ''}${html}</section>`);
 
 /* Stappenbalk met links een figuur en rechts de uitleg. stap = { t, soort, fig, rest } */
 function stapblad(root, st, { fig, breed = '', min = 100, tempo = 3400 } = {}) {
   const balk = add(root, '<div></div>'), z = add(root, `<div class="zoek ${breed}"><section class="vak" data-fig></section><section class="vak stapkaart"><div class="bericht" style="min-height:${min}px" aria-live="polite"></div><div data-rest></div></section></div>`);
   const b = $('.bericht', z), f = $('[data-fig]', z), r = $('[data-rest]', z);
-  return speler(balk, st.length, i => {
+  /* Hou plaats vrij voor de langste stap, zodat niets verspringt. Onder elkaar enkel voor de tekst. */
+  const meet = () => {
+    const naast = matchMedia('(min-width:1081px)').matches, h = [0, 0, 0];
+    [b, f, r].forEach(x => { x.style.minHeight = ''; }); r.hidden = false;
+    const was = [b.innerHTML, f.innerHTML, r.innerHTML];
+    for (const [i, s] of st.entries()) { b.innerHTML = `<div>${s.t}</div>`; f.innerHTML = s.fig ?? fig(i, s); r.innerHTML = s.rest || ''; [b, f, r].forEach((x, k) => { h[k] = Math.max(h[k], x.offsetHeight); }); }
+    [b, f, r].forEach((x, k) => { x.innerHTML = was[k]; });
+    b.style.minHeight = `${Math.max(h[0], Math.min(min, 72))}px`; if (naast) { f.style.minHeight = `${h[1]}px`; r.style.minHeight = `${h[2]}px`; }
+    r.hidden = !r.innerHTML;
+  };
+  meet();
+  const stop = speler(balk, st.length, i => {
     const s = st[i];
     b.className = `bericht ${s.soort || ''}`; b.innerHTML = `<div>${s.t}</div>`;
     toonBoom(f, s.fig ?? fig(i, s)); r.innerHTML = s.rest || ''; r.hidden = !s.rest;
   }, tempo);
+  z.addEventListener('click', e => { const g = e.target.closest('[data-stap]'); if (g) stop.naar(+g.dataset.stap); });
+  opToets(z, '[data-stap]', g => { const n = g.dataset.stap; stop.naar(+n); $(`[data-stap="${n}"]`, z)?.focus({ preventScroll: true }); });
+  let breedte = innerWidth;
+  const her = () => { if (innerWidth !== breedte) { breedte = innerWidth; meet(); } };
+  addEventListener('resize', her);
+  return () => { stop(); removeEventListener('resize', her); };
 }
 /* Vragen met een uitklapbaar antwoord */
 const vragen = (root, titel, lijst, intro = '') => vak(root, titel, `${intro ? `<p>${intro}</p>` : ''}${lijst.map(([v, a]) => `<details><summary>${v}</summary><p>${a}</p></details>`).join('')}`);
 
 /* Kaart met keuzeknoppen en meteen feedback. items: [{ v, opties: [[tekst, uitleg]], juist }] */
 function quiz(root, titel, items, intro = '') {
-  const el = vak(root, titel, `${intro ? `<p>${intro}</p>` : ''}${items.map((q, i) => `<div class="vraagje" data-q="${i}"><p><b>${q.v}</b></p><div class="rij">${q.opties.map((o, j) => `<button type="button" data-j="${j}">${o[0]}</button>`).join('')}</div><div class="bericht" role="status" hidden></div></div>`).join('')}`);
+  const el = vak(root, '', `${spelkop(titel, `<span class="zacht" data-score>0 van ${items.length} juist</span>`)}${intro ? `<p>${intro}</p>` : ''}${items.map((q, i) => `<div class="vraagje" data-q="${i}"><p><b>${q.v}</b></p><div class="rij">${q.opties.map((o, j) => `<button type="button" data-j="${j}">${o[0]}</button>`).join('')}</div><div class="bericht" role="status" hidden></div></div>`).join('')}`);
   el.addEventListener('click', e => {
     const k = e.target.closest('[data-j]'); if (!k) return;
     const w = k.closest('[data-q]'), q = items[w.dataset.q], j = +k.dataset.j, ok = j === q.juist, b = $('.bericht', w);
     w.querySelectorAll('[data-j]').forEach(x => { x.className = x === k ? (ok ? 'juist' : 'fout') : ''; });
     b.hidden = false; b.className = `bericht ${ok ? 'goed' : 'laat'}`; b.innerHTML = `<div><b>${ok ? 'Juist.' : 'Niet juist.'}</b> ${q.opties[j][1] || q.uitleg || ''}</div>`;
+    $('[data-score]', el).textContent = `${el.querySelectorAll('.juist').length} van ${items.length} juist`;
   });
   return el;
 }
 /* Schuifregelaars. defs: [[sleutel, label, min, max, stap, begin]]; geeft { v, zet } en roept toon(v) op bij elke wijziging. */
 function regelaars(root, defs, toon, n = 2) {
-  const v = {}, el = add(root, `<div class="regelaars ruim">${defs.map(([k, l, a, b, s, w]) => { v[k] = w; return `<label for="r-${k}">${l}</label><input id="r-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${w}" data-k="${k}"><output>${komma(w, n)}</output>`; }).join('')}</div>`);
-  const vers = () => el.querySelectorAll('input').forEach(x => { x.nextElementSibling.textContent = komma(v[x.dataset.k], n); });
+  const v = {}, el = add(root, `<div class="regelaars ruim">${defs.map(([k, l, a, b, s, w]) => { v[k] = w; return `<label for="r-${k}">${l}</label><input id="r-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${w}" data-k="${k}"><output>${duizend(komma(w, n))}</output>`; }).join('')}</div>`);
+  const vers = () => el.querySelectorAll('input').forEach(x => { x.nextElementSibling.textContent = duizend(komma(v[x.dataset.k], n)); });
   el.addEventListener('input', e => { v[e.target.dataset.k] = +e.target.value; vers(); toon(v); });
   return { v, el, zet(w) { Object.assign(v, w); el.querySelectorAll('input').forEach(x => { x.value = v[x.dataset.k]; }); vers(); toon(v); } };
+}
+/* Knoppen met vaste waarden voor schuifregelaars; de knop die overeenkomt, licht op. lijst: [[tekst, { sleutel: waarde }]] */
+function voorbeelden(root, r, lijst) {
+  const el = add(root, `<div class="rij" style="margin-top:10px">${lijst.map(([t], i) => `<button type="button" data-i="${i}">${t}</button>`).join('')}</div>`);
+  const vers = () => el.querySelectorAll('button').forEach((b, i) => { b.className = Object.entries(lijst[i][1]).every(([k, w]) => Math.abs(r.v[k] - w) < 1e-9) ? 'gekozen' : ''; });
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { r.zet(lijst[b.dataset.i][1]); vers(); } });
+  r.el.addEventListener('input', vers); vers();
 }
 /* Horizontale balken voor kansen. rijen: [[label, waarde 0..1, tekst, klasse]] */
 const kansbalken = r => `<div class="balken kans">${r.map(([l, v, t, c]) => `<span>${l}</span><span class="spoor"><i class="${c || ''}" style="width:${Math.max(0, Math.min(1, v)) * 100}%"></i></span><b>${t ?? komma(v)}</b>`).join('')}</div>`;
