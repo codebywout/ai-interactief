@@ -29,9 +29,9 @@
     keuze(k, 'Wat zie je?', [['1', 'Je ziet rood (opgave)'], ['0', 'Extra: je ziet geen rood']], '1', v => {
       const p = v === '1' ? [.7, .1] : [.3, .9], j = [.8 * p[0], .2 * p[1]], s = v === '1' ? 'z' : '¬z';
       z.children[0].innerHTML = vierkant([['rood: 0,8', .8, p[0], 'k3', komma(j[0])], ['niet: 0,2', .2, p[1], 'k1', komma(j[1])]], 'Auto’s opgedeeld in rood en niet rood');
-      z.children[1].innerHTML = `<h2>Regel van Bayes</h2><p class="som">P(${s}) = ${komma(p[0])}·0,8 + ${komma(p[1])}·0,2 = ${komma(j[0] + j[1])}</p><p class="som">P(r | ${s}) = ${frac(`${komma(p[0])} · 0,8`, komma(j[0] + j[1]))} = <b>${komma(j[0] / (j[0] + j[1]))}</b></p><p>${v === '1' ? 'Bijna zeker rood. Je vergist je zelden bij andere auto’s, en er rijden er ook weinig rond.' : 'Zelfs als je <b>geen</b> rood ziet, is de auto nog waarschijnlijker rood dan niet. Er zijn zo veel rode auto’s, en je mist er 30 %.'}</p>`;
+      z.children[1].innerHTML = `<h2>Bayes’ rule</h2><p class="som">P(${s}) = ${komma(p[0])}·0,8 + ${komma(p[1])}·0,2 = ${komma(j[0] + j[1])}</p><p class="som">P(r | ${s}) = ${frac(`${komma(p[0])} · 0,8`, komma(j[0] + j[1]))} = <b>${komma(j[0] / (j[0] + j[1]))}</b></p><p>${v === '1' ? 'Bijna zeker rood. Je vergist je zelden bij andere auto’s, en er rijden er ook weinig rond.' : 'Zelfs als je <b>geen</b> rood ziet, is de auto nog waarschijnlijker rood dan niet. Er zijn zo veel rode auto’s, en je mist er 30 %.'}</p>`;
     });
   }
   registerOpgave({ id: 'extra-praktijk', zitting: 13, nr: '5', titel: 'Praktische vragen', tabs: [{ id: 'ziekte', titel: '1. Zeldzame ziekte', bouw: ziekte }, { id: 'rationeel', titel: '2. Rationeel?', bouw: rationeel }] });
-  registerOpgave({ id: 'extra-autos', zitting: 13, nr: '6', titel: 'Rode auto’s', tabs: [{ id: 'bayes', titel: 'Regel van Bayes', bouw: autos }] });
+  registerOpgave({ id: 'extra-autos', zitting: 13, nr: '6', titel: 'Rode auto’s', tabs: [{ id: 'bayes', titel: 'Bayes’ rule', bouw: autos }] });
 })();

@@ -77,12 +77,12 @@ function bewijsTab({ inleiding, zinnen, basis, doel, stappen, slot }) {
   const { cl, uit } = bewijs(basis, stappen), n0 = basis.length;
   const kaart = (c, s, nr, k = '') => `<div class="clausekaart ${k}"><small>${nr}</small><code>${schrijfClause(c, s)}</code></div>`;
   return root => {
-    vak(root, 'De vertaling', `${inleiding ? `<p>${inleiding}</p>` : ''}${tabel(['Zin', 'In logica', 'Normaalvorm'], zinnen.map(([z, l, n]) => [z, `<code>${l}</code>`, n.map(i => `<code>${i}. ${schrijfClause(cl[i - 1])}</code>`).join('<br>')]), { rij: i => i === zinnen.length - 1 ? 'hier' : '' })}`);
+    vak(root, 'De vertaling', `${inleiding ? `<p>${inleiding}</p>` : ''}${tabel(['Zin', 'In logica', 'Normal form'], zinnen.map(([z, l, n]) => [z, `<code>${l}</code>`, n.map(i => `<code>${i}. ${schrijfClause(cl[i - 1])}</code>`).join('<br>')]), { rij: i => i === zinnen.length - 1 ? 'hier' : '' })}`);
     const st = [{ t: `<b>Doel:</b> uit deze ${n0} zinnen <code>false ← true</code> afleiden. Dan is het omgekeerde van de vraag onmogelijk, en dus de vraag bewezen.`, fig: `<h2>Start</h2><div class="afl">${doel}</div>` }];
     uit.forEach((u, k) => {
       const nr = n0 + k + 1, eind = k === uit.length - 1, sub = u.m.length ? `<code>${schrijfMgu(u.m)}</code>` : 'niets te vervangen';
-      st.push({ soort: eind ? 'goed' : '', k, u, nr, t: u.b ? `<b>Resolutie</b> van ${u.i} en ${u.j}. De onderstreepte delen worden gelijk (${sub}) en vallen weg.${u.s.d ? ' Wat er twee keer staat, schrijf je één keer.' : ''}${u.s.u ? ` In woorden: ${u.s.u}` : ''}${eind ? ` <b>${slot}</b>` : ''}` : `<b>Factoring</b> in ${u.i}: de onderstreepte delen worden gelijk (${sub}), dus één volstaat.${u.s.u ? ` In woorden: ${u.s.u}` : ''}`,
-        fig: `<h2>${u.b ? 'Resolutie' : 'Factoring'}</h2><div class="afl"><div class="ouders">${kaart(u.a, u.sa, `zin ${u.i}`)}${u.b ? kaart(u.b, u.sb, `zin ${u.j}`) : ''}</div><div class="pijlneer"><span>${u.m.length ? schrijfMgu(u.m) : '{ }'}</span></div>${kaart(u.n, () => false, `zin ${nr}`, eind ? 'klaar' : 'nieuw')}</div>` });
+      st.push({ soort: eind ? 'goed' : '', k, u, nr, t: u.b ? `<b>Resolution</b> van ${u.i} en ${u.j}. De onderstreepte delen worden gelijk (${sub}) en vallen weg.${u.s.d ? ' Wat er twee keer staat, schrijf je één keer.' : ''}${u.s.u ? ` In woorden: ${u.s.u}` : ''}${eind ? ` <b>${slot}</b>` : ''}` : `<b>Factoring</b> in ${u.i}: de onderstreepte delen worden gelijk (${sub}), dus één volstaat.${u.s.u ? ` In woorden: ${u.s.u}` : ''}`,
+        fig: `<h2>${u.b ? 'Resolution' : 'Factoring'}</h2><div class="afl"><div class="ouders">${kaart(u.a, u.sa, `zin ${u.i}`)}${u.b ? kaart(u.b, u.sb, `zin ${u.j}`) : ''}</div><div class="pijlneer"><span>${u.m.length ? schrijfMgu(u.m) : '{ }'}</span></div>${kaart(u.n, () => false, `zin ${nr}`, eind ? 'klaar' : 'nieuw')}</div>` });
     });
     for (const [i, s] of st.entries()) s.rest = `<ol class="afleiding">${cl.slice(0, n0 + i).map((c, k) => `<li class="${i && k === n0 + i - 1 ? 'nu' : s.u && (k + 1 === s.u.i || k + 1 === s.u.j) ? 'bron' : ''}"><code>${schrijfClause(c)}</code></li>`).join('')}</ol>`;
     return stapblad(root, st, { tempo: 4200 });

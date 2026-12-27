@@ -19,7 +19,7 @@
     teken();
   }
   const antw = root => { vragen(root, 'De vijf vragen', [
-    ['1. Wat is de maximum-likelihoodschatting (MLE)?', 'Gewoon tellen. In H T H T T T H T T T staat 3 keer kop en 7 keer munt: θ = 3/10 = <b>0,3</b>.'],
+    ['1. Wat is de maximum likelihood estimate (MLE)?', 'Gewoon tellen. In H T H T T T H T T T staat 3 keer kop en 7 keer munt: θ = 3/10 = <b>0,3</b>.'],
     ['2. Wat is de posterior met prior Beta(0,0001; 0,0001)?', 'Tel de worpen erbij: <b>Beta(3,0001; 7,0001)</b>.'],
     ['3. Hoe vind je de MAP, en hoeveel is die hier?', 'De MAP is de θ waar de posterior het hoogst is. De posterior is evenredig met θ<sup>a+h−1</sup>(1−θ)<sup>b+t−1</sup>. Zet de afgeleide op 0. Dat geeft (a+h−1)(1−θ) = (b+t−1)θ, dus <b>θ = (a+h−1) / (a+h+b+t−2)</b>. Hier: 2,0001 / 8,0002 = <b>0,25</b>.'],
     ['4. En met prior Beta(10000; 10000)?', '(10000 + 3 − 1) / (20000 + 10 − 2) = 10002 / 20008 = <b>0,4999</b>. De prior weegt veel zwaarder dan tien worpen.'],

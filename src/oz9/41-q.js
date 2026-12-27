@@ -12,9 +12,9 @@
       Q[s][x] = oud + a * (doel - oud);
       st.push({ t: `Doel: <b>${som}</b>${t === 'G' ? ' (G is het einde)' : ''}.<br><code style="white-space:normal">Q(${s}, ${x}) = ${komma(oud)} + 0,5 · (${komma(doel)} − ${komma(oud)}) = <b>${komma(Q[s][x])}</b></code>${i === 1 ? '<br>Dit was een verkennende stap: R leek beter, maar de agent koos L.' : i === 2 ? '<br>Het slechte resultaat van L in B heeft geen invloed: het maximum blijft 5, van R.' : ''}`, fig: `<h2>Q-tabel</h2>${tab(s, x, t)}${wk(i)}` });
     });
-    st.push({ t: '<b>Greedy beleid:</b> kies in elke toestand de hoogste Q. Dat is <b>R in A</b> (4,625) en <b>R in B</b> (5,5).', soort: 'goed', fig: `<h2>Q-tabel</h2>${tabel(['', 'L', 'R'], ['A', 'B'].map(t => [`<b>${t}</b>`, komma(Q[t].L), [komma(Q[t].R), 'ok']]), { cls: 'smal' })}` });
+    st.push({ t: '<b>Greedy policy:</b> kies in elke toestand de hoogste Q. Dat is <b>R in A</b> (4,625) en <b>R in B</b> (5,5).', soort: 'goed', fig: `<h2>Q-tabel</h2>${tabel(['', 'L', 'R'], ['A', 'B'].map(t => [`<b>${t}</b>`, komma(Q[t].L), [komma(Q[t].R), 'ok']]), { cls: 'smal' })}` });
     const stop = stapblad(root, st, { min: 140 });
-    vragen(root, 'Off-policy', [['De agent verkende in episode 1 (L in B) en kreeg niets. Verlaagde dat Q(A, R)?', 'Nee, enkel Q(B, L) daalde. Het doel voor Q(A, R) gebruikt de beste actie in B, en dat bleef R met waarde 5.'], ['Waarom heet Q-learning off-policy?', 'Het leert de waarde van het <b>greedy</b> beleid, terwijl de agent zelf een ander, verkennend beleid volgt.']]);
+    vragen(root, 'Off-policy', [['De agent verkende in episode 1 (L in B) en kreeg niets. Verlaagde dat Q(A, R)?', 'Nee, enkel Q(B, L) daalde. Het doel voor Q(A, R) gebruikt de beste actie in B, en dat bleef R met waarde 5.'], ['Waarom heet Q-learning off-policy?', 'Het leert de waarde van het <b>greedy</b> policy, terwijl de agent zelf een andere, verkennende policy volgt.']]);
     return stop;
   }
   registerOpgave({ id: 'oz9-q', zitting: 9, nr: '4', titel: 'Q-learning', tabs: [{ id: 'stappen', titel: 'Stap voor stap', bouw }] });

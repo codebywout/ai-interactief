@@ -20,6 +20,6 @@
     t.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; letter = +b.dataset.l; stand[pad][letter] = score(pad ? W.filter(w => w[0][0] === pad) : W, letter); teken(); });
     vragen(root, 'De boom', [['Hoe ziet de volledige boom eruit?', 'Vraag enkel de <b>eerste letter</b>. Bij C voorspel je +, bij T voorspel je −. Dat geeft <b>4 van de 5</b> juist. Een tweede niveau helpt niet.'], ['Waarom helpt splitsen in tak C niet?', 'CANT verschilt met één letter van CART en met één van CANE, maar nergens van allebei tegelijk.']]);
   }
-  registerOpgave({ id: 'oz10-boom', zitting: 10, nr: '6', titel: 'Beslissingsboom', tabs: [{ id: 'splitsen', titel: 'Splitsen', bouw }] });
-  registerOpgave({ id: 'oz10-netwerk', zitting: 10, nr: '7', titel: 'Neuraal netwerk', tabs: [{ id: 'speeltuin', titel: 'Speeltuin', bouw: speeltuin }] });
+  registerOpgave({ id: 'oz10-boom', zitting: 10, nr: '6', titel: 'Decision tree', tabs: [{ id: 'splitsen', titel: 'Splitsen', bouw }] });
+  registerOpgave({ id: 'oz10-netwerk', zitting: 10, nr: '7', titel: 'Neural network', tabs: [{ id: 'speeltuin', titel: 'Speeltuin', bouw: speeltuin }] });
 })();

@@ -3,7 +3,7 @@
   const V = [...'ABCD'];
   const F = [
     { f: '(A ⇔ B) ∧ (C ⇒ ¬D)', delen: ['A ⇔ B', 'C ⇒ ¬D'], t: '<p><b>A ⇔ B</b> zegt dat A en B gelijk zijn: allebei waar of allebei onwaar. Dat zijn 2 mogelijkheden.</p><p><b>C ⇒ ¬D</b> is enkel onwaar als C en D allebei waar zijn. Er blijven 3 mogelijkheden over.</p><p>Samen: 2 · 3 = <b>6 modellen</b>.</p>' },
-    { f: '(¬A ∧ B ∧ ¬C ∧ ¬D) ∨ (A ∧ B ∧ ¬C ∧ D)', delen: ['¬A ∧ B ∧ ¬C ∧ ¬D', 'A ∧ B ∧ ¬C ∧ D'], t: '<p>Dit is een <b>disjunctieve normaalvorm</b> (DNF): een “of” van “en”-stukken. Minstens één stuk moet waar zijn.</p><p>Elk stuk legt hier alle vier de letters vast. Je kan de <b>2 modellen</b> dus gewoon aflezen.</p>' },
+    { f: '(¬A ∧ B ∧ ¬C ∧ ¬D) ∨ (A ∧ B ∧ ¬C ∧ D)', delen: ['¬A ∧ B ∧ ¬C ∧ ¬D', 'A ∧ B ∧ ¬C ∧ D'], t: '<p>Dit is een <b>disjunctive normal form</b> (DNF): een “of” van “en”-stukken. Minstens één stuk moet waar zijn.</p><p>Elk stuk legt hier alle vier de letters vast. Je kan de <b>2 modellen</b> dus gewoon aflezen.</p>' },
     { f: '(A ⇒ B) ∧ A ∧ ¬B ∧ D', delen: ['A ⇒ B', 'A', '¬B', 'D'], t: '<p>A moet waar zijn, en A ⇒ B ook. Dan is B waar. Maar er staat ook ¬B.</p><p>Dat kan nooit samen: er zijn <b>geen modellen</b>.</p>' },
   ];
   const kies = (root, maak) => { const vak = add(root, '<div class="blad"></div>'), w = wissel(vak); keuze($('[data-k]', root), 'Formule', F.map((x, i) => [i, x.f]), 0, i => w.zet(v => maak(v, F[i]))); return w.stop; };
@@ -31,7 +31,7 @@
     add(root, '<section class="vak"><h2>Uitwerking</h2><div data-k></div></section>');
     return kies(root, (v, x) => {
       const f = lees(x.f), mod = werelden(V).filter(f.v);
-      add(v, `<div class="twee"><section class="vak"><h2>Redenering</h2>${x.t}${mod.length ? `<ul>${mod.reverse().map(m => `<li><code>${alsModel(V, m)}</code></li>`).join('')}</ul>` : ''}</section><section class="vak"><h2>Controle met een waarheidstabel</h2>${waarheidstabel(V, x.delen, { rij: m => f.v(m) ? 'class="hier"' : '', kop: '<th scope="col">alles samen</th>', extra: m => tf(f.v(m)) })}</section></div>`);
+      add(v, `<div class="twee"><section class="vak"><h2>Redenering</h2>${x.t}${mod.length ? `<ul>${mod.reverse().map(m => `<li><code>${alsModel(V, m)}</code></li>`).join('')}</ul>` : ''}</section><section class="vak"><h2>Controle met een truth table</h2>${waarheidstabel(V, x.delen, { rij: m => f.v(m) ? 'class="hier"' : '', kop: '<th scope="col">alles samen</th>', extra: m => tf(f.v(m)) })}</section></div>`);
     });
   }
   registerOpgave({ id: 'oz4-modellen', zitting: 4, nr: '1', titel: 'Modellen tellen', tabs: [{ id: 'zelf', titel: 'Zelf proberen', bouw: zelf }, { id: 'uitwerking', titel: 'Uitwerking', bouw: uitwerking }] });

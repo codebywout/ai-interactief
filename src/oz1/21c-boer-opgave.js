@@ -10,8 +10,8 @@ function overtocht(a, b) {
 function bouwOpgave(root) {
   add(root, `<section class="vak"><h2>Opgave</h2>
     <p>Een boer moet met een vos, een gans en een zak graan de rivier over. In de boot is plaats voor de boer en <b>één</b> bezit. Zonder de boer erbij eet de vos de gans op, en eet de gans het graan op. Hoe krijgt de boer alles naar de overkant?</p>
-    <ol><li>Kies een voorstelling voor de toestanden en de acties, met de begintoestand en het doel.</li>
-    <li>Los het probleem op met <a href="#oz1-boer/dfs">depth-first</a> (late stopping) en <a href="#oz1-boer/bfs">breadth-first</a> (early stopping), met lusdetectie.</li></ol></section>`);
+    <ol><li>Kies een voorstelling voor de toestanden en de acties, met de initial state en het doel.</li>
+    <li>Los het probleem op met <a href="#oz1-boer/dfs">depth-first</a> (late stopping) en <a href="#oz1-boer/bfs">breadth-first</a> (early stopping), met loop detection.</li></ol></section>`);
   const vak = add(root, `<section class="vak spel">${spelkop()}<div></div><div class="bericht" role="status"></div>${spelvoet()}</section>`);
   const r = rivier(vak.children[1], true);
   let pad = [1], bezig = false, speelt = false, timer = 0;
@@ -22,7 +22,7 @@ function bouwOpgave(root) {
     const links = nu(), n = pad.at(-1), t = pad.length - 1, klaar = n === DOEL;
     if (!extra) {
       if (klaar) { extra = `Gelukt.${t === 7 ? ' Korter kan niet.' : ' Het kan in 7 overtochten.'}`; soort = 'goed'; }
-      else if (pad.indexOf(n) < t) extra = 'Deze toestand had je al: een lus. Lusdetectie gooit zo’n pad weg.';
+      else if (pad.indexOf(n) < t) extra = 'Deze toestand had je al: een lus. Loop detection gooit zo’n pad weg.';
       else extra = t ? `De boer vaart ${overtocht(LINKS[pad[t - 1]], links)}.` : 'Klik op wie meevaart. Klik op de boer om alleen te varen.';
     }
     meld(vak, soort, extra, `Toestand ${n}: ${nod(links)}`, aantal(t, 'overtocht', 'overtochten'));

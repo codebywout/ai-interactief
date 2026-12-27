@@ -10,8 +10,8 @@
   const DOEL = [['magisch'], ['sterfelijk']];
 
   function vorm(root) {
-    add(root, `<section class="vak"><h2>Van zinnen naar implicatieve normaalvorm</h2><p>In <b>implicatieve normaalvorm</b> heeft elke zin de vorm <code>a ∨ b ← c ∧ d</code>: als alles rechts waar is, is minstens één ding links waar. Links staan enkel “of”, rechts enkel “en”, en nergens een ¬.</p>
-      <div class="schuif"><table><tr><th scope="col">Zin</th><th scope="col">In logica</th><th scope="col">Normaalvorm</th></tr>${[
+    add(root, `<section class="vak"><h2>Van zinnen naar implicative normal form</h2><p>In <b>implicative normal form</b> heeft elke zin de vorm <code>a ∨ b ← c ∧ d</code>: als alles rechts waar is, is minstens één ding links waar. Links staan enkel “of”, rechts enkel “en”, en nergens een ¬.</p>
+      <div class="schuif"><table><tr><th scope="col">Zin</th><th scope="col">In logica</th><th scope="col">Normal form</th></tr>${[
         ['Een mythische eenhoorn is onsterfelijk.', 'mythisch ⇒ ¬sterfelijk', [0]],
         ['Is hij niet mythisch, dan is hij een sterfelijk zoogdier.', '¬mythisch ⇒ (sterfelijk ∧ zoogdier)', [1, 2]],
         ['Is hij onsterfelijk of een zoogdier, dan heeft hij een hoorn.', '(¬sterfelijk ∨ zoogdier) ⇒ gehoornd', [3, 4]],
@@ -24,7 +24,7 @@
     st.at(-1).t += ' <b>Bewezen:</b> sterfelijke eenhoorns zijn magisch.';
     const P = { 4: [105, 30], 5: [325, 30], 6: [215, 110], 2: [445, 110], 7: [330, 190], 0: [125, 190], 8: [230, 270] };
     const L = [[4, 6], [5, 6], [6, 7], [2, 7], [7, 8], [0, 8]];
-    add(root, '<section class="vak"><h2>Resolutie</h2><p>Staat een woord <b>links</b> in de ene zin en <b>rechts</b> in de andere, dan mag je het wegstrepen. Voeg de linkerkanten samen en de rechterkanten samen. De nieuwe zin volgt uit de twee oude.</p></section>');
+    add(root, '<section class="vak"><h2>Resolution</h2><p>Staat een woord <b>links</b> in de ene zin en <b>rechts</b> in de andere, dan mag je het wegstrepen. Voeg de linkerkanten samen en de rechterkanten samen. De nieuwe zin volgt uit de twee oude.</p></section>');
     const balk = add(root, '<div></div>'), z = add(root, '<div class="zoek beeldeerst"><section class="vak" data-b></section><section class="vak stapkaart"><div class="bericht" style="min-height:100px" aria-live="polite"></div><ol class="afleiding"></ol></section></div>');
     $('.afleiding', z).style.minHeight = `${cl.length * 28}px`;
     return speler(balk, st.length, i => {
@@ -35,7 +35,7 @@
     }, 3500);
   }
   function zelf(root) {
-    const t = add(root, `<section class="vak spel">${spelkop('Zoek zelf een bewijs')}<p style="margin:0">Pas resolutie toe op twee zinnen. Doel: <code>magisch ← sterfelijk</code>.</p><div class="keuzes lijn"></div><div class="bericht" role="status"></div>${spelvoet({ los: false })}</section>`);
+    const t = add(root, `<section class="vak spel">${spelkop('Zoek zelf een bewijs')}<p style="margin:0">Pas resolution toe op twee zinnen. Doel: <code>magisch ← sterfelijk</code>.</p><div class="keuzes lijn"></div><div class="bericht" role="status"></div>${spelvoet({ los: false })}</section>`);
     let cl = [...C], een = null;
     const klaar = c => zelfde(c, DOEL) || zelfde(c, [['magisch'], []]);
     /* woorden die links in de ene en rechts in de andere zin staan */
@@ -63,5 +63,5 @@
     });
     teken();
   }
-  registerOpgave({ id: 'oz4-eenhoorns', zitting: 4, nr: '4', titel: 'Eenhoorns', tabs: [{ id: 'vorm', titel: 'Normaalvorm', bouw: vorm }, { id: 'resolutie', titel: 'Resolutie', bouw: resolutie }, { id: 'zelf', titel: 'Zelf proberen', bouw: zelf }] });
+  registerOpgave({ id: 'oz4-eenhoorns', zitting: 4, nr: '4', titel: 'Eenhoorns', tabs: [{ id: 'vorm', titel: 'Normal form', bouw: vorm }, { id: 'resolutie', titel: 'Resolution', bouw: resolutie }, { id: 'zelf', titel: 'Zelf proberen', bouw: zelf }] });
 })();

@@ -27,11 +27,11 @@
     const vak = add(root, '<div class="blad"></div>'), wi = wissel(vak);
     keuze($('[data-k]', root), 'Formule', [[1, 'φ₁'], [2, 'φ₂']], 1, n => wi.zet(v => {
       const { S0, st } = dpll(n), pl = plan(new Map(st.map(s => [s.id, s.id ? s.ouder : null])), 62, 22, 62), balk = add(v, '<div></div>'), eerste = st.findIndex(s => s.uit === 'model');
-      const z = add(v, `<div class="zoek"><section class="vak"><h2>Zoekboom</h2><ul class="sleutel"><li><i class="nu"></i>deze stap</li><li><i class="wacht"></i>huidige keuzes</li><li><i class="weg"></i>conflict</li><li><i class="doel"></i>oplossing</li></ul><div data-b></div></section><section class="vak stapkaart"><div class="bericht" style="min-height:122px" aria-live="polite"></div><div><h3 class="kopje">Alle clauses</h3><div class="clauses"></div></div><div><h3 class="kopje">Wat overblijft</h3><p data-r style="margin:0;min-height:48px"></p></div></section></div>`);
+      const z = add(v, `<div class="zoek"><section class="vak"><h2>Search tree</h2><ul class="sleutel"><li><i class="nu"></i>deze stap</li><li><i class="wacht"></i>huidige keuzes</li><li><i class="weg"></i>conflict</li><li><i class="doel"></i>oplossing</li></ul><div data-b></div></section><section class="vak stapkaart"><div class="bericht" style="min-height:122px" aria-live="polite"></div><div><h3 class="kopje">Alle clauses</h3><div class="clauses"></div></div><div><h3 class="kopje">Wat overblijft</h3><p data-r style="margin:0;min-height:48px"></p></div></section></div>`);
       return speler(balk, st.length, i => {
         const s = st[i], kn = new Map(), S = rest(S0, s.m), leeg = S0.find(c => c.every(l => waarde(l, s.m) === false));
         st.slice(0, i + 1).forEach(q => { const op = s.id.startsWith(q.id); kn.set(q.id, { cls: q.uit === 'conflict' ? (q === s ? 'nu mis' : 'afgekeurd') : q.uit === 'model' ? 'doel' : q === s ? 'nu' : op ? 'wacht' : 'klaar', lijn: op ? 'pad' : '', tekst: q.id ? [`${q.x} = ${q.w}`, q.hoe] : [`φ${n === '1' ? '₁' : '₂'}`, 'begin'] }); });
-        toonBoom($('[data-b]', z), boomSvg(pl, kn, { schaal: 1.2, aria: 'Zoekboom van DPLL' }));
+        toonBoom($('[data-b]', z), boomSvg(pl, kn, { schaal: 1.2, aria: 'Search tree van DPLL' }));
         let t;
         if (!s.id) { const een = S.find(c => c.length === 1); t = `Begin met alle ${S.length} clauses. ${een ? `<code>${een[0]}</code> staat alleen.` : 'Geen enkele clause heeft maar één literal, dus we moeten splitsen.'}`; }
         else {
@@ -47,9 +47,9 @@
     return wi.stop;
   }
   function dnf(root) {
-    add(root, `<section class="vak"><h2>Een DNF is makkelijk</h2><p>Een formule in <b>disjunctieve normaalvorm</b> is een “of” van “en”-stukken. Voorbeeld:</p><p><code>(A ∧ ¬B ∧ ¬A) ∨ (C ∧ ¬D) ∨ (B ∧ ¬B)</code></p>
+    add(root, `<section class="vak"><h2>Een DNF is makkelijk</h2><p>Een formule in <b>disjunctive normal form</b> is een “of” van “en”-stukken. Voorbeeld:</p><p><code>(A ∧ ¬B ∧ ¬A) ∨ (C ∧ ¬D) ∨ (B ∧ ¬B)</code></p>
       <div class="schuif"><table class="smal"><tr><th scope="col">Stuk</th><th scope="col">Kan dit waar zijn?</th></tr><tr><td><code>A ∧ ¬B ∧ ¬A</code></td><td class="nee">Nee: A en ¬A</td></tr><tr><td><code>C ∧ ¬D</code></td><td class="ja">Ja: C = 1 en D = 0</td></tr><tr><td><code>B ∧ ¬B</code></td><td class="nee">Nee: B en ¬B</td></tr></table></div></section>
-      <section class="vak"><h2>Waarom dit in polynomiale tijd kan</h2><ol><li>De formule is vervulbaar zodra <b>minstens één stuk</b> vervulbaar is. Je mag dus elk stuk apart bekijken.</li><li>Een stuk is vervulbaar als het <b>geen letter samen met haar negatie</b> bevat. Maak dan gewoon elke literal waar.</li><li>Dat controleer je door de formule één keer van links naar rechts te lezen: <b>lineaire tijd</b>, en dus zeker polynomiaal.</li></ol></section>`);
+      <section class="vak"><h2>Waarom dit in polynomiale tijd kan</h2><ol><li>De formule is satisfiable zodra <b>minstens één stuk</b> satisfiable is. Je mag dus elk stuk apart bekijken.</li><li>Een stuk is satisfiable als het <b>geen letter samen met haar negation</b> bevat. Maak dan gewoon elke literal waar.</li><li>Dat controleer je door de formule één keer van links naar rechts te lezen: <b>lineaire tijd</b>, en dus zeker polynomiaal.</li></ol></section>`);
   }
   registerOpgave({ id: 'oz4-dpll', zitting: 4, nr: '5', titel: 'DPLL', tabs: [{ id: 'dpll', titel: 'DPLL stap voor stap', bouw }, { id: 'dnf', titel: 'DNF', bouw: dnf }] });
 })();

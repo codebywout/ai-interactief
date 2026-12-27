@@ -30,7 +30,7 @@
     return s => { ['x', 'y'].forEach((k, i) => { $(`[data-w=${k}]`, svg).style.transform = `translateY(${-38 * s[i]}px)`; }); svg.setAttribute('aria-label', `Kruik x bevat ${s[0]} liter, kruik y ${s[1]} liter`); };
   }
   function opgave(root) {
-    add(root, `<section class="vak"><h2>Opgave</h2><p>Je hebt een kruik x van 4 liter en een kruik y van 3 liter. Je kan ze enkel vullen, leegmaken of in elkaar overgieten. Zorg dat er precies <b>2 liter in de kruik van 4 liter</b> zit. Zoek een goede heuristiek en doe <a href="#oz1-kruiken/klimmen">hill climbing</a>.</p></section>`);
+    add(root, `<section class="vak"><h2>Opgave</h2><p>Je hebt een kruik x van 4 liter en een kruik y van 3 liter. Je kan ze enkel vullen, leegmaken of in elkaar overgieten. Zorg dat er precies <b>2 liter in de kruik van 4 liter</b> zit. Zoek een goede heuristic en doe <a href="#oz1-kruiken/klimmen">hill climbing</a>.</p></section>`);
     const t = add(root, `<section class="vak spel">${spelkop()}<div data-kr></div><div class="bericht" role="status"></div>${spelvoet()}</section>`);
     const zet = kruiken($('[data-kr]', t), true);
     let pad = [[0, 0]], timer = 0, speelt = false;
@@ -75,10 +75,10 @@
       <div class="schuif"><table><tr><th scope="col">Regel</th><th scope="col">Mag als</th><th scope="col">Nieuwe toestand</th></tr>
       ${r('Vul x', 'x &lt; 4', '[4, y]')}${r('Vul y', 'y &lt; 3', '[x, 3]')}${r('Leeg x', 'x &gt; 0', '[0, y]')}${r('Leeg y', 'y &gt; 0', '[x, 0]')}
       ${r('Giet y in x', 'y &gt; 0 en x+y &gt; 4', '[4, x+y−4]')}${r('Giet y in x', 'y &gt; 0 en x+y ≤ 4', '[x+y, 0]')}${r('Giet x in y', 'x &gt; 0 en x+y &gt; 3', '[x+y−3, 3]')}${r('Giet x in y', 'x &gt; 0 en x+y ≤ 3', '[0, x+y]')}</table></div></section>
-      <section class="vak"><h2>De heuristiek</h2><p>Geef elke kruik een score voor haar inhoud en tel op: <code>h([x,y]) = f(x) + f(y)</code>. Laag is goed.</p>
+      <section class="vak"><h2>De heuristic</h2><p>Geef elke kruik een score voor haar inhoud en tel op: <code>h([x,y]) = f(x) + f(y)</code>. Laag is goed.</p>
       <div class="schuif"><table><tr><th scope="row">inhoud</th>${F.map((_, i) => `<td>${i}</td>`).join('')}</tr><tr><th scope="row">f</th>${F.map(v => `<td><b>${v}</b></td>`).join('')}</tr></table></div>
       <ul style="margin-top:8px"><li>2 liter is wat we zoeken: score 0.</li><li>Om 2 liter te krijgen heb je een kruik met 1 of 3 liter nodig: score 1.</li><li>Een lege kruik (2) vinden we beter dan een kruik met 4 liter (3).</li></ul>
-      <p>Voorbeeld: <code>h([0,3]) = f(0) + f(3) = 2 + 1 = 3</code>.</p><p>Let op: in het doel is <code>h([2,0]) = 0 + 2 = 2</code>, niet 0. De heuristiek wijst enkel een richting aan.</p></section></div>`);
+      <p>Voorbeeld: <code>h([0,3]) = f(0) + f(3) = 2 + 1 = 3</code>.</p><p>Let op: in het doel is <code>h([2,0]) = 0 + 2 = 2</code>, niet 0. De heuristic wijst enkel een richting aan.</p></section></div>`);
   }
   function boom(st, i) {
     const s = st[i], B = 104, uit = { l: '', k: '' };
@@ -94,7 +94,7 @@
     const st = klim();
     add(root, `<section class="vak"><h2>Hill climbing</h2><p>Bekijk alle kinderen van de huidige toestand, ga verder met het kind met de <b>kleinste h</b> en vergeet de rest. Dat is beam search met breedte 1.</p></section>`);
     const balk = add(root, '<div></div>');
-    const z = add(root, `<div class="zoek"><section class="vak"><h2>Zoekboom</h2><ul class="sleutel"><li><i class="nu"></i>huidige toestand</li><li><i class="nieuw"></i>beste kind</li><li><i class="wacht"></i>valt af</li></ul><div data-b></div></section><section class="vak stapkaart"><div data-kr></div><div class="bericht" style="min-height:122px" aria-live="polite"></div></section></div>`);
+    const z = add(root, `<div class="zoek"><section class="vak"><h2>Search tree</h2><ul class="sleutel"><li><i class="nu"></i>huidige toestand</li><li><i class="nieuw"></i>beste kind</li><li><i class="wacht"></i>valt af</li></ul><div data-b></div></section><section class="vak stapkaart"><div data-kr></div><div class="bericht" style="min-height:122px" aria-live="polite"></div></section></div>`);
     const zet = kruiken($('[data-kr]', z));
     return speler(balk, st.length, i => {
       const s = st[i], nu = s.pad.at(-1), b = s.kind[0];
@@ -110,5 +110,5 @@
       $('.bericht', z).className = `bericht${b ? '' : ' goed'}`; $('.bericht', z).innerHTML = `<div>${t}</div>`;
     });
   }
-  registerOpgave({ id: 'oz1-kruiken', zitting: 1, nr: '3.2', titel: 'Waterkruiken', tabs: [{ id: 'opgave', titel: 'Opgave', bouw: opgave }, { id: 'voorstelling', titel: 'Regels en heuristiek', bouw: voorstelling }, { id: 'klimmen', titel: 'Hill climbing', bouw: klimmen }] });
+  registerOpgave({ id: 'oz1-kruiken', zitting: 1, nr: '3.2', titel: 'Waterkruiken', tabs: [{ id: 'opgave', titel: 'Opgave', bouw: opgave }, { id: 'voorstelling', titel: 'Regels en heuristic', bouw: voorstelling }, { id: 'klimmen', titel: 'Hill climbing', bouw: klimmen }] });
 })();

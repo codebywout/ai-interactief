@@ -13,7 +13,7 @@
       { t: `C = onwaar: de som is <b>${k4(s[1])}</b>. Deel alles door 0,6. (De getallen zijn afgerond.)`, soort: 'goed', fig: `<h2>C = waar</h2>${tw(C[0], s[0])}<h2>C = onwaar</h2>${tw(C[1], s[1])}` }], { min: 110 });
   }
   function onaf(root) {
-    vak(root, 'Opgave', `${ZELFX}<p>Vul de vraagtekens in zodat A en B <b>onafhankelijk</b> zijn. Dat betekent P(A, B) = P(A) · P(B). In de tabel zie je dat zo: elke rij heeft dezelfde <b>verhoudingen</b>.</p>`);
+    vak(root, 'Opgave', `${ZELFX}<p>Vul de vraagtekens in zodat A en B <b>independent</b> zijn. Dat betekent P(A, B) = P(A) · P(B). In de tabel zie je dat zo: elke rij heeft dezelfde <b>verhoudingen</b>.</p>`);
     const kop = ['P(A, B)', 'waar', 'onwaar', 'misschien', 'som'], t = (r1, r2, h = []) => T(kop, [['A = 1', ...r1], ['A = 2', ...r2]], (i, j) => i && h.includes(j) ? 'ok' : '');
     return stapblad(root, [
       { t: '<b>Tabel 1.</b> Van A = 2 ken je één getal: 0,133.', fig: `<h2>Tabel 1</h2>${t([.2, .1, .3, .6], ['0,133', '?', '?', '?'])}` },
@@ -23,7 +23,7 @@
       { t: 'De rij is 0,7 / 0,3 = 7/3 keer de rij erboven:<br>0,05 · 7/3 = <b>0,117</b><br>0,1 · 7/3 = <b>0,233</b><br>0,15 · 7/3 = <b>0,35</b>', soort: 'goed', fig: `<h2>Tabel 2</h2>${t([.05, .1, .15, .3], ['0,117', '0,233', '0,35', '0,7'], [0, 1, 2])}` }], { min: 110 });
   }
   function vw(root) {
-    vak(root, 'Opgave', `${ZELFX}<p>Vul aan zodat A en B onafhankelijk zijn <b>gegeven C</b>. Doe dus hetzelfde als bij opgave 3, maar in elke tabel apart. De twee tabellen mogen andere verhoudingen hebben.</p>`);
+    vak(root, 'Opgave', `${ZELFX}<p>Vul aan zodat A en B independent zijn <b>gegeven C</b>. Doe dus hetzelfde als bij opgave 3, maar in elke tabel apart. De twee tabellen mogen andere verhoudingen hebben.</p>`);
     const G = [['c', [.056, .008, .016], .084 / .056, '0,084 / 0,056 = <b>1,5</b>'], ['¬c', [.072, .432, .216], .008 / .072, '0,008 / 0,072 = <b>1/9</b>']], n = ['x', 'y', 'z'];
     const t = (g, m) => `<h2>P(A, B, ${g[0]})</h2>${T(['A', 'b', '¬b'], g[1].map((v, i) => [n[i], v, i <= m ? v * g[2] : '?']), (i, j) => j && i && i <= m ? 'ok' : '')}`, tot = G.map(g => g[1].reduce((a, b) => a + b, 0) * (1 + g[2]));
     return stapblad(root, [{ t: 'In rij x ken je beide getallen. Daar haal je de verhouding uit.', fig: t(G[0], 0) + t(G[1], 0) },
@@ -32,6 +32,6 @@
       { t: `<b>Controle.</b> De tabellen tellen op tot ${k4(tot[0])} en ${k4(tot[1])}, samen <b>${k4(tot[0] + tot[1])}</b>. Dat zijn P(c) en P(¬c).`, soort: 'goed', fig: t(G[0], 2) + t(G[1], 2) }], { min: 120 });
   }
   registerOpgave({ id: 'extra-normaliseren', zitting: 13, nr: '2', titel: 'Normaliseren', tabs: [{ id: 'stappen', titel: 'Twee tabellen', bouw: norm }] });
-  registerOpgave({ id: 'extra-onafhankelijk', zitting: 13, nr: '3', titel: 'Onafhankelijkheid', tabs: [{ id: 'stappen', titel: 'Aanvullen', bouw: onaf }] });
-  registerOpgave({ id: 'extra-voorwaardelijk', zitting: 13, nr: '4', titel: 'Voorwaardelijk onafhankelijk', tabs: [{ id: 'stappen', titel: 'Aanvullen', bouw: vw }] });
+  registerOpgave({ id: 'extra-onafhankelijk', zitting: 13, nr: '3', titel: 'Independence', tabs: [{ id: 'stappen', titel: 'Aanvullen', bouw: onaf }] });
+  registerOpgave({ id: 'extra-voorwaardelijk', zitting: 13, nr: '4', titel: 'Conditionally independent', tabs: [{ id: 'stappen', titel: 'Aanvullen', bouw: vw }] });
 })();

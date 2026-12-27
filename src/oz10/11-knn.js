@@ -14,7 +14,7 @@
       $('[data-lijn]', z).innerHTML = n.map(p => `<line x1="${q[0] * S}" y1="${q[1] * S}" x2="${p[0] * S}" y2="${p[1] * S}"/>`).join('');
       greep.setAttribute('transform', `translate(${q[0] * S},${q[1] * S})`);
       $('[data-terug]', z).disabled = begin;
-      const b = $('.bericht', z); b.className = `bericht ${c === null ? 'laat' : 'goed'}`; b.innerHTML = `<div><b>${k}-NN voor (${q.map(v => komma(v, 2)).join('; ')}): ${c === null ? 'onbeslist' : KL[c]}.</b><br>${k === 1 && c !== null ? `De dichtste buur is een ${KL[c]}.` : c === null ? 'Evenveel stemmen voor beide klassen. Moet je toch kiezen, gooi dan een munt op.' : `${m} van de ${k} buren ${m === 1 ? 'is een' : 'zijn'} ${KL[c]}${m === 1 ? '' : c ? 's' : 'en'}.`}${dub ? ' Let op: de volgende buur ligt even ver, maar heeft een andere klasse.' : ''}${k === 3 && begin ? ' De derde plaats is gedeeld door (5, 3) en (10, 4), allebei cirkels.' : ''}</div>`;
+      const b = $('.bericht', z); b.className = `bericht ${c === null ? 'laat' : 'goed'}`; b.innerHTML = `<div><b>${k}-NN voor (${q.map(v => komma(v, 2)).join('; ')}): ${c === null ? 'onbeslist' : KL[c]}.</b><br>${k === 1 && c !== null ? `De nearest neighbor is een ${KL[c]}.` : c === null ? 'Evenveel stemmen voor beide klassen. Moet je toch kiezen, gooi dan een munt op.' : `${m} van de ${k} buren ${m === 1 ? 'is een' : 'zijn'} ${KL[c]}${m === 1 ? '' : c ? 's' : 'en'}.`}${dub ? ' Let op: de volgende buur ligt even ver, maar heeft een andere klasse.' : ''}${k === 3 && begin ? ' De derde plaats is gedeeld door (5, 3) en (10, 4), allebei cirkels.' : ''}</div>`;
       $('[data-t]', z).innerHTML = tabel(['Punt', 'Klasse', 'Afstand'], B.map(p => [`(${p[0]}, ${p[1]})`, KL[p[2]], komma(p[3], 2)]), { cls: 'smal', rij: i => i < k ? 'hier' : '' });
     };
     keuze(kk, 'k', [1, 2, 3, 5, 8].map(v => [v, `k = ${v}`]), 1, v => { k = +v; vloer(); teken(); });
@@ -26,5 +26,5 @@
     greep.addEventListener('keydown', e => { const d = { ArrowLeft: [-.25, 0], ArrowRight: [.25, 0], ArrowUp: [0, -.25], ArrowDown: [0, .25] }[e.key]; if (d) { e.preventDefault(); zet(q[0] + d[0], q[1] + d[1]); } });
     $('[data-terug]', z).addEventListener('click', () => zet(7, 6));
   }
-  registerOpgave({ id: 'oz10-knn', zitting: 10, nr: '1', titel: 'Dichtste buren', tabs: [{ id: 'figuur', titel: 'k-NN', bouw }] });
+  registerOpgave({ id: 'oz10-knn', zitting: 10, nr: '1', titel: 'Nearest neighbors', tabs: [{ id: 'figuur', titel: 'k-NN', bouw }] });
 })();

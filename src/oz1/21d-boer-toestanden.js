@@ -34,6 +34,6 @@ function bouwToestanden(root) {
     <section class="vak"><h2>Hoeveel toestanden?</h2>
       <p>Elk van de vier staat links of rechts: 2⁴ = 16 combinaties. Deze ${fout.length} mogen niet, dus er blijven er ${16 - fout.length} over.</p>
       <div class="schuif"><table>${fout.map(l => `<tr><td>${nod(l)}</td><td>${gevaar(l)}</td></tr>`).join('')}</table></div></section></div>
-    <section class="vak"><h2>De toestandsruimte</h2><p>Bij elke lijn staat wat er meevaart. Elke overtocht kan ook terug.</p>${ruimte()}
+    <section class="vak"><h2>De state space</h2><p>Bij elke lijn staat wat er meevaart. Elke overtocht kan ook terug.</p>${ruimte()}
       <p style="margin-top:10px">Vanuit 3 zijn er twee wegen: eerst de vos (via 4) of eerst het graan (via 6). Ze komen weer samen in 8.</p></section></div>`);
 }

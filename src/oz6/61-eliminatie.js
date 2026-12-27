@@ -14,5 +14,5 @@
     vak(root, 'Als één formule', '<p>Wat je doet, is de sommen zo ver mogelijk naar binnen schuiven. De binnenste som reken je eerst uit:</p><div class="som">P(G|e) = α Σ<sub>a</sub> P(e|a)P(a) Σ<sub>d</sub> P(d|a) Σ<sub>f</sub> P(G|f) Σ<sub>c</sub> P(c|a) Σ<sub>b</sub> P(f|b,c,d)P(b|a)</div><p>α is het getal waarmee je op het einde deelt om op 1 uit te komen. Een andere volgorde mag ook.</p>');
     return stop;
   }
-  registerOpgave({ id: 'oz6-eliminatie', zitting: 6, nr: '6', titel: 'Variabele-eliminatie', tabs: [{ id: 'stappen', titel: 'Stap voor stap', bouw }] });
+  registerOpgave({ id: 'oz6-eliminatie', zitting: 6, nr: '6', titel: 'Variable elimination', tabs: [{ id: 'stappen', titel: 'Stap voor stap', bouw }] });
 })();

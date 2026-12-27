@@ -42,8 +42,8 @@
 
   function opgave(root) {
     add(root, `<div class="twee"><section class="vak"><h2>Opgave</h2><p>Zoek een pad van S naar G zonder door een zwart vakje te gaan. De toegelaten stappen zijn, in deze volgorde: omhoog, links, rechts, omlaag.</p>
-      <ul><li>Doe <a href="#oz1-pad/dfs">depth-first search</a>, met early stopping en lusdetectie.</li><li>Doe <a href="#oz1-pad/gretig">greedy search</a> met een geschikte heuristiek, ook met early stopping en lusdetectie.</li></ul>${rooster({})}</section>
-      <section class="vak"><h2>De heuristiek: Manhattan-afstand</h2><p>Tel hoeveel rijen en kolommen je van G verwijderd bent, alsof er geen muren zijn. Voor S is dat 3 rijen en 1 kolom, dus h = ${h(S)}.</p>${rooster({ metH: 'groot' })}</section></div>`);
+      <ul><li>Doe <a href="#oz1-pad/dfs">depth-first search</a>, met early stopping en loop detection.</li><li>Doe <a href="#oz1-pad/gretig">greedy search</a> met een geschikte heuristic, ook met early stopping en loop detection.</li></ul>${rooster({})}</section>
+      <section class="vak"><h2>De heuristic: Manhattan distance</h2><p>Tel hoeveel rijen en kolommen je van G verwijderd bent, alsof er geen muren zijn. Voor S is dat 3 rijen en 1 kolom, dus h = ${h(S)}.</p>${rooster({ metH: 'groot' })}</section></div>`);
   }
   const bouw = gretig => root => {
     let st;

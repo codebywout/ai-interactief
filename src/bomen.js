@@ -15,7 +15,7 @@ function graafSvg(g, o = {}) {
   for (const [x, y] of randen(g)) uit += `<line class="rand ${o.rand?.(x + y) || ''}" x1="${P[x][0]}" y1="${P[x][1]}" x2="${P[y][0]}" y2="${P[y][1]}"/>`;
   for (const [x, y, c] of randen(g)) uit += `<text class="gewicht" x="${(P[x][0] + P[y][0]) / 2}" y="${(P[x][1] + P[y][1]) / 2}">${twee(c)}</text>`;
   for (const x in P) uit += `<g class="punt ${o.punt?.(x) || ''}" transform="translate(${P[x]})"><circle r="17"/><text>${x}</text>${h ? `<text class="hw" x="17" y="-20">${h[x]}</text>` : ''}</g>`;
-  return `<svg class="beeld gewogen" style="max-width:${b}px" viewBox="0 0 ${b} ${hoog}" role="img" aria-label="Graaf met kosten${h ? ' en heuristiek' : ''}">${uit}</svg>`;
+  return `<svg class="beeld gewogen" style="max-width:${b}px" viewBox="0 0 ${b} ${hoog}" role="img" aria-label="Graaf met kosten${h ? ' en heuristic' : ''}">${uit}</svg>`;
 }
 /* randen die op een pad liggen */
 const opPad = pad => r => [...pad].some((x, i) => i && (pad[i - 1] + x === r || x + pad[i - 1] === r)) ? 'dik' : '';
@@ -37,7 +37,7 @@ function plan(ouders, b, gap, rij, sorteer) {
 }
 /* knopen: Map van id naar { cls, tekst: [regel1, regel2], lijn, attr }
    rijen: naam van elke rij, links van de boom in een marge van die breedte */
-function boomSvg(p, knopen, { hk = 38, schaal = 1, min = 0, aria = 'Zoekboom', rijen = [], marge = 0 } = {}) {
+function boomSvg(p, knopen, { hk = 38, schaal = 1, min = 0, aria = 'Search tree', rijen = [], marge = 0 } = {}) {
   let l = '', dik = '', k = '';
   const Y = id => p.plek[id].d * p.rij + hk / 2 + 2, diep = Math.max(...Object.values(p.plek).map(q => q.d));
   for (const [id, n] of knopen) {

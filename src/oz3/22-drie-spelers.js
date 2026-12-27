@@ -22,7 +22,7 @@
         const kind = s.id !== undefined && id.length === s.id.length + 1 && id.startsWith(s.id);
         kn.set(id, { cls: id === s.id ? (eind ? 'doel' : 'nu') : kind ? 'wacht' : '', lijn: id === s.best || pad?.startsWith(id) ? 'pad' : '', tekst: [s.v[id] ? vec(s.v[id], kind || id === s.id ? s.p : -1) : ''] });
       }
-      toonBoom($('[data-b]', z), boomSvg(pl, kn, { hk: 30, min: 620, aria: 'Spelboom voor drie spelers', rijen: ['Speler 1', 'Speler 2', 'Speler 3'], marge: 66 }));
+      toonBoom($('[data-b]', z), boomSvg(pl, kn, { hk: 30, min: 620, aria: 'Game tree voor drie spelers', rijen: ['Speler 1', 'Speler 2', 'Speler 3'], marge: 66 }));
       $('.bericht', z).className = `bericht${eind ? ' goed' : ''}`; $('.bericht', z).innerHTML = `<div>${s.t}</div>`;
     }, 3000);
   }

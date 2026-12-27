@@ -58,7 +58,7 @@ function bouwZoeken(soort) {
       ? 'Nieuwe paden komen <b>vooraan</b> in de frontier: DFS gaat eerst de diepte in.'
       : 'Nieuwe paden komen <b>achteraan</b> in de frontier: BFS werkt de boom laag per laag af.'}</p></section>`);
     const balk = add(root, '<div></div>');
-    const zk = add(root, `<div class="zoek${dfs ? '' : ' breed'}"><section class="vak"><h2>Zoekboom</h2>${SLEUTEL}<div data-boom></div></section>
+    const zk = add(root, `<div class="zoek${dfs ? '' : ' breed'}"><section class="vak"><h2>Search tree</h2>${SLEUTEL}<div data-boom></div></section>
       <section class="vak stapkaart"><div data-rivier></div><div class="bericht" style="min-height:100px" aria-live="polite"></div><div class="lijsten"><div><h3>Frontier</h3><ol data-front></ol></div><div><h3>Kandidaten</h3><ol data-kand></ol></div></div></section></div>`);
     const r = rivier($('[data-rivier]', zk));
     const li = (p, cls, extra = '') => `<li class="${cls}">${extra ? `<s>${padTekst(p)}</s> ${extra}` : padTekst(p)}</li>`;

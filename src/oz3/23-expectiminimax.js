@@ -18,11 +18,11 @@
     return `<svg class="beeld" style="max-width:580px" viewBox="0 0 570 270" role="img" aria-label="Expectiminimaxboom">${l}${t}<g class="punt ${o.nu === 'A' ? 'nu' : ''}" transform="translate(290,34)"><polygon points="-23,17 23,17 0,-23"/><text y="6">A</text></g><text class="grijs links" x="322" y="30">MAX</text>${k}</svg>`;
   }
   function opgave(root) {
-    add(root, `<section class="vak"><h2>Opgave</h2><p>A is een MAX-knoop: die kiest de tak met de hoogste waarde. B, C en D zijn <b>kansknopen</b>: daar beslist het toeval, met de kansen op de takken. De waarden van de MIN-knopen onderaan zijn gegeven.</p><div data-b style="margin:12px 0"></div><ol><li>Wat is de waarde van B en D?</li><li>Je weet dat A ondubbelzinnig D kiest. Wat weet je dan over X en Y?</li></ol></section>`);
+    add(root, `<section class="vak"><h2>Opgave</h2><p>A is een MAX-knoop: die kiest de tak met de hoogste waarde. B, C en D zijn <b>chance nodes</b>: daar beslist het toeval, met de kansen op de takken. De waarden van de MIN-knopen onderaan zijn gegeven.</p><div data-b style="margin:12px 0"></div><ol><li>Wat is de waarde van B en D?</li><li>Je weet dat A ondubbelzinnig D kiest. Wat weet je dan over X en Y?</li></ol></section>`);
     $('[data-b]', root).innerHTML = boom();
   }
   const ST = [
-    { nu: 'B', w: { B: '2,2' }, t: 'De waarde van een kansknoop is het <b>gemiddelde, gewogen met de kansen</b>.', f: ['B = 0,3 · 5 + 0,7 · 1', 'B = 2,2'] },
+    { nu: 'B', w: { B: '2,2' }, t: 'De waarde van een chance node is het <b>gemiddelde, gewogen met de kansen</b>.', f: ['B = 0,3 · 5 + 0,7 · 1', 'B = 2,2'] },
     { nu: 'D', w: { B: '2,2', D: '5,9' }, t: 'Doe hetzelfde voor D.', f: ['D = 0,1 · 5 + 0,9 · 6', 'D = 5,9'] },
     { nu: 'C', x: '0,3', w: { B: '2,2', D: '5,9' }, t: 'De kansen onder C zijn samen 1. Zo vind je X.', f: ['X = 1 − (0,4 + 0,3)', 'X = 0,3'] },
     { nu: 'C', x: '0,3', w: { B: '2,2', C: '4,7+0,3Y', D: '5,9' }, t: 'Schrijf C in functie van Y.', f: ['C = 0,4 · 5 + 0,3 · 9 + 0,3 · Y', 'C = 4,7 + 0,3 · Y'] },

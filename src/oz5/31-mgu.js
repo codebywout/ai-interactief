@@ -23,5 +23,5 @@
     };
     k.addEventListener('input', doe); doe(); return w.stop;
   }
-  registerOpgave({ id: 'oz5-mgu', zitting: 5, nr: '3', titel: 'Meest algemene unificator', tabs: [{ id: 'algoritme', titel: 'De vier oefeningen', bouw: algo }, { id: 'eigen', titel: 'Eigen termen', bouw: eigen }] });
+  registerOpgave({ id: 'oz5-mgu', zitting: 5, nr: '3', titel: 'Most general unifier', tabs: [{ id: 'algoritme', titel: 'De vier oefeningen', bouw: algo }, { id: 'eigen', titel: 'Eigen termen', bouw: eigen }] });
 })();

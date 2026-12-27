@@ -30,7 +30,7 @@
     };
   }
   function opgave(root) {
-    add(root, `<section class="vak"><h2>Opgave</h2><p>Vier pannenkoeken van verschillende grootte liggen op een stapel. Steek een spatel ergens tussen en keer alles erboven om. Elke keer omkeren kost 1. Sorteer de stapel, met de grootste onderaan. Zoek een heuristiek en ga na of ze toelaatbaar is.</p></section>`);
+    add(root, `<section class="vak"><h2>Opgave</h2><p>Vier pannenkoeken van verschillende grootte liggen op een stapel. Steek een spatel ergens tussen en keer alles erboven om. Elke keer omkeren kost 1. Sorteer de stapel, met de grootste onderaan. Zoek een heuristic en ga na of ze admissible is.</p></section>`);
     const t = add(root, `<section class="vak spel">${spelkop('Probeer het zelf', '<button type="button" data-ander>Andere stapel</button>')}<div data-s></div>
       <div class="bericht" role="status"></div>${spelvoet()}</section>`);
     let begin = [1, 3, 2, 4], spoor = [begin], timer = 0, speelt = false;
@@ -64,7 +64,7 @@
   }
   function heuristiek(root) {
     const vb = add(root, `<div class="twee"><section class="vak"><h2>Voorstelling</h2><p>Schrijf de stapel op van onder naar boven, met 1 voor de grootste. Doel: <code>(1,2,3,4)</code>.</p><p>Omkeren boven positie i draait de staart om:</p><p><code>(a<sub>1</sub>…a<sub>i</sub>, a<sub>i+1</sub>…a<sub>n</sub>) → (a<sub>1</sub>…a<sub>i</sub>, a<sub>n</sub>…a<sub>i+1</sub>)</code></p><p>Voorbeeld: <code>(1,2,3,4) → (1,2,4,3)</code>.</p></section>
-      <section class="vak"><h2>De heuristiek</h2><p><b>h = het aantal plaatsen waar twee buren geen 1 verschillen.</b> Het bord telt mee als 0.</p><div data-k></div><div data-s style="margin-top:8px"></div><p data-u></p></section></div>`);
+      <section class="vak"><h2>De heuristic</h2><p><b>h = het aantal plaatsen waar twee buren geen 1 verschillen.</b> Het bord telt mee als 0.</p><div data-k></div><div data-s style="margin-top:8px"></div><p data-u></p></section></div>`);
     const zet = stapel($('[data-s]', vb));
     keuze($('[data-k]', vb), 'Voorbeeld', [[1, 2, 4, 3], [1, 2, 3, 4], [1, 3, 2, 4], [4, 3, 2, 1]].map(s => [s.join(), T(s)]), '1,3,2,4', v => {
       const s = v.split(',').map(Number), b = breuken(s); zet(s);
@@ -72,9 +72,9 @@
     });
     const tel = {}; Object.entries(D).forEach(([k, d]) => { const x = h(k.split(',').map(Number)); tel[`${x},${d}`] = (tel[`${x},${d}`] || 0) + 1; });
     const maxD = Math.max(...Object.values(D)), ds = Array.from({ length: maxD + 1 }, (_, i) => i), hs = [...new Set(Object.keys(tel).map(k => +k[0]))].sort();
-    add(root, `<div class="twee"><section class="vak"><h2>Toelaatbaar? Ja</h2><ol><li>Tussen twee slechte buren moet de spatel minstens één keer gestoken worden.</li><li>Eén keer omkeren verandert maar één buurpaar: dat waar de spatel zit. De rest draait mee en blijft buur.</li><li>Dus daalt h met hoogstens 1 per keer, terwijl elke keer 1 kost. Vanaf h heb je minstens h keer nodig.</li></ol><p>h overschat nooit en is dus bruikbaar voor A*.</p>
-      <h3>Extra: de kost is het aantal omgekeerde pannenkoeken</h3><p>Elke keer kost dan minstens 1, dus h blijft toelaatbaar. Eén pannenkoek omkeren verandert niets, dus elke nuttige keer kost minstens 2. Daarom is ook 2·h toelaatbaar, en die schat beter.</p></section>
+    add(root, `<div class="twee"><section class="vak"><h2>Admissible? Ja</h2><ol><li>Tussen twee slechte buren moet de spatel minstens één keer gestoken worden.</li><li>Eén keer omkeren verandert maar één buurpaar: dat waar de spatel zit. De rest draait mee en blijft buur.</li><li>Dus daalt h met hoogstens 1 per keer, terwijl elke keer 1 kost. Vanaf h heb je minstens h keer nodig.</li></ol><p>h overschat nooit en is dus bruikbaar voor A*.</p>
+      <h3>Extra: de kost is het aantal omgekeerde pannenkoeken</h3><p>Elke keer kost dan minstens 1, dus h blijft admissible. Eén pannenkoek omkeren verandert niets, dus elke nuttige keer kost minstens 2. Daarom is ook 2·h admissible, en die schat beter.</p></section>
       <section class="vak"><h2>Nagerekend voor alle 24 stapels</h2><p>Aantal stapels per waarde van h en per echte kost. Links onder de diagonaal, waar h groter is dan de echte kost, staat niets.</p><div class="schuif"><table><tr><td></td>${ds.map(d => `<th scope="col">kost ${d}</th>`).join('')}</tr>${hs.map(x => `<tr><th scope="row">h = ${x}</th>${ds.map(d => `<td>${tel[`${x},${d}`] || '<span class="zacht">·</span>'}</td>`).join('')}</tr>`).join('')}</table></div></section></div>`);
   }
-  registerOpgave({ id: 'oz1-pannenkoeken', zitting: 1, nr: '4.2', titel: 'Pannenkoeken', tabs: [{ id: 'opgave', titel: 'Opgave', bouw: opgave }, { id: 'heuristiek', titel: 'Heuristiek', bouw: heuristiek }] });
+  registerOpgave({ id: 'oz1-pannenkoeken', zitting: 1, nr: '4.2', titel: 'Pannenkoeken', tabs: [{ id: 'opgave', titel: 'Opgave', bouw: opgave }, { id: 'heuristiek', titel: 'Heuristic', bouw: heuristiek }] });
 })();

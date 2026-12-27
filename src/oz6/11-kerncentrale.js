@@ -21,7 +21,7 @@
     vak(root, 'De vraag', '<p>Alarm en meter werken, en het alarm gaat af. Hoe waarschijnlijk is het dat de kern echt te heet is? We schrijven t voor “te heet” en ¬t voor “normaal”, en noemen:</p><ul><li><b>m</b> = P(t), de kans dat de kern te heet is</li><li><b>n</b> = P(fɢ | t), de kans dat de meter stukgaat als de kern te heet is</li><li><b>q</b> = P(fɢ | ¬t), diezelfde kans bij normale temperatuur</li></ul>');
     const st = [
       ['Het alarm werkt en gaat af. Dan moet de meter <b>hoog</b> aangeven. Die g weten we dus ook.', `${P}(t | a, ¬fɢ, ¬fᴀ) = ${P}(t | a, g, ¬fɢ, ¬fᴀ)`],
-      ['Regel van Bayes: deel de kans op alles samen door de kans op wat je weet.', `= ${frac(`${P}(t, a, g, ¬fɢ, ¬fᴀ)`, `${P}(a, g, ¬fɢ, ¬fᴀ)`)}`],
+      ['Bayes’ rule: deel de kans op alles samen door de kans op wat je weet.', `= ${frac(`${P}(t, a, g, ¬fɢ, ¬fᴀ)`, `${P}(a, g, ¬fɢ, ¬fᴀ)`)}`],
       ['Schrijf teller en noemer als product van de tabellen in het netwerk. In de noemer tel je op over beide temperaturen.', `= ${frac(`${P}(a|¬fᴀ,g) ${P}(¬fᴀ) ${P}(g|¬fɢ,t) ${P}(¬fɢ|t) ${P}(t)`, `${P}(a|¬fᴀ,g) ${P}(¬fᴀ) Σ<sub>t</sub> ${P}(g|¬fɢ,t) ${P}(¬fɢ|t) ${P}(t)`)}`],
       ['De eerste twee factoren staan boven en onder. Ze vallen weg.', `= ${frac(`${P}(g|¬fɢ,t) ${P}(¬fɢ|t) ${P}(t)`, `${P}(g|¬fɢ,t) ${P}(¬fɢ|t) ${P}(t) + ${P}(g|¬fɢ,¬t) ${P}(¬fɢ|¬t) ${P}(¬t)`)}`],
       ['Vul de letters in. Een werkende meter toont “hoog” met kans x als het heet is, en met kans 1 − x als het normaal is.', `= ${frac('x (1 − n) m', 'x (1 − n) m + (1 − x)(1 − q)(1 − m)')}`]];

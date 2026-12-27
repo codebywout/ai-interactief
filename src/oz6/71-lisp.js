@@ -13,7 +13,7 @@
     vak(root, 'De vraag', '<p>De interpreter is gestopt. Hoe groot is de kans dat er een <b>bug</b> in de code zit? Dit is P(C | I).</p>');
     const f = (nu, ok = []) => netSvg(N, { schaal: 1.3, punt: x => x === 'I' ? 'weet' : nu.includes(x) ? 'nu' : ok.includes(x) ? 'ok' : '' });
     const stop = stapblad(root, [
-      { t: 'Regel van Bayes: vergelijk “bug én gestopt” met “geen bug én gestopt”.', fig: f(['C']) },
+      { t: 'Bayes’ rule: vergelijk “bug én gestopt” met “geen bug én gestopt”.', fig: f(['C']) },
       { t: 'De editor telt niet mee. We weten er niets over, en zijn twee kansen tellen op tot 1.', fig: netSvg(N, { schaal: 1.3, punt: x => ({ I: 'weet', E: 'dof' }[x] || '') }) },
       { t: 'De hardware kennen we niet. Tel dus op over goed (0,99) en stuk (0,01).', fig: f(['H']), rest: tabel(['', 'P(gestopt)'], [['bug', `<code>0,99 · 0,40 + 0,01 · 0,99 = ${komma(s(1), 4)}</code>`], ['geen bug', `<code>0,99 · 0,10 + 0,01 · 0,95 = ${komma(s(0), 4)}</code>`]], { cls: 'smal' }) },
       { t: `Maal de kans op een bug (0,4 en 0,6), en deel door de som.<br><b>P(bug | gestopt) = ${komma(a, 4)} / (${komma(a, 4)} + ${komma(b, 4)}) = ${komma(a / (a + b))}</b>`, soort: 'goed', fig: f(['C'], ['H']) }], { min: 110 });
@@ -24,8 +24,8 @@
   }
   function onaf(root) {
     const K = ['C', 'H', 'I', 'E'], P = K.flatMap((a, i) => K.slice(i + 1).map(b => [a, b])), nm = x => N.namen[x].toLowerCase();
-    vak(root, 'Alle paren', `<p>Voor elk paar: zijn ze onafhankelijk als je niets weet, en als je precies één andere variabele kent?</p>${tabel(['Paar', 'Niets gekend', 'Eén gekend'], P.map(([a, b]) => { const o = K.filter(x => x !== a && x !== b); return [`<b>${a}, ${b}</b>`, gescheiden(N, a, b, []) ? ['onafhankelijk', 'ok'] : 'afhankelijk', o.map(x => `gegeven ${x}: ${gescheiden(N, a, b, [x]) ? '<b class="ja">onafhankelijk</b>' : 'afhankelijk'}`).join('<br>')]; }))}`);
-    vak(root, 'Waarom?', '<ul><li><b>C en H</b> zijn onafhankelijk zolang je I niet kent. In I botsen de pijlen. Ken je E, dan blijft dat pad dicht.</li><li><b>C en E</b> zijn verbonden via I en H. De botsing in I houdt het pad dicht. Ken je I, dan gaat het open. Ken je H, dan is het zeker dicht.</li><li><b>I en E</b> hangen samen door hun gemeenschappelijke ouder H. Ken je H, dan zijn ze onafhankelijk.</li></ul>');
+    vak(root, 'Alle paren', `<p>Voor elk paar: zijn ze independent als je niets weet, en als je precies één andere variabele kent?</p>${tabel(['Paar', 'Niets gekend', 'Eén gekend'], P.map(([a, b]) => { const o = K.filter(x => x !== a && x !== b); return [`<b>${a}, ${b}</b>`, gescheiden(N, a, b, []) ? ['independent', 'ok'] : 'dependent', o.map(x => `gegeven ${x}: ${gescheiden(N, a, b, [x]) ? '<b class="ja">independent</b>' : 'dependent'}`).join('<br>')]; }))}`);
+    vak(root, 'Waarom?', '<ul><li><b>C en H</b> zijn independent zolang je I niet kent. In I botsen de pijlen. Ken je E, dan blijft dat pad dicht.</li><li><b>C en E</b> zijn verbonden via I en H. De collider in I houdt het pad dicht. Ken je I, dan gaat het open. Ken je H, dan is het zeker dicht.</li><li><b>I en E</b> hangen samen door hun gemeenschappelijke ouder H. Ken je H, dan zijn ze independent.</li></ul>');
   }
-  registerOpgave({ id: 'oz6-lisp', zitting: 6, nr: '7', titel: 'Freds LISP-dilemma', tabs: [{ id: 'model', titel: 'Model', bouw: model }, { id: 'kans', titel: 'Kans op een bug', bouw: kansTab }, { id: 'onafhankelijk', titel: 'Onafhankelijkheid', bouw: onaf }] });
+  registerOpgave({ id: 'oz6-lisp', zitting: 6, nr: '7', titel: 'Freds LISP-dilemma', tabs: [{ id: 'model', titel: 'Model', bouw: model }, { id: 'kans', titel: 'Kans op een bug', bouw: kansTab }, { id: 'onafhankelijk', titel: 'Independence', bouw: onaf }] });
 })();

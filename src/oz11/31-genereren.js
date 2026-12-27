@@ -7,7 +7,7 @@
     const p = [0], st = [{ t: 'Begin bij &lt;bos&gt;. Kijk telkens in de rij van het laatste woord.', fig: T([0]) }];
     for (let i = 0; i < 7; i++) { const r = M[p.at(-1)], n = r.indexOf(Math.max(...r)); st.push({ t: `Na “${e(W[p.at(-1)])}” is <b>${W[n]}</b> het waarschijnlijkst (${komma(r[n])}).<br>Zin: <b>${zin([...p, n])}</b>${i === 6 ? ' …<br>Na “London” komt “in”, en na “in” komt “London”. Dit stopt <b>nooit</b>: &lt;eos&gt; is in geen van beide rijen de hoogste.' : ''}`, soort: i === 6 ? 'laat' : '', fig: T([p.at(-1)]) }); p.push(n); }
     const stop = stapblad(root, st, { min: 120, breed: 'breed' });
-    vragen(root, '1b. Is dit een normale zin?', [['Wat loopt er mis?', 'Een bigrammodel ziet enkel het vorige woord. Het weet niet dat de plaats al genoemd is.'], ['Welke zinsbouw geeft nog problemen?', 'Alles waarbij woorden op afstand bij elkaar horen. In “The keys to the cabinet are” hangt “are” af van “keys”, vier woorden terug. Ook woorden die op veel plaatsen passen, zoals “in”, “and” en “the”, verbinden makkelijk stukken die niet samen horen.']]);
+    vragen(root, '1b. Is dit een normale zin?', [['Wat loopt er mis?', 'Een bigram model ziet enkel het vorige woord. Het weet niet dat de plaats al genoemd is.'], ['Welke zinsbouw geeft nog problemen?', 'Alles waarbij woorden op afstand bij elkaar horen. In “The keys to the cabinet are” hangt “are” af van “keys”, vier woorden terug. Ook woorden die op veel plaatsen passen, zoals “in”, “and” en “the”, verbinden makkelijk stukken die niet samen horen.']]);
     return stop;
   }
   function beam(root) {

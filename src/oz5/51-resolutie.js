@@ -10,10 +10,10 @@
     slot: 'Bewezen: Peter heeft een schoonmoeder. De vervanging x/An zegt ook wie: An.',
   });
   const factor = bewijsTab({
-    inleiding: 'Volgt <code>∀x∃y p(f(x)) ∧ r(y)</code> uit de twee formules? Bij het omgekeerde verandert ∀x in ∃x. Voor die ene x verzin je een naam: <b>A</b> (een skolemconstante).',
+    inleiding: 'Volgt <code>∀x∃y p(f(x)) ∧ r(y)</code> uit de twee formules? Bij het omgekeerde verandert ∀x in ∃x. Voor die ene x verzin je een naam: <b>A</b> (een Skolem constant).',
     zinnen: [['Formule 1', '∀x p(x) ∨ ¬r(f(x))', [1]], ['Formule 2', '∀x∀y r(f(x)) ∨ r(f(f(y)))', [2]], ['<b>Omgekeerde van de vraag</b>', '∃x∀y ¬p(f(x)) ∨ ¬r(y)', [3]]],
     basis: ['p(x) <- r(f(x))', 'r(f(x)) | r(f(f(y)))', '<- p(f(A)) & r(y)'],
-    doel: '<p>Hier heb je naast resolutie ook <b>factoring</b> nodig: twee delen aan dezelfde kant gelijk maken, zodat er één overblijft.</p>',
+    doel: '<p>Hier heb je naast resolution ook <b>factoring</b> nodig: twee delen aan dezelfde kant gelijk maken, zodat er één overblijft.</p>',
     stappen: [{ r: [3, 1], p: 'p', h: ['', '′'] }, { f: 4, z: 'l', p: 'r' }, { f: 2, z: 'k', p: 'r' }, { r: [5, 6], p: 'r', h: ['', '′'] }],
     slot: 'Bewezen: de formule volgt uit de twee gegeven formules.',
   });

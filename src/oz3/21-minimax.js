@@ -30,7 +30,7 @@
     return speler(balk, st.length, i => {
       const s = st[i], kn = new Map();
       for (const [id, n] of N) kn.set(id, { cls: id === s.id ? (s.pad ? 'doel' : 'nu') : s.id !== undefined && id && id.slice(0, -1) === s.id ? 'wacht' : '', tekst: [n.kids ? String(s.v[id] ?? '') : n.blad], lijn: s.pad?.startsWith(id) ? 'pad' : '' });
-      toonBoom($('[data-b]', z), boomSvg(pl, kn, { hk: 26, min: 760, aria: 'Minimaxboom', rijen: RIJEN, marge: 44 }));
+      toonBoom($('[data-b]', z), boomSvg(pl, kn, { hk: 26, min: 760, aria: 'Minimax tree', rijen: RIJEN, marge: 44 }));
       $('.bericht', z).className = `bericht${s.pad ? ' goed' : ''}`; $('.bericht', z).innerHTML = `<div>${s.t}</div>`;
     }, 1600);
   }
@@ -77,7 +77,7 @@
     return kn;
   }
   function pruning(root) {
-    add(root, `<section class="vak"><h2>Minimax met alfa-bèta-pruning</h2><p>Reken depth-first, van links naar rechts, en onthoud tussenstanden. Bij MAX heet die <b>α</b>: “ik heb al minstens dit” (≥). Bij MIN heet die <b>β</b>: “het wordt hoogstens dit” (≤).</p><p><b>Snoeien</b> mag zodra α ≥ β, met α bij een MAX-knoop en β bij een MIN-knoop op hetzelfde pad. De rest van die tak kan het resultaat niet meer veranderen.</p><div data-k></div><p data-u class="zacht" style="margin-top:8px"></p></section>`);
+    add(root, `<section class="vak"><h2>Minimax met alpha-beta pruning</h2><p>Reken depth-first, van links naar rechts, en onthoud tussenstanden. Bij MAX heet die <b>α</b>: “ik heb al minstens dit” (≥). Bij MIN heet die <b>β</b>: “het wordt hoogstens dit” (≤).</p><p><b>Pruning</b> mag zodra α ≥ β, met α bij een MAX-knoop en β bij een MIN-knoop op hetzelfde pad. De rest van die tak kan het resultaat niet meer veranderen.</p><div data-k></div><p data-u class="zacht" style="margin-top:8px"></p></section>`);
     const vak = add(root, '<div class="blad"></div>'), w = wissel(vak);
     keuze($('[data-k]', root), 'Volgorde', [['o', 'Volgorde van de opgave'], ['b', 'Beste volgorde']], 'o', k => w.zet(doel => {
       $('[data-u]', root).innerHTML = k === 'o' ? 'De boom zoals in de opgave.' : 'Dezelfde boom, maar elke knoop bekijkt zijn beste kind eerst: MAX het grootste, MIN het kleinste. In de praktijk ken je die waarden vooraf niet en moet je ze schatten.';
@@ -85,7 +85,7 @@
       const z = add(doel, `<section class="vak spel"><div class="bericht" style="min-height:78px" aria-live="polite"></div><div data-b></div><ul class="sleutel" style="margin:0"><li><i class="nu"></i>deze knoop</li><li><i class="nieuw"></i>net bekeken blad, of de grens die snoeit</li><li><i class="wacht"></i>al berekend</li><li><i class="weg"></i>gesnoeid</li></ul></section>`);
       return speler(balk, st.length, i => {
         const s = st[i], eind = i === st.length - 1, gez = bladeren(N).filter(q => s.gezien.has(q)).length, weg = bladeren(N).filter(q => s.weg.has(q)).length;
-        toonBoom($('[data-b]', z), boomSvg(pl, abKnopen(N, s, eind), { hk: 26, min: 760, aria: 'Minimaxboom met alfa-bèta-pruning', rijen: RIJEN, marge: 44 }));
+        toonBoom($('[data-b]', z), boomSvg(pl, abKnopen(N, s, eind), { hk: 26, min: 760, aria: 'Minimax tree met alpha-beta pruning', rijen: RIJEN, marge: 44 }));
         $('.bericht', z).className = `bericht${eind ? ' goed' : s.snoei ? ' laat' : ''}`;
         $('.bericht', z).innerHTML = `<div>${s.tekst}${eind ? ` De uitkomst is dezelfde als zonder pruning, maar je hoeft <b>${weg} van de ${tot} bladeren</b> niet te bekijken.${k === 'o' ? ' Met de beste volgorde zijn het er nog meer.' : ' In de volgorde van de opgave waren dat er 17.'}` : ''}</div><div class="zacht">Bekeken bladeren: ${gez}. Gesnoeid: ${weg}.</div>`;
       }, 2200);
@@ -121,5 +121,5 @@
     opToets(t, '[data-q]', g => klik({ target: g }));
     laad(OPG); teken();
   }
-  registerOpgave({ id: 'oz3-minimax', zitting: 3, nr: '2.1', titel: 'Minimax en pruning', tabs: [{ id: 'minimax', titel: 'Minimax', bouw: minimax }, { id: 'pruning', titel: 'Alfa-bèta-pruning', bouw: pruning }, { id: 'zelf', titel: 'Zelf proberen', bouw: zelf }] });
+  registerOpgave({ id: 'oz3-minimax', zitting: 3, nr: '2.1', titel: 'Minimax en pruning', tabs: [{ id: 'minimax', titel: 'Minimax', bouw: minimax }, { id: 'pruning', titel: 'Alpha-beta pruning', bouw: pruning }, { id: 'zelf', titel: 'Zelf proberen', bouw: zelf }] });
 })();

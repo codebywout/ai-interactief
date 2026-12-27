@@ -1,20 +1,20 @@
 /* Opgave 3 · Geldig, onvervulbaar of geen van beide */
 (() => {
   const F = [
-    ['B ⇒ (A ⇒ A)', ['A ⇒ A'], 'A ⇒ A is altijd waar. Een implicatie met een waar gevolg is ook altijd waar.'],
+    ['B ⇒ (A ⇒ A)', ['A ⇒ A'], 'A ⇒ A is altijd waar. Een implication met een waar gevolg is ook altijd waar.'],
     ['(A ⇒ ¬A) ∨ B ∨ ¬B', ['A ⇒ ¬A', 'B ∨ ¬B'], 'B ∨ ¬B is altijd waar, dus de hele “of” ook.'],
     ['(A ⇒ B) ⇒ (¬A ⇒ ¬B)', ['A ⇒ B', '¬A ⇒ ¬B'], 'Het gaat enkel mis bij A onwaar en B waar. Uit “als A dan B” volgt dus niet “als niet A dan niet B”.'],
     ['(A ∨ B) ⇔ (¬A ∧ ¬B)', ['A ∨ B', '¬A ∧ ¬B'], '¬A ∧ ¬B is net het omgekeerde van A ∨ B. Die twee zijn nooit gelijk.'],
     ['(A ⇒ B) ⇒ ((A ∧ C) ⇒ B)', ['A ⇒ B', '(A ∧ C) ⇒ B'], 'Als B al volgt uit A alleen, dan zeker uit A en C samen.'],
   ];
-  const NAAM = { geldig: 'Geldig', onvervulbaar: 'Onvervulbaar', geen: 'Geen van beide' };
+  const NAAM = { geldig: 'Valid', onvervulbaar: 'Unsatisfiable', geen: 'Geen van beide' };
   const soort = f => { const w = werelden(letters(f)).map(f.v); return w.every(Boolean) ? 'geldig' : w.some(Boolean) ? 'geen' : 'onvervulbaar'; };
   function tabellen(root) {
-    add(root, '<section class="vak"><h2>Geldig, onvervulbaar of geen van beide?</h2><ul><li><b>Geldig</b> (valid): waar voor elke keuze van de letters.</li><li><b>Onvervulbaar</b> (unsatisfiable): onwaar voor elke keuze.</li><li><b>Geen van beide</b>: soms waar en soms onwaar.</li></ul><div data-k style="margin-top:8px"></div></section>');
+    add(root, '<section class="vak"><h2>Valid, unsatisfiable of geen van beide?</h2><ul><li><b>Valid</b>: waar voor elke keuze van de letters.</li><li><b>Unsatisfiable</b>: onwaar voor elke keuze.</li><li><b>Geen van beide</b>: soms waar en soms onwaar.</li></ul><div data-k style="margin-top:8px"></div></section>');
     const vak = add(root, '<div class="blad"></div>'), w = wissel(vak);
     keuze($('[data-k]', root), 'Formule', F.map((x, i) => [i, x[0]]), 0, i => w.zet(v => {
       const [txt, delen, uitleg] = F[i], f = lees(txt), juist = soort(f);
-      const t = add(v, `<section class="vak spel"><h2 style="margin:0"><code>${txt}</code></h2><div class="rij">${Object.entries(NAAM).map(([k, n]) => `<button type="button" data-s="${k}">${n}</button>`).join('')}</div><div class="bericht" role="status"><div>Na je antwoord verschijnt de waarheidstabel.</div></div><div data-t></div></section>`);
+      const t = add(v, `<section class="vak spel"><h2 style="margin:0"><code>${txt}</code></h2><div class="rij">${Object.entries(NAAM).map(([k, n]) => `<button type="button" data-s="${k}">${n}</button>`).join('')}</div><div class="bericht" role="status"><div>Na je antwoord verschijnt de truth table.</div></div><div data-t></div></section>`);
       t.addEventListener('click', e => {
         const b = e.target.closest('[data-s]'); if (!b) return;
         const ok = b.dataset.s === juist;
@@ -45,5 +45,5 @@
     t.addEventListener('click', e => { const c = e.target.closest('[data-c]')?.dataset.c; if (!c) return; veld.setRangeText(c, veld.selectionStart, veld.selectionEnd, 'end'); veld.focus(); teken(); });
     teken();
   }
-  registerOpgave({ id: 'oz4-geldigheid', zitting: 4, nr: '3', titel: 'Geldig of onvervulbaar', tabs: [{ id: 'tabellen', titel: 'Waarheidstabellen', bouw: tabellen }, { id: 'eigen', titel: 'Eigen formule', bouw: eigen }] });
+  registerOpgave({ id: 'oz4-geldigheid', zitting: 4, nr: '3', titel: 'Valid of unsatisfiable', tabs: [{ id: 'tabellen', titel: 'Truth tables', bouw: tabellen }, { id: 'eigen', titel: 'Eigen formule', bouw: eigen }] });
 })();

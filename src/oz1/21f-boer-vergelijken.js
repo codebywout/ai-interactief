@@ -12,7 +12,7 @@ function bouwVergelijken(root) {
       ${rij('Nieuwe paden', 'vooraan', 'achteraan')}
       ${rij('Stopt als het doel', 'vooraan staat (late)', 'kandidaat is (early)')}
       ${rij('Uitgewerkte paden', d.uit, b.uit)}
-      ${rij('Knopen in de zoekboom', d.knopen, b.knopen)}
+      ${rij('Knopen in de search tree', d.knopen, b.knopen)}
       ${rij('Langste frontier', d.front, b.front)}
       ${rij('Overtochten', d.klaar.length - 1, b.klaar.length - 1)}</table></div>
       <h3>Waarom vinden ze hetzelfde pad?</h3>
@@ -20,7 +20,7 @@ function bouwVergelijken(root) {
       <h3>Wat maakt early stopping uit?</h3>
       <p>Met late stopping zou BFS eerst nog de drie andere paden in de frontier uitwerken voor het doel vooraan staat.</p>
       <h3>Waarom staat toestand 8 twee keer in de BFS-boom?</h3>
-      <p>Lusdetectie kijkt alleen binnen één pad. Toestand 8 is via twee verschillende paden bereikt, en dat is geen lus.</p></section>
+      <p>Loop detection kijkt alleen binnen één pad. Toestand 8 is via twee verschillende paden bereikt, en dat is geen lus.</p></section>
     <section class="vak"><h2>De oplossing</h2><p>Pad <code>${padTekst(route)}</code>. De sleutel is overtocht 4: de gans gaat even mee terug.</p>
       <div class="schuif"><table><tr><th scope="col">#</th><th scope="col">De boer vaart</th><th scope="col">Toestand</th></tr>
       ${route.slice(1).map((n, i) => `<tr><td>${i + 1}</td><td>${overtocht(LINKS[route[i]], LINKS[n])}</td><td>${nod(LINKS[n])}</td></tr>`).join('')}</table></div>

@@ -38,7 +38,7 @@
     const t = add(root, `<div class="twee"><section class="vak spel"><div class="rij spelkop" data-n><h2>Probeer het zelf</h2><span class="zacht">Schijven</span></div><div data-pinnen></div>
       <div class="bericht" role="status"></div>
       <div class="rij spelvoet"><button type="button" data-terug>Terug</button><button type="button" data-opnieuw>Opnieuw</button><button type="button" data-los></button></div></section>
-      <section class="vak"><h2>Waar zit je in de toestandsruimte?</h2><p>Elke stip is een toestand, elke lijn een zet. De blauwe stip ben jij, de groene is het doel.</p><div data-graaf></div></section></div>`);
+      <section class="vak"><h2>Waar zit je in de state space?</h2><p>Elke stip is een toestand, elke lijn een zet. De blauwe stip ben jij, de groene is het doel.</p><div data-graaf></div></section></div>`);
     let n = 4, s, spoor, gekozen = -1, timer = 0, speelt = false, plek;
     const X = p => 60 + p * 120, BODEM = 186;
 
@@ -113,10 +113,10 @@
     const rij = (v, a) => `<tr><th scope="row" style="width:32%">${v}</th><td>${a}</td></tr>`;
     add(root, `<section class="vak"><h2>Antwoorden voor 4 schijven</h2><div class="schuif"><table>
       ${rij('Voorstelling van een toestand', '<code>(L1, L2, L3)</code>: per pin de lijst van schijven, van boven naar onder. Schijf 1 is de kleinste.')}
-      ${rij('Grootte van de toestandsruimte', '<b>kⁿ</b> met k pinnen en n schijven, hier 3⁴ = <b>81</b>. Elke schijf kiest vrij een pin; de volgorde op een pin ligt dan vast, want groot ligt altijd onder klein.')}
-      ${rij('Begintoestand', '<code>([1,2,3,4], [], [])</code>')}
+      ${rij('Grootte van de state space', '<b>kⁿ</b> met k pinnen en n schijven, hier 3⁴ = <b>81</b>. Elke schijf kiest vrij een pin; de volgorde op een pin ligt dan vast, want groot ligt altijd onder klein.')}
+      ${rij('Initial state', '<code>([1,2,3,4], [], [])</code>')}
       ${rij('Toegelaten acties', 'Neem de kop van een lijst en zet die vooraan in een andere lijst. Dat mag enkel als die lijst leeg is, of als haar kop groter is.')}
-      ${rij('Doeltest', 'Is de toestand gelijk aan <code>([], [], [1,2,3,4])</code>?')}</table></div></section>
+      ${rij('Goal test', 'Is de toestand gelijk aan <code>([], [], [1,2,3,4])</code>?')}</table></div></section>
       <section class="vak"><h2>Voorbeeld</h2><p>In <code>([3,4], [1], [2])</code> zijn deze zetten mogelijk:</p><ul><li>schijf 1 naar pin 1 of pin 3,</li><li>schijf 2 naar pin 1.</li></ul><p>Schijf 2 mag niet op schijf 1, en schijf 3 kan nergens heen: dat zijn telkens kleinere schijven.</p></section>`);
   }
   registerOpgave({ id: 'oz1-hanoi', zitting: 1, nr: '1.1', titel: 'De torens van Hanoi', tabs: [{ id: 'opgave', titel: 'Opgave', bouw }, { id: 'antwoord', titel: 'Voorstelling', bouw: antwoord }] });

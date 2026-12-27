@@ -19,7 +19,7 @@
     const w = add(root, '<div class="twee"></div>');
     add(w, `<section class="vak"><h2>Opgave</h2><p>Zeven collega’s kiezen elk één activiteit. Meerdere mensen mogen hetzelfde doen, en een activiteit mag leeg blijven. De activiteiten zijn genummerd volgens hun beginuur.</p>
       <ul>${[...Object.values(UN), ...BIN.map(b => b[4])].map(t => `<li data-wens>${t}.</li>`).join('')}</ul>
-      <p>Teken de <a href="#oz3-teambuilding/graaf">constraintgraaf</a> met de domeinen. Los daarna op met het <a href="#oz3-teambuilding/algoritme">algoritme voor boomvormige CSP’s</a>, met K als wortel.</p></section>`);
+      <p>Teken de <a href="#oz3-teambuilding/graaf">constraint graph</a> met de domains. Los daarna op met het <a href="#oz3-teambuilding/algoritme">algoritme voor boomvormige CSP’s</a>, met K als wortel.</p></section>`);
     const t = add(w, `<section class="vak spel">${spelkop()}<div class="schuif"><table class="rooster staand"><tr><th></th>${ACT.map((a, i) => `<th scope="col"><span>${a} <span class="zacht">${UUR[i]}</span></span></th>`).join('')}</tr>${Object.keys(NAAM).map(v => `<tr><th scope="row">${NAAM[v]}</th>${ACT.map((a, i) => `<td><button type="button" data-p="${v}" data-w="${i + 1}" aria-pressed="false" aria-label="${NAAM[v]}: ${a}">${i + 1}</button></td>`).join('')}</tr>`).join('')}</table></div><div class="bericht" role="status"></div>${spelvoet({ terug: false, los: false })}</section>`);
     let toe = {};
     const wensen = [...root.querySelectorAll('[data-wens]')];
@@ -41,10 +41,10 @@
   function graaf(root) {
     const P = { F: [90, 60], D: [240, 60], K: [390, 60], J: [240, 150], M: [90, 240], N: [240, 240], B: [390, 240] };
     const svg = `<svg class="beeld" style="max-width:480px" viewBox="0 0 480 300" role="img" aria-label="Constraintgraaf van de zeven collega’s">${BIN.map(([x, y]) => `<line class="rand" x1="${P[x][0]}" y1="${P[x][1]}" x2="${P[y][0]}" y2="${P[y][1]}"/>`).join('')}${BIN.map(([x, y, , t]) => `<text class="eis" x="${(P[x][0] + P[y][0]) / 2}" y="${(P[x][1] + P[y][1]) / 2}">${t}</text>`).join('')}${RIJ.map(v => `<g class="punt" transform="translate(${P[v]})"><circle r="17"/><text>${v}</text></g><text class="grijs" x="${P[v][0] + (v === 'J' ? 72 : 0)}" y="${P[v][1] + (v === 'J' ? 0 : P[v][1] < 100 ? -32 : 32)}">{${DOM[v].join(',')}}</text>`).join('')}</svg>`;
-    add(root, `<div class="twee"><section class="vak"><h2>Constraintgraaf</h2>${svg}<p class="zacht" style="margin-top:8px">Bij elke letter staat het domein, na de voorwaarden over één persoon.</p></section>
+    add(root, `<div class="twee"><section class="vak"><h2>Constraint graph</h2>${svg}<p class="zacht" style="margin-top:8px">Bij elke letter staat het domain, na de voorwaarden over één persoon.</p></section>
       <section class="vak"><h2>Van wens naar voorwaarde</h2><p>Nummer de activiteiten volgens beginuur. “Vroeger dan” wordt dan gewoon <b>&lt;</b>.</p><div class="schuif"><table class="smal">${BIN.map(b => `<tr><td>${b[4]}</td><td><code>${b[3]}</code></td></tr>`).join('')}</table></div>
       <p style="margin-top:8px"><b>1</b> kajakken, <b>2</b> sightseeing, <b>3</b> bordspellen, <b>4</b> hiken, <b>5</b> bar hopping, <b>6</b> filmavond.</p></section></div>
-      <section class="vak"><h2>Het is een boom</h2><p>De graaf heeft geen lussen. Daarom kan je oplossen zonder ooit terug te keren, in tijd <b>O(n·d²)</b>: n is het aantal variabelen, d de grootte van het grootste domein.</p>
+      <section class="vak"><h2>Het is een boom</h2><p>De graaf heeft geen lussen. Daarom kan je oplossen zonder ooit terug te keren, in tijd <b>O(n·d²)</b>: n is het aantal variabelen, d de grootte van het grootste domain.</p>
       <p>Kies een wortel, hier K. Zet de variabelen op een rij zodat elke variabele <b>na haar ouder</b> komt: <code>K, D, F, J, N, B, M</code>. Een andere rij die daaraan voldoet, is ook goed.</p></section>`);
   }
 
@@ -52,7 +52,7 @@
   function stappen() {
     const doms = Object.fromEntries(RIJ.map(v => [v, [...DOM[v]]])), st = [], toe = {}, botst = {};
     const zet = s => st.push({ ...s, doms: Object.fromEntries(RIJ.map(v => [v, [...doms[v]]])), toe: { ...toe }, botst: Object.fromEntries(Object.entries(botst).map(([v, l]) => [v, [...l]])) });
-    zet({ fase: 0, t: 'Begin: de variabelen op een rij, met hun domeinen. De pijlen gaan van ouder naar kind.' });
+    zet({ fase: 0, t: 'Begin: de variabelen op een rij, met hun domains. De pijlen gaan van ouder naar kind.' });
     for (const v of RIJ.slice(1).reverse()) {
       const b = BIN.find(x => x[1] === v), o = b[0], uit = doms[o].filter(w => !doms[v].some(k => b[2](w, k)));
       doms[o] = doms[o].filter(w => !uit.includes(w));
@@ -90,5 +90,5 @@
       toonBoom($('[data-l]', z), lineair(s));
     }, 3000);
   }
-  registerOpgave({ id: 'oz3-teambuilding', zitting: 3, nr: '1', titel: 'Teambuilding', tabs: [{ id: 'opgave', titel: 'Opgave', bouw: opgave }, { id: 'graaf', titel: 'Constraintgraaf', bouw: graaf }, { id: 'algoritme', titel: 'Boomalgoritme', bouw: algoritme }] });
+  registerOpgave({ id: 'oz3-teambuilding', zitting: 3, nr: '1', titel: 'Teambuilding', tabs: [{ id: 'opgave', titel: 'Opgave', bouw: opgave }, { id: 'graaf', titel: 'Constraint graph', bouw: graaf }, { id: 'algoritme', titel: 'Boomalgoritme', bouw: algoritme }] });
 })();
