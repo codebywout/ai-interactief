@@ -51,47 +51,26 @@ function uitleg(soort, stappen, i) {
 
 function bouwZoeken(soort) {
   return root => {
-    const stappen = zoek(soort), plan = boomPlan(stappen), dfs = soort === 'dfs', max = stappen.length - 1;
+    const stappen = zoek(soort), plan = boomPlan(stappen), dfs = soort === 'dfs';
     add(root, `<section class="vak"><h2>${dfs ? 'Depth-first search met late stopping' : 'Breadth-first search met early stopping'}</h2><p>${dfs
       ? 'Nieuwe paden komen <b>vooraan</b> in de frontier: DFS gaat eerst de diepte in. Het stopt zodra het doel <b>vooraan</b> in de frontier staat.'
       : 'Nieuwe paden komen <b>achteraan</b> in de frontier: BFS werkt de boom laag per laag af. Het stopt zodra het doel als <b>kandidaat</b> verschijnt.'}</p></section>`);
-    const sp = add(root, `<section class="vak speler" aria-label="Stappen"><button type="button" class="rond" data-d="-1" aria-label="Vorige stap">${ico('links')}</button><button type="button" class="rond" data-d="1" aria-label="Volgende stap">${ico('rechts')}</button><button type="button" class="p speel"></button><input type="range" min="0" max="${max}" value="0" aria-label="Stap"><output></output></section>`);
-    const zk = add(root, `<div class="zoek${dfs ? '' : ' breed'}"><section class="vak"><h2>Zoekboom</h2><ul class="sleutel"><li><i class="nu"></i>nu aan de beurt</li><li><i class="nieuw"></i>nieuw</li><li><i class="wacht"></i>wacht in de frontier</li><li><i></i>uitgewerkt</li></ul><div data-boom></div></section>
+    const balk = add(root, '<div></div>');
+    const zk = add(root, `<div class="zoek${dfs ? '' : ' breed'}"><section class="vak"><h2>Zoekboom</h2>${SLEUTEL}<div data-boom></div></section>
       <section class="vak stapkaart"><div data-rivier></div><div class="bericht" style="min-height:100px" aria-live="polite"></div><div class="lijsten"><div><h3>Frontier</h3><ol data-front></ol></div><div><h3>Kandidaten</h3><ol data-kand></ol></div></div></section></div>`);
-    const r = rivier($('[data-rivier]', zk)), schuif = $('input', sp), speel = $('.speel', sp);
+    const r = rivier($('[data-rivier]', zk));
     // even hoog bij elke stap, zodat de pagina niet verspringt
     $('.lijsten', zk).style.minHeight = `${26 + 32 * Math.max(...stappen.map(s => Math.max(s.frontier.length, s.kandidaten.length)))}px`;
-    let i = 0, timer = 0;
     const li = (p, cls, extra = '') => `<li class="${cls}">${extra ? `<s>${padTekst(p)}</s> ${extra}` : padTekst(p)}</li>`;
-    const toon = n => {
-      i = Math.max(0, Math.min(max, n));
+    const stop = speler(balk, stappen.length, i => {
       const s = stappen[i];
-      schuif.value = i; schuif.setAttribute('aria-valuetext', `stap ${i + 1} van ${max + 1}`);
-      $('output', sp).textContent = `Stap ${i + 1} van ${max + 1}`;
-      sp.querySelector('[data-d="-1"]').disabled = i === 0; sp.querySelector('[data-d="1"]').disabled = i === max;
       $('[data-boom]', zk).innerHTML = boom(plan, stappen, i);
       $('.bericht', zk).className = `bericht${s.klaar ? ' goed' : ''}`;
       $('.bericht', zk).innerHTML = `<div>${uitleg(soort, stappen, i)}</div>`;
       $('[data-front]', zk).innerHTML = s.frontier.map((p, k) => li(p, k ? 'wacht' : s.klaar === p ? 'doel' : 'nu')).join('');
       $('[data-kand]', zk).innerHTML = s.kandidaten.map(k => li(k.pad, k.lus ? 'lus' : k.pad === s.klaar ? 'doel' : 'nieuw', k.lus ? 'lus' : '')).join('') || '<li class="lus">geen</li>';
       r.zet(LINKS[(s.klaar || s.pad).at(-1)]);
-    };
-    const pauze = () => { clearInterval(timer); timer = 0; speel.innerHTML = ico('speel') + 'Afspelen'; };
-    speel.addEventListener('click', () => {
-      if (timer) return pauze();
-      if (i === max) toon(0);
-      speel.innerHTML = ico('pauze') + 'Pauze';
-      timer = setInterval(() => { toon(i + 1); if (i === max) pauze(); }, 2600);
     });
-    sp.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { pauze(); toon(i + +b.dataset.d); } });
-    schuif.addEventListener('input', () => { pauze(); toon(+schuif.value); });
-    const toets = e => {
-      if (e.target === schuif || e.ctrlKey || e.altKey || e.metaKey) return;
-      const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-      if (d) { e.preventDefault(); pauze(); toon(i + d); }
-    };
-    addEventListener('keydown', toets);
-    pauze(); toon(0);
-    return () => { clearInterval(timer); r.stop(); removeEventListener('keydown', toets); };
+    return () => { stop(); r.stop(); };
   };
 }

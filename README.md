@@ -26,8 +26,8 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 
 | Pad | Inhoud |
 |---|---|
-| `src/core.js` | lijst van oefenzittingen, menu, tabbladen, navigatie |
-| `src/oz1/` | oefenzitting 1, één bestand per opgave |
+| `src/core.js` | lijst van oefenzittingen, menu, tabbladen, navigatie, stappenbediening (`speler`) en keuzeknoppen (`keuze`) |
+| `src/oz1/` | oefenzitting 1; het nummer vooraan is dat van de opgave (`31-pad.js` is 3.1) |
 | `src/ontwerp.css` | design system naar Fluent 2 (kleuren, maten, knoppen), licht en donker volgens het toestel |
 | `src/styles.css` | opmaak van de site, met de variabelen uit `ontwerp.css` |
 | `src/iconen.js` | symbolen |

@@ -11,7 +11,49 @@ const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path 
 /* { id, zitting, nr, titel, tabs: [{ id, titel, bouw(root) }] }
    bouw mag een functie teruggeven die bij het verlaten van het tabblad loopt (timers stoppen). */
 const opgaven = [];
-const registerOpgave = o => opgaven.push(o);
+const registerOpgave = o => { opgaven.push(o); opgaven.sort((a, b) => a.zitting - b.zitting || a.nr - b.nr); };
+
+/* Stappenbediening: vorige, volgende, afspelen, schuifbalk en pijltjestoetsen.
+   toon(i) tekent stap i. Geeft een functie terug die alles stopt. */
+function speler(root, aantal, toon, tempo = 2600) {
+  const max = aantal - 1;
+  const sp = add(root, `<section class="vak speler" aria-label="Stappen"><button type="button" class="rond" data-d="-1" aria-label="Vorige stap">${ico('links')}</button><button type="button" class="rond" data-d="1" aria-label="Volgende stap">${ico('rechts')}</button><button type="button" class="p speel"></button><input type="range" min="0" max="${max}" value="0" aria-label="Stap"><output></output></section>`);
+  const schuif = $('input', sp), speel = $('.speel', sp);
+  let i = 0, timer = 0;
+  const zet = n => {
+    i = Math.max(0, Math.min(max, n));
+    schuif.value = i; schuif.setAttribute('aria-valuetext', `stap ${i + 1} van ${aantal}`);
+    $('output', sp).textContent = `Stap ${i + 1} van ${aantal}`;
+    $('[data-d="-1"]', sp).disabled = i === 0; $('[data-d="1"]', sp).disabled = i === max;
+    toon(i);
+  };
+  const pauze = () => { clearInterval(timer); timer = 0; speel.innerHTML = ico('speel') + 'Afspelen'; };
+  speel.addEventListener('click', () => {
+    if (timer) return pauze();
+    if (i === max) zet(0);
+    speel.innerHTML = ico('pauze') + 'Pauze';
+    timer = setInterval(() => { zet(i + 1); if (i === max) pauze(); }, tempo);
+  });
+  sp.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { pauze(); zet(i + +b.dataset.d); } });
+  schuif.addEventListener('input', () => { pauze(); zet(+schuif.value); });
+  const toets = e => {
+    if (e.target === schuif || e.ctrlKey || e.altKey || e.metaKey) return;
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (d) { e.preventDefault(); pauze(); zet(i + d); }
+  };
+  addEventListener('keydown', toets);
+  pauze(); zet(0);
+  return () => { clearInterval(timer); removeEventListener('keydown', toets); };
+}
+
+/* Keuzeknoppen naast elkaar. opties: [[waarde, tekst], …] */
+function keuze(root, label, opties, begin, kies) {
+  const el = add(root, `<div class="seg" role="group" aria-label="${label}">${opties.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`);
+  const zet = v => { el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); kies(v); };
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) zet(b.dataset.v); });
+  zet(begin);
+}
+const SLEUTEL = '<ul class="sleutel"><li><i class="nu"></i>nu aan de beurt</li><li><i class="nieuw"></i>nieuw</li><li><i class="wacht"></i>wacht in de frontier</li><li><i></i>uitgewerkt</li></ul>';
 
 const App = {
   init() {

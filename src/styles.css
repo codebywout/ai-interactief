@@ -71,7 +71,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1
 .sleutel li{display:flex;align-items:center;gap:6px;margin:0}.sleutel i{width:14px;height:14px;border-radius:var(--hoek-s);border:1px solid var(--veld);background:var(--vul)}
 .sleutel .nu{background:var(--merk);border-color:var(--merk)}.sleutel .wacht{background:var(--stam-l);border-color:var(--stam)}.sleutel .nieuw{background:var(--goed-l);border:1px dashed var(--goed)}
 
-@media(max-width:1080px){.zoek,.zoek.breed{grid-template-columns:minmax(0,1fr)}.zoek .stapkaart{order:-1}}
+@media(max-width:1080px){.zoek,.zoek.breed{grid-template-columns:minmax(0,1fr)}.zoek:not(.beeldeerst) .stapkaart{order:-1}}
 @media(max-width:820px){
   body{grid-template-columns:0 minmax(0,1fr)}body::before{border-left:0;border-radius:0}
   #menuknop{display:inline-flex}#top{padding:0 12px}#balk{padding:0 4px}main{padding:12px 12px 40px}
@@ -80,3 +80,31 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1
   .twee{grid-template-columns:minmax(0,1fr)}.vak{padding:14px}
 }
 @media(max-width:480px){.rivier .naam,.stapkaart .rivier .naam{font-size:24px}.speler input{order:9;flex-basis:100%;margin:0}.lijsten{gap:8px}.lijsten li{padding-inline:5px;font-size:var(--t-mini)}}
+
+/* ---- gedeeld door de andere opgaven ---- */
+.blad .blad{width:100%;margin:0}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:var(--hoek-s);background:var(--vul)}
+.seg button{border:0;background:none;color:var(--zacht)}.seg button[aria-pressed=true]{background:var(--vlak);color:var(--stam-d);font-weight:600;box-shadow:var(--diep-2)}
+.vak svg.beeld{display:block;width:100%;height:auto;margin:0 auto;font-family:var(--letter)}
+.beeld .schuift{transition:transform .35s var(--vlot)}.beeld text{fill:var(--inkt);font-size:14px;text-anchor:middle;dominant-baseline:central}
+.beeld .wit{fill:var(--wit);font-weight:600}.beeld .grijs{fill:var(--zacht)}.beeld .klik{cursor:pointer}
+.beeld .hout{fill:var(--veld)}.beeld .vlakje{fill:var(--merk)}
+.ja{color:var(--goed);font-weight:600}.nee{color:var(--laat);font-weight:600}
+/* Hanoi */
+.hanoi .pin{fill:transparent}.hanoi .pin.gekozen{fill:var(--stam-l)}.hanoi .schijf{fill:var(--merk);stroke:var(--vlak);stroke-width:1.5}.hanoi .gekozen .schijf{fill:var(--merk-diep);stroke:var(--stam)}
+.graaf line{stroke:var(--veld);stroke-width:1}.graaf circle{fill:var(--veld-sterk)}.graaf .spoor{fill:none;stroke:var(--stam);stroke-width:3;stroke-linejoin:round}.graaf .hier{fill:var(--merk);stroke:var(--vlak);stroke-width:2}.graaf .eind{fill:var(--vast-groen)}
+/* rooster */
+.rooster .cel{fill:var(--vlak);stroke:var(--veld)}.rooster .muur{fill:var(--inkt);stroke:var(--inkt)}.rooster .klaar{fill:var(--vul)}.rooster .nu{fill:var(--merk)}.rooster .doel{fill:var(--vast-groen)}.rooster .nieuw{fill:var(--goed-l)}.rooster .wacht{fill:var(--stam-l)}
+.rooster .route{fill:none;stroke:var(--stam);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;opacity:.45}.rooster .h{font-size:10px;fill:var(--zacht)}.rooster .nr{font-weight:600}.rooster .nr.dubbel{font-size:12px}
+@media(prefers-color-scheme:dark){.rooster .muur{fill:#0b0b0b;stroke:var(--veld)}}
+.lijsten.lang ol{max-height:216px;overflow-y:auto;scrollbar-width:thin}.lijsten li small{float:right;padding-left:8px;font-size:inherit}
+/* kruiken */
+.kruik{fill:none;stroke:var(--veld-sterk);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.kruikwater{fill:var(--water-d);transition:transform .35s var(--vlot)}
+/* heuristieken */
+.regelaars{display:grid;grid-template-columns:auto minmax(0,1fr) 2ch;gap:6px 14px;align-items:center;max-width:560px}.regelaars input{width:100%;height:var(--knop)}.regelaars output{text-align:right;font-variant-numeric:tabular-nums}
+.balken{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 14px;align-items:center}
+.balken .spoor{position:relative;height:24px;border-radius:var(--hoek-s);background:var(--vul);overflow:hidden}.balken .spoor i{position:absolute;inset:0 auto 0 0;background:var(--vast-groen);transition:width var(--gewoon) var(--vlot)}.balken .te .spoor i,.balken .spoor i.te{background:var(--laat)}
+.balken .spoor b{position:absolute;inset:0 auto 0 0;border-right:3px solid var(--inkt)}
+/* pannenkoeken */
+.koek rect{fill:#e0a552;stroke:#a86f28;stroke-width:1.5}.koek text{fill:#3d2508;font-weight:600}.breuk{stroke:var(--laat);stroke-width:3;stroke-dasharray:6 4}.beeld .breuktekst{fill:var(--laat);text-anchor:start;font-size:13px}
+@media(max-width:480px){.beeld.bi text{font-size:24px}}
