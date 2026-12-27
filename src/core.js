@@ -65,6 +65,23 @@ function keuze(root, label, opties, begin, kies) {
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) zet(b.dataset.v); });
   zet(begin);
 }
+/* Speler met keuze tussen early en late stopping, in de kaart kop. opgave: 'vroeg' of 'laat', de keuze van de opgave.
+   maak(laat) berekent de stappen en geeft hun aantal, toon(i) tekent stap i. Geeft een stopfunctie terug. */
+function stopSpeler(kop, balk, opgave, maak, toon, tempo) {
+  const vak = add(kop, '<div></div>'), tekst = add(kop, '<p style="margin-top:8px" aria-live="polite"></p>');
+  const opties = [['vroeg', 'Early stopping'], ['laat', 'Late stopping']].map(([v, t]) => [v, t + (v === opgave ? ' (opgave)' : '')]);
+  let nu = 0, vorige, stop;
+  keuze(vak, 'Wanneer stoppen', opties, opgave, v => {
+    if (v === vorige) return;
+    vorige = v;
+    const i = nu, aantal = maak(v === 'laat'); // blijf bij dezelfde stap: zo zie je wat de andere keuze verandert
+    tekst.innerHTML = v === 'laat' ? 'Stopt pas als het doel <b>vooraan</b> in de frontier staat.' : 'Stopt zodra het doel als <b>kandidaat</b> verschijnt.';
+    stop?.(); balk.innerHTML = '';
+    stop = speler(balk, aantal, k => { nu = k; toon(k); }, tempo);
+    stop.naar(i);
+  });
+  return () => stop();
+}
 const SLEUTEL = '<ul class="sleutel"><li><i class="nu"></i>nu aan de beurt</li><li><i class="nieuw"></i>nieuw</li><li><i class="wacht"></i>wacht in de frontier</li><li><i></i>uitgewerkt</li></ul>';
 
 const App = {

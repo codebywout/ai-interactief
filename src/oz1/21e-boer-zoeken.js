@@ -53,17 +53,17 @@ function uitleg(soort, laat, stappen, i) {
 function bouwZoeken(soort) {
   return root => {
     const dfs = soort === 'dfs';
-    let laat, stappen, plan, nu = 0, stop;
+    let laat, stappen, plan;
     const kop = add(root, `<section class="vak"><h2>${dfs ? 'Depth-first search' : 'Breadth-first search'}</h2><p>${dfs
       ? 'Nieuwe paden komen <b>vooraan</b> in de frontier: DFS gaat eerst de diepte in.'
-      : 'Nieuwe paden komen <b>achteraan</b> in de frontier: BFS werkt de boom laag per laag af.'}</p><div data-keuze></div><p data-stopt style="margin-top:8px" aria-live="polite"></p></section>`);
+      : 'Nieuwe paden komen <b>achteraan</b> in de frontier: BFS werkt de boom laag per laag af.'}</p></section>`);
     const balk = add(root, '<div></div>');
     const zk = add(root, `<div class="zoek${dfs ? '' : ' breed'}"><section class="vak"><h2>Zoekboom</h2>${SLEUTEL}<div data-boom></div></section>
       <section class="vak stapkaart"><div data-rivier></div><div class="bericht" style="min-height:100px" aria-live="polite"></div><div class="lijsten"><div><h3>Frontier</h3><ol data-front></ol></div><div><h3>Kandidaten</h3><ol data-kand></ol></div></div></section></div>`);
     const r = rivier($('[data-rivier]', zk));
     const li = (p, cls, extra = '') => `<li class="${cls}">${extra ? `<s>${padTekst(p)}</s> ${extra}` : padTekst(p)}</li>`;
     const toon = i => {
-      const s = stappen[nu = i];
+      const s = stappen[i];
       $('[data-boom]', zk).innerHTML = boom(plan, stappen, i);
       $('.bericht', zk).className = `bericht${s.klaar ? ' goed' : ''}`;
       $('.bericht', zk).innerHTML = `<div>${uitleg(soort, laat, stappen, i)}</div>`;
@@ -71,17 +71,12 @@ function bouwZoeken(soort) {
       $('[data-kand]', zk).innerHTML = s.kandidaten.map(k => li(k.pad, k.lus ? 'lus' : k.pad === s.klaar ? 'doel' : 'nieuw', k.lus ? 'lus' : '')).join('') || '<li class="lus">geen</li>';
       r.zet(LINKS[(s.klaar || s.pad).at(-1)]);
     };
-    const optie = v => [v, `${v === 'laat' ? 'Late' : 'Early'} stopping${dfs === (v === 'laat') ? ' (opgave)' : ''}`];
-    keuze($('[data-keuze]', kop), 'Wanneer stoppen', [optie('vroeg'), optie('laat')], dfs ? 'laat' : 'vroeg', v => {
-      if (laat === (v === 'laat')) return;
-      laat = v === 'laat'; stappen = zoek(soort, laat); plan = boomPlan(stappen);
-      $('[data-stopt]', kop).innerHTML = laat ? 'Stopt pas als het doel <b>vooraan</b> in de frontier staat.' : 'Stopt zodra het doel als <b>kandidaat</b> verschijnt.';
+    const stop = stopSpeler(kop, balk, dfs ? 'laat' : 'vroeg', l => {
+      laat = l; stappen = zoek(soort, laat); plan = boomPlan(stappen);
       // even hoog bij elke stap, zodat de pagina niet verspringt
       $('.lijsten', zk).style.minHeight = `${26 + 32 * Math.max(...stappen.map(s => Math.max(s.frontier.length, s.kandidaten.length)))}px`;
-      // blijf bij dezelfde stap: zo zie je wat de andere keuze verandert
-      const i = nu; stop?.(); balk.innerHTML = '';
-      stop = speler(balk, stappen.length, toon); stop.naar(i);
-    });
+      return stappen.length;
+    }, toon);
     return () => { stop(); r.stop(); };
   };
 }
