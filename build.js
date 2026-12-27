@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = path.join(__dirname, 'src');
-const ZITTINGEN = ['oz1', 'oz2', 'oz3'];
+const ZITTINGEN = ['oz1', 'oz2', 'oz3', 'oz4'];
 
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
 

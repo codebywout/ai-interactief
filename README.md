@@ -31,6 +31,7 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 | `src/bomen.js` | tekent gewogen grafen en zoekbomen, gedeeld door de oefenzittingen |
 | `src/oz2/` | oefenzitting 2; `20-csp.js` tekent constraintgrafen |
 | `src/oz3/` | oefenzitting 3 |
+| `src/oz4/` | oefenzitting 4; `00-logica.js` leest formules en maakt waarheidstabellen |
 | `src/ontwerp.css` | design system naar Fluent 2 (kleuren, maten, knoppen), licht en donker volgens het toestel |
 | `src/styles.css` | opmaak van de site, met de variabelen uit `ontwerp.css` |
 | `src/iconen.js` | symbolen |
