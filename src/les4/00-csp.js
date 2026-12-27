@@ -83,7 +83,7 @@ function zoekKaart(root, vars, o) {
   const csp = australie(vars), { st } = zoekCsp(csp, o), ouders = new Map([['start', null]]);
   st.forEach(s => s.ouder && ouders.set(s.id, s.ouder));
   const pl = plan(ouders, 52, 8, 50), balk = add(root, '<div></div>'), nb = x => buurVan(csp, x);
-  const z = add(root, `<div class="kaartzoek"><section class="vak twee stapkaart"><div><div class="bericht" aria-live="polite" style="min-height:76px"></div>${o.filter === 'geen' ? '' : '<div data-d></div>'}</div><div data-k></div></section><section class="vak"><ul class="sleutel"><li><i class="nu"></i>nu</li><li><i class="wacht"></i>in de toewijzing</li><li><i class="wegk"></i>loopt dood</li></ul><div data-b></div></section></div>`);
+  const z = add(root, `<div class="kaartzoek"><section class="vak twee stapkaart"><div><div class="bericht" aria-live="polite" style="min-height:76px"></div>${o.filter === 'geen' ? '' : '<div data-d></div>'}</div><div data-k></div></section><section class="vak"><ul class="sleutel"><li><i class="nu"></i>nu</li><li><i class="wacht"></i>in de assignment</li><li><i class="wegk"></i>loopt dood</li></ul><div data-b></div></section></div>`);
   return speler(balk, st.length, i => {
     const s = st[i], kn = new Map([['start', { cls: 'klaar', tekst: ['{ }'] }]]), dood = new Set();
     st.slice(0, i + 1).forEach(t => { if (t.soort === 'botst' || t.soort === 'leeg' || t.soort === 'terug') dood.add(t.id); });

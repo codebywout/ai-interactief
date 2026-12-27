@@ -33,37 +33,37 @@
       teken();
     });
   }
-  deel(3, 10, 'bedenken', 'Een goede heuristiek bedenken', {
-    lead: 'Een toelaatbare heuristiek hoef je niet te raden. Er is een recept: maak het probleem makkelijker, en los dát op.',
+  deel(3, 10, 'bedenken', 'Een goede heuristic bedenken', {
+    lead: 'Een admissible heuristic hoef je niet te raden. Er is een recept: maak het probleem makkelijker, en los dát op.',
     bron: 'Russell &amp; Norvig §3.6.1–3.6.2 · Slides 03',
     bouw(root) {
-      tekst(root, `<h2>Twee heuristieken voor de 8-puzzel</h2>
+      tekst(root, `<h2>Twee heuristics voor de 8-puzzel</h2>
         <ul><li><b>h<sub>1</sub></b>: het aantal tegels dat fout ligt. Het lege vakje telt niet mee.</li><li><b>h<sub>2</sub></b>: de som van de Manhattan-afstanden van elke tegel tot zijn plaats.</li></ul>
-        <p>Beide zijn toelaatbaar. Elke foute tegel moet minstens één keer schuiven, dus h<sub>1</sub> is nooit te hoog. En elke zet brengt één tegel hoogstens één vakje dichter, dus h<sub>2</sub> ook niet.</p>`);
+        <p>Beide zijn admissible. Elke foute tegel moet minstens één keer schuiven, dus h<sub>1</sub> is nooit te hoog. En elke zet brengt één tegel hoogstens één vakje dichter, dus h<sub>2</sub> ook niet.</p>`);
       bord(root);
       tekst(root, `<h2>Het recept: maak het makkelijker</h2>
         <p>De echte regel van de puzzel is: een tegel mag van vakje X naar vakje Y als X naast Y ligt <b>én</b> Y leeg is. Laat nu voorwaarden weg:</p>`);
-      add(root, `<section class="vak">${tabel(['Welke regel blijft over?', 'Hoeveel zetten kost dat?'], [['X ligt naast Y (tegels mogen over elkaar)', 'De Manhattan-afstand van elke tegel: <b>h<sub>2</sub></b>'], ['Geen enkele (tegels mogen springen)', 'Eén zet per foute tegel: <b>h<sub>1</sub></b>']])}</section>`);
-      tekst(root, `${kader('Versoepeld probleem (relaxed problem)', '<p>Hetzelfde probleem met minder beperkingen. De kost van zijn <b>beste oplossing</b> is een toelaatbare heuristiek voor het echte probleem. Ze is ook consistent.</p>')}
-        <p><b>Waarom toelaatbaar?</b> Er komen enkel acties bij. Elke oplossing van het echte probleem werkt dus ook in het makkelijke. De beste oplossing daar is even goed of beter, maar nooit slechter.</p>
-        <p>Vogelvlucht is hetzelfde idee: doe alsof je niet aan de wegen gebonden bent.</p>
-        <p>Let wel op: het versoepelde probleem moet je snel kunnen oplossen, zonder zelf te zoeken. Je doet het voor elke knoop.</p>
+      add(root, `<section class="vak">${tabel(['Welke regel blijft over?', 'Hoeveel zetten kost dat?'], [['X ligt naast Y (tegels mogen over elkaar)', 'De Manhattan distance van elke tegel: <b>h<sub>2</sub></b>'], ['Geen enkele (tegels mogen springen)', 'Eén zet per foute tegel: <b>h<sub>1</sub></b>']])}</section>`);
+      tekst(root, `${kader('Relaxed problem', '<p>Hetzelfde probleem met minder beperkingen. De kost van zijn <b>beste oplossing</b> is een admissible heuristic voor het echte probleem. Ze is ook consistent.</p>')}
+        <p><b>Waarom admissible?</b> Er komen enkel acties bij. Elke oplossing van het echte probleem werkt dus ook in het makkelijke. De beste oplossing daar is even goed of beter, maar nooit slechter.</p>
+        <p>Straight-line distance is hetzelfde idee: doe alsof je niet aan de wegen gebonden bent.</p>
+        <p>Let wel op: het relaxed problem moet je snel kunnen oplossen, zonder zelf te zoeken. Je doet het voor elke knoop.</p>
         <h2>Welke is de beste?</h2>
         <p>Een foute tegel telt bij h<sub>1</sub> voor 1, en bij h<sub>2</sub> voor minstens 1. Dus is h<sub>2</sub>(n) ≥ h<sub>1</sub>(n) voor elke n. We zeggen: h<sub>2</sub> <b>domineert</b> h<sub>1</sub>. A* met h<sub>2</sub> werkt nooit meer knopen uit, op knopen met gelijke f na.</p>
-        <p>Een maat voor de kwaliteit is de <b>effectieve vertakking b*</b>. Stel dat A* N knopen maakt en de oplossing op diepte s vindt. Dan is b* de vertakking van een regelmatige boom die er even groot is:</p>
+        <p>Een maat voor de kwaliteit is de <b>effective branching factor b*</b>. Stel dat A* N knopen maakt en de oplossing op diepte s vindt. Dan is b* de branching factor van een regelmatige boom die er even groot is:</p>
         <p class="formule">N + 1 = 1 + b* + (b*)<sup>2</sup> + … + (b*)<sup>s</sup></p>
         <p>Hoe dichter b* bij 1, hoe gerichter het zoeken.</p>`);
       const z = demo(root, 'Tel de knopen', '<p>Je toestel lost de puzzel drie keer op. Bij h = 0 krijgt A* geen enkele tip.</p>'), u = document.createElement('div'); u.style.marginTop = '12px';
       keuze(z, 'Bord', BORDEN.map(b => b.slice(0, 2)), 'midden', k => {
         const van = BORDEN.find(b => b[0] === k)[2], uit = [['h = 0', () => 0], ['h₁', h1], ['h₂', h2]].map(([n, h]) => [n, tel(van, h)]);
-        u.innerHTML = `<p>De kortste oplossing telt ${uit[0][1].s} zetten.</p>` + tabel(['Heuristiek', 'Gemaakte knopen (N)', 'b*'], uit.map(([n, r]) => [n, groep(r.n), komma(effectief(r.n, r.s), 2)]));
+        u.innerHTML = `<p>De kortste oplossing telt ${uit[0][1].s} zetten.</p>` + tabel(['Heuristic', 'Gemaakte knopen (N)', 'b*'], uit.map(([n, r]) => [n, groep(r.n), komma(effectief(r.n, r.s), 2)]));
       });
       z.append(u);
-      tekst(root, `<h2>Meerdere heuristieken combineren</h2>
+      tekst(root, `<h2>Meerdere heuristics combineren</h2>
         <p>Heb je er twee, en is geen van beide altijd de beste? Neem dan telkens de hoogste:</p>
         <p class="formule">h(n) = max(h<sub>1</sub>(n), h<sub>2</sub>(n))</p>
-        <p>Zijn h<sub>1</sub> en h<sub>2</sub> toelaatbaar, dan is het maximum dat ook. En het domineert ze allebei. De <b>som</b> nemen mag niet zomaar: die kan te hoog zijn.</p>`);
-      check(root, 'Een ridder springt op een schaakbord naar een doel. Welke heuristiek volgt uit een versoepeld probleem?', [
+        <p>Zijn h<sub>1</sub> en h<sub>2</sub> admissible, dan is het maximum dat ook. En het domineert ze allebei. De <b>som</b> nemen mag niet zomaar: die kan te hoog zijn.</p>`);
+      check(root, 'Een ridder springt op een schaakbord naar een doel. Welke heuristic volgt uit een relaxed problem?', [
         ['Het aantal sprongen van de beste oplossing met minder verboden velden', 'Minder verboden velden betekent minder beperkingen. Die oplossing is nooit langer dan de echte.'],
         ['Het aantal sprongen van de beste oplossing met meer verboden velden', 'Dat maakt het moeilijker. De schatting kan dan te hoog zijn.'],
         ['Het aantal sprongen van een willekeurige oplossing', 'Je hebt de beste oplossing van het makkelijke probleem nodig.'],

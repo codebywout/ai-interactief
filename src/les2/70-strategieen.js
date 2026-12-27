@@ -2,15 +2,15 @@
 const opslag = kb => { const E = ['KB', 'MB', 'GB', 'TB', 'PB', 'EB']; let i = 0; while (kb >= 1000 && i < 5) { kb /= 1000; i++; } return `${komma(kb, 0)} ${E[i]}`; };
 
 deel(2, 7, 'bfs', 'Breadth-first search', {
-  lead: 'Werk de zoekboom laag per laag af: eerst alles op diepte 1, dan alles op diepte 2, enzovoort.',
+  lead: 'Werk de search tree laag per laag af: eerst alles op diepte 1, dan alles op diepte 2, enzovoort.',
   bron: 'Russell &amp; Norvig §3.4.1 · Slides 02',
   bouw(root) {
     tekst(root, `<h2>Het idee</h2>
-      <p>De frontier is een <b>wachtrij</b>: nieuwe paden sluiten achteraan aan. Oude, ondiepe paden komen dus altijd eerst aan de beurt.</p>
+      <p>De frontier is een <b>queue</b>: nieuwe paden sluiten achteraan aan. Oude, ondiepe paden komen dus altijd eerst aan de beurt.</p>
       <p>Vind je het doel, dan heb je alle ondiepere lagen al bekeken. Korter in aantal stappen kan niet. Daarom mag je hier early stopping gebruiken.</p>`);
     const stop = zoekDemo(root, 'bfs');
     tekst(root, '<p>Het gevonden pad heeft de minste stappen, maar niet de laagste kost. Breadth-first kijkt niet naar de getallen op de pijlen.</p>');
-    oordeel(root, [['Volledig?', 'Ja', 'Als b eindig is: elke laag raakt ooit af.'], ['Optimaal?', 'Soms', 'Enkel als alle stappen evenveel kosten.'], ['Tijd', 'O(b<sup>s</sup>)', 'Alle lagen tot de oplossing.'], ['Geheugen', 'O(b<sup>s</sup>)', 'De hele onderste laag staat in de frontier.']]);
+    oordeel(root, [['Complete?', 'Ja', 'Als b eindig is: elke laag raakt ooit af.'], ['Optimal?', 'Soms', 'Enkel als alle stappen evenveel kosten.'], ['Tijd', 'O(b<sup>s</sup>)', 'Alle lagen tot de oplossing.'], ['Geheugen', 'O(b<sup>s</sup>)', 'De hele onderste laag staat in de frontier.']]);
     tekst(root, `<h2>Het geheugen raakt eerst op</h2>
       <p>Neem b = 10, een computer die 1 miljoen knopen per seconde maakt, en 1 KB per knoop.</p>`);
     const z = demo(root, 'Hoe diep geraak je?'), u = add(z, '<div style="margin-top:12px"></div>');
@@ -31,19 +31,19 @@ deel(2, 8, 'dfs', 'Depth-first search', {
   bron: 'Russell &amp; Norvig §3.4.3 · Slides 02',
   bouw(root) {
     tekst(root, `<h2>Het idee</h2>
-      <p>De frontier is een <b>stapel</b>: nieuwe paden komen vooraan. Je werkt dus altijd verder met wat je net gemaakt hebt. Bij meerdere opvolgers neem je eerst de meest linkse.</p>`);
+      <p>De frontier is een <b>stack</b>: nieuwe paden komen vooraan. Je werkt dus altijd verder met wat je net gemaakt hebt. Bij meerdere successors neem je eerst de meest linkse.</p>`);
     const stop = zoekDemo(root, 'dfs');
     tekst(root, '<p>Depth-first neemt de <b>eerste</b> oplossing die het tegenkomt. Hier is dat toevallig ook de goedkoopste. Daar mag je nooit op rekenen.</p>');
-    oordeel(root, [['Volledig?', 'Nee', 'Het kan eeuwig dieper gaan in een oneindige tak of een lus.'], ['Optimaal?', 'Nee', 'Een diepe oplossing links gaat voor op een ondiepe rechts.'], ['Tijd', 'O(b<sup>m</sup>)', 'In het slechtste geval de hele boom. Dat is erg als m veel groter is dan s.'], ['Geheugen', 'O(b · m)', 'Enkel het huidige pad, met de broers van elke knoop erop.']]);
+    oordeel(root, [['Complete?', 'Nee', 'Het kan eeuwig dieper gaan in een oneindige tak of een lus.'], ['Optimal?', 'Nee', 'Een diepe oplossing links gaat voor op een ondiepe rechts.'], ['Tijd', 'O(b<sup>m</sup>)', 'In het slechtste geval de hele boom. Dat is erg als m veel groter is dan s.'], ['Geheugen', 'O(b · m)', 'Enkel het huidige pad, met de broers van elke knoop erop.']]);
     tekst(root, `<h2>Waarom toch gebruiken?</h2>
       <p>Om het geheugen. Is een tak helemaal bekeken, dan mag je hem vergeten. Neem b = 10 en een boom van diepte 10. Dan onthoud je hoogstens 9 · 10 + 1 = 91 paden in plaats van miljarden.</p>
-      <p>Het kan nog zuiniger. Maak telkens maar <b>één</b> opvolger, en onthoud welke daarna komt. Dan bewaar je enkel het huidige pad: O(m). Dat heet <b>backtracking</b>. Je ziet het terug bij constraints.</p>
+      <p>Het kan nog zuiniger. Maak telkens maar <b>één</b> successor, en onthoud welke daarna komt. Dan bewaar je enkel het huidige pad: O(m). Dat heet <b>backtracking</b>. Je ziet het terug bij constraints.</p>
       <h2>Oefen de volgorde</h2>
       <p>Je kent nu twee strategieën. In deze boom zijn er zes doelen. Welk doel vindt elke strategie eerst?</p>`);
     const stop2 = volgordeSpel(root);
-    check(root, 'Een zoekboom is oneindig diep langs links. Rechts ligt een doel op diepte 1. Wat doet depth-first?', [
+    check(root, 'Een search tree is oneindig diep langs links. Rechts ligt een doel op diepte 1. Wat doet depth-first?', [
       ['Het vindt het doel meteen', 'Het begint links en komt daar nooit van terug.'],
-      ['Het blijft eeuwig links zoeken', 'Daarom is depth-first niet volledig.'],
+      ['Het blijft eeuwig links zoeken', 'Daarom is depth-first niet complete.'],
       ['Het meldt dat er geen oplossing is', 'Daarvoor moet de frontier leeg zijn, en dat gebeurt nooit.'],
     ], 1);
     return [stop, stop2];
@@ -68,13 +68,13 @@ deel(2, 9, 'id', 'Iterative deepening', {
       const L = Array.from({ length: s }, (_, i) => [i + 1, b ** (i + 1), s - i]), bfs = L.reduce((t, x) => t + x[1], 0), id = L.reduce((t, x) => t + x[1] * x[2], 0);
       u.innerHTML = tabel(['Diepte', 'Breadth-first', 'Iterative deepening'], [...L.map(([d, n, k]) => [d, groep(n), `${k} · ${groep(n)} = ${groep(k * n)}`]), ['<b>Samen</b>', `<b>${groep(bfs)}</b>`, `<b>${groep(id)}</b>`]]) + `<p style="margin-top:10px">Dat is <b>${Math.round((id / bfs - 1) * 100)} %</b> meer werk. ${b < 4 ? 'Bij een kleine b weegt het herhalen zwaarder.' : 'Weinig, in ruil voor veel minder geheugen.'}</p>`;
     };
-    const r = regelaars(z, [['b', 'b (vertakking)', 2, 10, 1, 10], ['s', 's (diepte oplossing)', 1, 6, 1, 5]], toon, 0); toon(r.v); z.append(u);
-    oordeel(root, [['Volledig?', 'Ja', 'Als b eindig is, net zoals breadth-first.'], ['Optimaal?', 'Soms', 'Enkel als alle stappen evenveel kosten.'], ['Tijd', 'O(b<sup>s</sup>)', 'Zoals breadth-first.'], ['Geheugen', 'O(b · s)', 'Zoals depth-first, en s is de kleinst mogelijke diepte.']]);
+    const r = regelaars(z, [['b', 'b (branching factor)', 2, 10, 1, 10], ['s', 's (diepte oplossing)', 1, 6, 1, 5]], toon, 0); toon(r.v); z.append(u);
+    oordeel(root, [['Complete?', 'Ja', 'Als b eindig is, net zoals breadth-first.'], ['Optimal?', 'Soms', 'Enkel als alle stappen evenveel kosten.'], ['Tijd', 'O(b<sup>s</sup>)', 'Zoals breadth-first.'], ['Geheugen', 'O(b · s)', 'Zoals depth-first, en s is de kleinst mogelijke diepte.']]);
     tekst(root, kader('Vuistregel', '<p>Is de zoekruimte te groot voor het geheugen en ken je de diepte van de oplossing niet? Dan is iterative deepening de beste blinde strategie.</p>'));
     check(root, 'De ondiepste oplossing ligt op diepte 4. Hoe vaak maakt iterative deepening de knopen op diepte 1?', [
       ['1 keer', 'Dat geldt voor de onderste laag, diepte 4.'],
       ['4 keer', 'Bij grens 1, 2, 3 en 4.'],
-      ['b keer', 'Het hangt niet af van de vertakking, wel van het aantal grenzen.'],
+      ['b keer', 'Het hangt niet af van de branching factor, wel van het aantal grenzen.'],
     ], 1);
     return stop;
   },

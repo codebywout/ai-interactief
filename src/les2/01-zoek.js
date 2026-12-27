@@ -28,8 +28,8 @@ function iteratief(g) {
   }
 }
 const INFO = {
-  dfs: ['Depth-first search', 'De frontier is een <b>stapel</b> (LIFO): nieuwe paden komen <b>vooraan</b>. Je gaat dus eerst de diepte in, van links naar rechts.'],
-  bfs: ['Breadth-first search', 'De frontier is een <b>wachtrij</b> (FIFO): nieuwe paden komen <b>achteraan</b>. Je werkt de boom laag per laag af.'],
+  dfs: ['Depth-first search', 'De frontier is een <b>stack</b> (LIFO): nieuwe paden komen <b>vooraan</b>. Je gaat dus eerst de diepte in, van links naar rechts.'],
+  bfs: ['Breadth-first search', 'De frontier is een <b>queue</b> (FIFO): nieuwe paden komen <b>achteraan</b>. Je werkt de boom laag per laag af.'],
   ucs: ['Uniform cost search', 'De frontier is <b>gesorteerd op kost</b>: het goedkoopste pad gaat eerst. Het getal in elke knoop is de kost van het pad.'],
   id: ['Iterative deepening', 'Doe depth-first met dieptegrens 1. Geen oplossing? Begin opnieuw met grens 2, dan 3, enzovoort.'],
 };
@@ -39,7 +39,7 @@ function zoekDemo(root, soort) {
   const w = wissel(add(root, '<div class="blad"></div>'));
   const start = g => w.zet(v => {
     const pl = volledigeBoom(g), balk = add(v, '<div></div>'), best = zoek(g, 'ucs', true).at(-1).klaar;
-    const z = add(v, `<div class="zoek"><section class="vak"><h2>Zoekboom</h2>${SLEUTEL}<div data-b></div></section><section class="vak stapkaart"><div class="bericht" style="min-height:100px" aria-live="polite"></div><div data-g></div><div><h3 class="kopje">Frontier</h3><div class="bogen" data-f></div></div></section></div>`);
+    const z = add(v, `<div class="zoek"><section class="vak"><h2>Search tree</h2>${SLEUTEL}<div data-b></div></section><section class="vak stapkaart"><div class="bericht" style="min-height:100px" aria-live="polite"></div><div data-g></div><div><h3 class="kopje">Frontier</h3><div class="bogen" data-f></div></div></section></div>`);
     let st, laat;
     const eind = p => `<code>${p}</code>: ${aantal(p.length - 1, 'stap', 'stappen')}, kost ${padKost(g, p)}.${padKost(g, p) > padKost(g, best) ? ` Het goedkoopste pad is <code>${best}</code>, met kost ${padKost(g, best)}.` : ' Dat is het goedkoopste pad.'}`;
     const toon = i => {
@@ -54,7 +54,7 @@ function zoekDemo(root, soort) {
       if (s.klaar) t += laat ? `Het pad vooraan eindigt in G. Gevonden: ${eind(s.klaar)}` : `Een nieuw pad eindigt in G. Gevonden: ${eind(s.klaar)}`;
       else {
         t += `Haal <code>${s.pad}</code> vooraan uit de frontier. `;
-        t += s.kids.length ? `${s.kids.length === 1 ? 'Nieuw pad' : 'Nieuwe paden'}: ${lijst(s.kids.map(p => `<code>${p}</code>`))}.` : s.grens && s.pad.length - 1 === s.grens && uitgaand(g, s.pad.at(-1)).length ? 'De grens is bereikt: ga niet dieper.' : 'Er zijn geen opvolgers.';
+        t += s.kids.length ? `${s.kids.length === 1 ? 'Nieuw pad' : 'Nieuwe paden'}: ${lijst(s.kids.map(p => `<code>${p}</code>`))}.` : s.grens && s.pad.length - 1 === s.grens && uitgaand(g, s.pad.at(-1)).length ? 'De grens is bereikt: ga niet dieper.' : 'Er zijn geen successors.';
         if (s.einde) t += ` De frontier is leeg. Verhoog de grens naar ${s.grens + 1}.`;
         else if (s.kids.some(p => p.at(-1) === 'G')) t += ' G is erbij, maar <b>late stopping</b> stopt pas als dat pad vooraan staat.';
       }

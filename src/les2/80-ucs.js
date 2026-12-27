@@ -34,13 +34,13 @@ deel(2, 10, 'ucs', 'Uniform cost search', {
       <h2>Op de graaf uit de les</h2>
       <p>Probeer ook de kleine graaf, waar early stopping misgaat.</p>`);
     const stop2 = zoekDemo(root, 'ucs');
-    oordeel(root, [['Volledig?', 'Ja', 'Als b eindig is en elke stap minstens ε kost, met ε &gt; 0.'], ['Optimaal?', 'Ja', 'Met late stopping, onder dezelfde voorwaarde.'], ['Tijd', 'O(b<sup>1 + ⌊C*/ε⌋</sup>)', 'C* is de kost van de beste oplossing.'], ['Geheugen', 'O(b<sup>1 + ⌊C*/ε⌋</sup>)', 'De frontier houdt alle lagen bij.']]);
+    oordeel(root, [['Complete?', 'Ja', 'Als b eindig is en elke stap minstens ε kost, met ε &gt; 0.'], ['Optimal?', 'Ja', 'Met late stopping, onder dezelfde voorwaarde.'], ['Tijd', 'O(b<sup>1 + ⌊C*/ε⌋</sup>)', 'C* is de kost van de beste oplossing.'], ['Geheugen', 'O(b<sup>1 + ⌊C*/ε⌋</sup>)', 'De frontier houdt alle lagen bij.']]);
     tekst(root, `<h2>Die exponent, stap voor stap</h2>
       <p>De beste oplossing kost C*. Elke stap kost minstens ε. Een pad met kost C* heeft dus hoogstens C*/ε stappen. De haakjes ⌊ ⌋ betekenen: rond af naar beneden. De 1 komt erbij omdat we pas testen als we het doel uit de frontier halen.</p>
       <p>Voorbeeld: C* = 10 en ε = 2 geeft ⌊10/2⌋ + 1 = 6. De boom wordt dan hoogstens 6 lagen diep bekeken.</p>
       <p>Dat kan veel meer zijn dan b<sup>s</sup>. Uniform cost volgt soms eerst lange reeksen goedkope stappen voor het één duurdere stap probeert die meteen helpt.</p>
       <h2>Het nadeel</h2>
-      <p>Uniform cost zoekt in <b>alle richtingen</b>. Het weet niet waar het doel ligt. Een heuristiek lost dat op, in de volgende les.</p>`);
+      <p>Uniform cost zoekt in <b>alle richtingen</b>. Het weet niet waar het doel ligt. Een heuristic lost dat op, in de volgende les.</p>`);
     check(root, 'Waarom moet elke stap minstens ε > 0 kosten?', [
       ['Anders kan het eindeloos gratis stappen blijven zetten', 'Een oneindige reeks stappen van kost 0 komt altijd voor het doel.'],
       ['Anders kan je de frontier niet sorteren', 'Sorteren kan ook met kosten 0.'],
@@ -50,11 +50,11 @@ deel(2, 10, 'ucs', 'Uniform cost search', {
   },
 });
 
-deel(2, 11, 'bidirectioneel', 'Bidirectioneel zoeken', {
+deel(2, 11, 'bidirectioneel', 'Bidirectional search', {
   lead: 'Zoek tegelijk vooruit vanaf de start en achteruit vanaf het doel, tot beide elkaar raken.',
   bron: 'Russell &amp; Norvig §3.4.5',
   bouw(root) {
-    tekst(root, '<h2>Waarom helpt dat?</h2><p>Twee kleine zoekbomen zijn veel kleiner dan één grote. Elke kant gaat maar half zo diep: b<sup>s/2</sup> + b<sup>s/2</sup> in plaats van b<sup>s</sup>.</p>');
+    tekst(root, '<h2>Waarom helpt dat?</h2><p>Twee kleine search trees zijn veel kleiner dan één grote. Elke kant gaat maar half zo diep: b<sup>s/2</sup> + b<sup>s/2</sup> in plaats van b<sup>s</sup>.</p>');
     const z = demo(root, 'Eén grote of twee kleine', '<p>Hier is b = 10.</p>'), u = add(z, '<div style="margin-top:12px"></div>');
     const toon = ({ s }) => {
       u.innerHTML = `<svg class="beeld cirkels" style="max-width:640px" viewBox="0 0 640 230" role="img" aria-label="Links één grote cirkel rond de start tot aan het doel, rechts twee kleine cirkels die elkaar in het midden raken"><circle class="ring" cx="120" cy="108" r="100"/><circle class="ring" cx="430" cy="108" r="50"/><circle class="ring twee-" cx="530" cy="108" r="50"/>${[[120, 'Start', 120], [220, 'Doel', 248], [430, 'Start', 430], [530, 'Doel', 530]].map(([x, t, tx]) => `<circle class="stip" cx="${x}" cy="108" r="5"/><text x="${tx}" y="${tx === x ? 128 : 108}">${t}</text>`).join('')}</svg>`
@@ -65,7 +65,7 @@ deel(2, 11, 'bidirectioneel', 'Bidirectioneel zoeken', {
       <ul><li>Je moet <b>achteruit</b> kunnen: van een toestand naar haar voorgangers.</li><li>Je moet het doel <b>kennen</b>. “Boekarest” kan. “Een bord waarop schaakmat staat” is moeilijk: er zijn te veel zulke borden.</li><li>Je moet twee frontiers en twee lijsten met bereikte toestanden bijhouden. Is een toestand langs beide kanten bereikt, dan heb je een oplossing.</li></ul>
       <p>De eerste ontmoeting is niet altijd de goedkoopste. Bij verschillende kosten moet je nog even verder zoeken voor je zeker bent.</p>
       <p>Met breadth-first langs beide kanten zijn tijd en geheugen <b>O(b<sup>s/2</sup>)</b>.</p>`);
-    check(root, 'Voor welk probleem is bidirectioneel zoeken het minst geschikt?', [
+    check(root, 'Voor welk probleem is bidirectional search het minst geschikt?', [
       ['Een route tussen twee bekende steden', 'Dat past goed: het doel is bekend en je kan achteruit rijden.'],
       ['De 8-puzzel met een vast doelbord', 'Dat past goed: elke zet kan je omkeren.'],
       ['Een bord met 8 dames die elkaar niet aanvallen', 'Je kent het doelbord niet. Dat is net wat je zoekt.'],

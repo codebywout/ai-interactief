@@ -5,7 +5,7 @@ deel(4, 4, 'backtracking', 'Backtracking', {
   bouw(root) {
     tekst(root, `<h2>Eerst gewoon zoeken</h2>
       <p>Maak er een zoekprobleem van zoals in les 2:</p>
-      <ul><li>toestand: een gedeeltelijke toewijzing;</li><li>begintoestand: { };</li><li>actie: geef een vrije variabele een waarde;</li><li>doeltest: volledig, en geen constraint geschonden.</li></ul>
+      <ul><li>toestand: een partial assignment;</li><li>initial state: { };</li><li>actie: geef een vrije variabele een waarde;</li><li>goal test: complete, en geen constraint geschonden.</li></ul>
       <p>Alle oplossingen liggen even diep, namelijk op diepte n: het aantal variabelen. Breadth-first moet dus bijna de hele boom maken. Depth-first past beter. Maar er zijn nog twee problemen.</p>
       <h2>Idee 1: één variabele per keer</h2>
       <p>Eerst WA = rood en dan NT = groen, of omgekeerd: het resultaat is hetzelfde. De volgorde maakt niet uit. Kies dus per laag <b>één</b> variabele, en probeer enkel haar waarden.</p>`);
@@ -36,25 +36,25 @@ function domeinDemo(root, hoe) {
     st.push({ toe: { ...toe }, D: f.D, voor: D, x, leeg: f.leeg, soort: f.leeg ? 'laat' : '', t: `<b>${x} = ${KLEUR[a]}.</b> ${lijst(weg.map(([v, k]) => `${v} verliest ${lijst(k.map(c => KLEUR[c]))}`))}.${f.leeg ? ` <b>${f.leeg} heeft niets meer over.</b> Keer terug.` : ''}` });
     D = f.D; if (f.leeg) break;
   }
-  return stapblad(root, st.map((s, i) => ({ t: s.t, soort: s.soort, fig: `<h2>Domeinen</h2>${tabel(['', ...st.map((q, j) => j > i ? '' : q.x ? `${q.x} = ${q.toe[q.x]}` : 'Begin')], csp.vars.map(v => [`<b>${v}</b>`, ...st.map((q, j) => j > i ? '' : q.leeg === v ? [blokjes([], q.voor[v], ['R', 'G', 'B']), 'fout'] : blokjes(q.D[v], q.voor && v !== q.x ? q.voor[v].filter(a => !q.D[v].includes(a)) : [], ['R', 'G', 'B']))]), { cls: 'domeinen' })}`, rest: kaartAU(s.toe, { nu: s.x, fout: s.leeg ? [s.leeg] : [], breed: 260 }) })), { min: 90, breed: 'breed' });
+  return stapblad(root, st.map((s, i) => ({ t: s.t, soort: s.soort, fig: `<h2>Domains</h2>${tabel(['', ...st.map((q, j) => j > i ? '' : q.x ? `${q.x} = ${q.toe[q.x]}` : 'Begin')], csp.vars.map(v => [`<b>${v}</b>`, ...st.map((q, j) => j > i ? '' : q.leeg === v ? [blokjes([], q.voor[v], ['R', 'G', 'B']), 'fout'] : blokjes(q.D[v], q.voor && v !== q.x ? q.voor[v].filter(a => !q.D[v].includes(a)) : [], ['R', 'G', 'B']))]), { cls: 'domeinen' })}`, rest: kaartAU(s.toe, { nu: s.x, fout: s.leeg ? [s.leeg] : [], breed: 260 }) })), { min: 90, breed: 'breed' });
 }
 deel(4, 5, 'forward', 'Forward checking', {
-  lead: 'Elke keuze heeft gevolgen voor de buren. Schrap die meteen uit hun domeinen, en je ziet problemen eerder aankomen.',
+  lead: 'Elke keuze heeft gevolgen voor de buren. Schrap die meteen uit hun domains, en je ziet problemen eerder aankomen.',
   bron: 'Russell &amp; Norvig §6.3.2 · Slides 04',
   bouw(root) {
     tekst(root, `<h2>Het idee</h2>
       <p>Hou voor elke vrije variabele bij welke waarden nog kunnen. Dat heet <b>filteren</b>.</p>
-      ${kader('Forward checking', '<p>Geef je X een waarde, schrap dan bij elke vrije buur de waarden die daar niet meer bij passen. Wordt een domein leeg, dan keer je meteen terug.</p>')}
+      ${kader('Forward checking', '<p>Geef je X een waarde, schrap dan bij elke vrije buur de waarden die daar niet meer bij passen. Wordt een domain leeg, dan keer je meteen terug.</p>')}
       <h2>Voorbeeld</h2><p>Na elke keuze komt er een kolom bij. Rood omrand is net geschrapt.</p>`);
     const a = domeinDemo(root, 'fc');
     tekst(root, `<p>Na drie keuzes heeft SA niets meer over. We hoeven SA dus niet eens te proberen.</p>
-      <h2>In de zoekboom</h2><p>Dezelfde moeilijke volgorde als in het vorige deel, nu met forward checking.</p>`);
+      <h2>In de search tree</h2><p>Dezelfde moeilijke volgorde als in het vorige deel, nu met forward checking.</p>`);
     const b = zoekKaart(root, LASTIG, { filter: 'fc' }), T = h => zoekCsp(australie(LASTIG), { filter: h, log: false }).n;
-    tekst(root, `<p>Je probeert nu ${T('fc')} waarden in plaats van ${T('geen')}. Waarden die toch niet kunnen, staan niet meer in het domein.</p>
+    tekst(root, `<p>Je probeert nu ${T('fc')} waarden in plaats van ${T('geen')}. Waarden die toch niet kunnen, staan niet meer in het domain.</p>
       <h2>Wat forward checking niet ziet</h2>
       <p>Kijk nog eens naar het eerste voorbeeld, na WA = rood en Q = groen. NT en SA hebben allebei enkel nog <b>blauw</b>. Maar ze zijn buren, dus dat kan nooit lukken.</p>
       <p>Forward checking merkt dat niet. Het kijkt enkel van een <b>ingevulde</b> variabele naar haar buren, en niet van een vrije variabele naar een andere vrije. Dat doet het volgende deel wel.</p>`);
-    check(root, 'X, Y en Z hebben domein {1, 2, 3}, met X < Y en Y < Z. Je kiest X = 2. Wat schrapt forward checking?', [
+    check(root, 'X, Y en Z hebben domain {1, 2, 3}, met X < Y en Y < Z. Je kiest X = 2. Wat schrapt forward checking?', [
       ['1 en 2 uit Y', 'Y is de enige buur van X. Dat Z nu ook niet meer kan, ziet het nog niet.'], ['1 en 2 uit Y, en alles uit Z', 'Zo ver denkt forward checking niet door: Z is geen buur van X.'], ['Niets', 'Y = 1 en Y = 2 passen niet bij X = 2.'],
     ], 0);
     return [a, b];

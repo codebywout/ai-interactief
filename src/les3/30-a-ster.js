@@ -33,12 +33,12 @@ deel(3, 4, 'a-ster', 'A* search', {
 });
 
 const FOUTH = { punten: { S: [40, 130], A: [180, 48], G: [320, 130] }, bogen: { S: 'A1 G5', A: 'G3', G: '' }, h: { S: 7, A: 6, G: 0 } };
-deel(3, 5, 'toelaatbaar', 'Toelaatbare heuristieken', {
-  lead: 'A* vindt niet altijd het beste pad. Alles hangt af van de heuristiek. Ze mag te laag schatten, maar nooit te hoog.',
+deel(3, 5, 'toelaatbaar', 'Admissible heuristics', {
+  lead: 'A* vindt niet altijd het beste pad. Alles hangt af van de heuristic. Ze mag te laag schatten, maar nooit te hoog.',
   bron: 'Russell &amp; Norvig §3.5.2 · Slides 03',
   bouw(root) {
     tekst(root, `<h2>Waar het misgaat</h2>
-      <p>Het beste pad hieronder is S → A → G, met kost 1 + 3 = 4. De rechtstreekse weg kost 5. Vanaf A is het in werkelijkheid nog 3. Kies zelf wat de heuristiek over A beweert.</p>`);
+      <p>Het beste pad hieronder is S → A → G, met kost 1 + 3 = 4. De rechtstreekse weg kost 5. Vanaf A is het in werkelijkheid nog 3. Kies zelf wat de heuristic over A beweert.</p>`);
     const z = demo(root, 'Kies h(A)'), u = add(z, '<div class="twee" style="margin-top:12px"><div data-g></div><div data-t></div></div>'), b = add(z, '<div class="bericht" role="status" style="margin-top:12px"></div>');
     const toon = ({ h }) => {
       const g = { ...FOUTH, h: { S: 0, A: h, G: 0 } }, p = gevonden(g), goed = p === 'SAG';
@@ -49,15 +49,15 @@ deel(3, 5, 'toelaatbaar', 'Toelaatbare heuristieken', {
     };
     const r = regelaars(z, [['h', 'h(A)', 0, 6, 1, 6]], toon, 0); toon(r.v); z.append(u, b);
     tekst(root, `<p>Bij een te hoge schatting lijkt de goede weg slechter dan ze is. Ze blijft achteraan in de frontier staan tot het te laat is.</p>
-      ${kader('Toelaatbaar (admissible)', '<p>Een heuristiek h is toelaatbaar als ze nooit te hoog schat. Voor elke knoop n:</p><p class="formule">0 ≤ h(n) ≤ h*(n)</p><p>h*(n) is de <b>echte</b> laagste kost van n tot het dichtste doel.</p>')}
-      <p>Zo’n heuristiek is <b>optimistisch</b>: ze denkt dat het doel dichterbij is dan het is, of precies juist.</p>
+      ${kader('Admissible', '<p>Een heuristic h is admissible als ze nooit te hoog schat. Voor elke knoop n:</p><p class="formule">0 ≤ h(n) ≤ h*(n)</p><p>h*(n) is de <b>echte</b> laagste kost van n tot het dichtste doel.</p>')}
+      <p>Zo’n heuristic is <b>optimistisch</b>: ze denkt dat het doel dichterbij is dan het is, of precies juist.</p>
       <h2>Voorbeelden</h2>
-      <ul><li><b>Vogelvlucht</b> is toelaatbaar: geen weg is korter dan een rechte lijn.</li><li><b>h = 0</b> overal is toelaatbaar, maar zegt niets. A* wordt dan gewoon uniform cost.</li><li><b>Vogelvlucht maal 1,3</b>, omdat wegen bochten hebben, is misschien een betere gok. Maar ze kan te hoog zijn, dus ze is niet toelaatbaar.</li></ul>
-      ${kader('Resultaat', '<p>Is h toelaatbaar en stop je laat, dan vindt A* het goedkoopste pad. In het volgende deel zie je waarom.</p>')}`);
-    quiz(root, 'Toelaatbaar of niet?', [
-      { v: 'Elke stap kost minstens 2, en h(n) = 2 maal het kleinste aantal stappen tot het doel.', juist: 0, uitleg: 'Duurder dan geschat kan, goedkoper niet.', opties: [['Toelaatbaar'], ['Niet toelaatbaar']] },
-      { v: 'De echte kosten zijn h*(A) = 4 en h*(B) = 7. De heuristiek geeft h(A) = 1 en h(B) = 8.', juist: 1, uitleg: 'Eén te hoge waarde volstaat: 8 is meer dan 7.', opties: [['Toelaatbaar'], ['Niet toelaatbaar']] },
-      { v: 'h(n) = h*(n) voor elke knoop.', juist: 0, uitleg: 'Gelijk mag. Dit is de perfecte heuristiek.', opties: [['Toelaatbaar'], ['Niet toelaatbaar']] },
+      <ul><li><b>Straight-line distance</b> is admissible: geen weg is korter dan een rechte lijn.</li><li><b>h = 0</b> overal is admissible, maar zegt niets. A* wordt dan gewoon uniform cost.</li><li><b>Straight-line distance maal 1,3</b>, omdat wegen bochten hebben, is misschien een betere gok. Maar ze kan te hoog zijn, dus ze is niet admissible.</li></ul>
+      ${kader('Resultaat', '<p>Is h admissible en stop je laat, dan vindt A* het goedkoopste pad. In het volgende deel zie je waarom.</p>')}`);
+    quiz(root, 'Admissible of niet?', [
+      { v: 'Elke stap kost minstens 2, en h(n) = 2 maal het kleinste aantal stappen tot het doel.', juist: 0, uitleg: 'Duurder dan geschat kan, goedkoper niet.', opties: [['Admissible'], ['Niet admissible']] },
+      { v: 'De echte kosten zijn h*(A) = 4 en h*(B) = 7. De heuristic geeft h(A) = 1 en h(B) = 8.', juist: 1, uitleg: 'Eén te hoge waarde volstaat: 8 is meer dan 7.', opties: [['Admissible'], ['Niet admissible']] },
+      { v: 'h(n) = h*(n) voor elke knoop.', juist: 0, uitleg: 'Gelijk mag. Dit is de perfecte heuristic.', opties: [['Admissible'], ['Niet admissible']] },
     ]);
   },
 });

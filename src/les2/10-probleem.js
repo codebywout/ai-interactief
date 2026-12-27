@@ -25,10 +25,10 @@ deel(2, 1, 'probleem', 'Problemen oplossen door te zoeken', {
       <p>Wat je net deed, bestaat uit vier stappen:</p>
       <ol><li><b>Doel kiezen.</b> Boekarest bereiken. Alles wat daar niet bij helpt, valt weg.</li><li><b>Probleem formuleren.</b> Welke toestanden en acties tellen mee? Hier: in welke stad ben je, en naar welke buurstad rij je.</li><li><b>Zoeken.</b> Bekijk in gedachten reeksen van acties tot er één het doel bereikt. Die reeks is een <b>oplossing</b>.</li><li><b>Uitvoeren.</b> Doe de acties één voor één.</li></ol>
       <h2>Wanneer werkt dit?</h2>
-      <p>We nemen in deze les een eenvoudige omgeving aan: volledig observeerbaar, deterministisch, discreet en bekend. Dan is de oplossing een <b>vaste reeks</b> acties. Je kan ze met je ogen dicht uitvoeren.</p>
+      <p>We nemen in deze les een eenvoudige omgeving aan: fully observable, deterministic, discrete en known. Dan is de oplossing een <b>vaste reeks</b> acties. Je kan ze met je ogen dicht uitvoeren.</p>
       <p>Is er toeval, zoals een afgesloten weg, dan moet je onderweg blijven kijken en je plan aanpassen.</p>
       <h2>Zoeken zonder hulp</h2>
-      <p>Deze les gaat over <b>ongeïnformeerd</b> (blind) zoeken. Het algoritme weet niet hoe ver een toestand nog van het doel ligt. In de volgende les krijgt het wel zo’n schatting: een heuristiek.</p>`);
+      <p>Deze les gaat over <b>uninformed</b> (blind) zoeken. Het algoritme weet niet hoe ver een toestand nog van het doel ligt. In de volgende les krijgt het wel zo’n schatting: een heuristic.</p>`);
     check(root, 'Waarom kan je in deze omgeving de hele rit vooraf plannen?', [
       ['Omdat elke actie een voorspelbaar gevolg heeft', 'Je weet na elke stap zeker waar je bent.'],
       ['Omdat de kaart klein is', 'Ook op een grote kaart kan je plannen. Het zoeken duurt dan enkel langer.'],

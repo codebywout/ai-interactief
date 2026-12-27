@@ -21,7 +21,7 @@ const volgordeSpel = (() => {
       toonBoom($('[data-b]', el), boomSvg(pl, new Map([...ouders.keys()].map(x => {
         const n = rij.indexOf(x);
         return [x, { cls: x === nu ? (klaar ? 'doel' : 'nu') : f.includes(x) ? 'wacht' : n >= 0 ? 'klaar' : '', tekst: [doelen[x] || (n >= 0 ? n + 1 : '')], attr: `role="button" tabindex="0" data-x="${x}" aria-label="${doelen[x] ? `Doel ${doelen[x]}` : `Knoop op diepte ${x.length - 1}`}${n >= 0 ? `, bezocht als ${n + 1}` : ''}"` }];
-      })), { hk: 28, min: 560, aria: 'Zoekboom met doelen A tot F' }));
+      })), { hk: 28, min: 560, aria: 'Search tree met doelen A tot F' }));
       $('[data-terug]', el).disabled = $('[data-opnieuw]', el).disabled = !rij.length; $('[data-los]', el).disabled = klaar; losKnop(el, speelt);
       meld(el, klaar ? 'goed' : kleur, klaar ? `${soort.toUpperCase()} vindt <b>${doelen[nu]}</b> eerst, als ${TH(rij.length)} knoop.` : tekst || (rij.length ? 'Welke knoop is nu aan de beurt?' : 'Begin bij de wortel, bovenaan.'), '', aantal(rij.length, 'knoop', 'knopen'));
     };

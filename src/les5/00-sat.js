@@ -33,7 +33,7 @@ function naarCnf(tekst) {
   const zet = (naam, uitleg, g) => { const t = toonF(g); st.push({ naam, uitleg, tekst: t, zelfde: t === st.at(-1).tekst }); f = g; };
   zet('1. Weg met ⇔', 'Schrijf <code>a ⇔ b</code> als <code>(a ⇒ b) ∧ (b ⇒ a)</code>.', zonderDubbel(f));
   zet('2. Weg met ⇒', 'Schrijf <code>a ⇒ b</code> als <code>¬a ∨ b</code>.', zonderPijl(f));
-  zet('3. Duw ¬ naar binnen', 'Gebruik De Morgan en schrap dubbele ontkenningen, tot elke ¬ vlak voor een letter staat.', nietBinnen(f));
+  zet('3. Duw ¬ naar binnen', 'Gebruik De Morgan en schrap double negations, tot elke ¬ vlak voor een letter staat.', nietBinnen(f));
   zet('4. Verdeel ∨ over ∧', 'Schrijf <code>a ∨ (b ∧ c)</code> als <code>(a ∨ b) ∧ (a ∨ c)</code>.', verdeel(f));
   const S0 = alsClauses(f), S = opkuis(S0), t = S.length ? S.map(c => S.length > 1 && c.length > 1 ? `(${toonC(c)})` : toonC(c)).join(' ∧ ') : 'waar';
   st.push({ naam: '5. Vereenvoudig', uitleg: 'Schrap dubbele literals, dubbele clauses en clauses met een letter én haar ontkenning.', tekst: t, zelfde: t === st.at(-1).tekst });
@@ -107,14 +107,14 @@ function toonDpll(root, S0, o = {}) {
   const klaarTot = new Map(); r.st.forEach((s, i) => { if (o.tel && (s.uit || s.op)) klaarTot.set(s.id, i); });
   if (o.tel) for (const id of [...r.boom.keys()].reverse()) if (!klaarTot.has(id)) klaarTot.set(id, Math.max(...[...klaarTot].filter(([k]) => k.startsWith(`${id}/`)).map(q => q[1])));
   return stapblad(root, r.st.map((s, i) => {
-    const t0 = !s.stap ? (s.op ? '' : 'Begin met alle clauses.') : s.stap.hoe === 'unit' ? `<b>Unit propagation.</b> <code>${s.stap.lit}</code> staat alleen, dus ${s.stap.x} = ${s.stap.w}.` : s.stap.hoe === 'zuiver' ? `<b>Zuivere letter.</b> Enkel <code>${s.stap.lit}</code> komt voor, nooit <code>${neg(s.stap.lit)}</code>. Neem ${s.stap.x} = ${s.stap.w}.` : s.stap.w ? `<b>Splits</b> op ${s.stap.x}. Probeer ${s.stap.x} = 1.` : `<b>Keer terug</b> naar ${s.stap.x} en probeer ${s.stap.x} = 0.`;
-    const t = s.op ? `<b>Tel op:</b> ${r.modellen[`${s.id}/${splitsOp(r, s.id)}1`]} + ${r.modellen[`${s.id}/${splitsOp(r, s.id)}0`]} = <b>${r.modellen[s.id]}</b>.` : `${t0}${s.uit === 'conflict' ? ` Er is een lege clause: <b>conflict</b>${o.tel ? ', dus 0 modellen' : ''}.` : s.uit === 'model' ? ` Alle clauses zijn waar${s.vrij.length ? `. ${lijst(s.vrij)} ${s.vrij.length > 1 ? 'mogen' : 'mag'} nog 0 of 1 zijn` : ''}: <b>${o.tel ? `${2 ** s.vrij.length} ${s.vrij.length ? 'modellen' : 'model'}` : 'gelukt'}</b>.` : ''}`;
-    const slot = !o.tel && !r.sat && i === r.st.length - 1 ? ' Er is geen keuze meer over: de formule is <b>onvervulbaar</b>.' : '';
+    const t0 = !s.stap ? (s.op ? '' : 'Begin met alle clauses.') : s.stap.hoe === 'unit' ? `<b>Unit propagation.</b> <code>${s.stap.lit}</code> staat alleen, dus ${s.stap.x} = ${s.stap.w}.` : s.stap.hoe === 'zuiver' ? `<b>Pure symbol.</b> Enkel <code>${s.stap.lit}</code> komt voor, nooit <code>${neg(s.stap.lit)}</code>. Neem ${s.stap.x} = ${s.stap.w}.` : s.stap.w ? `<b>Splits</b> op ${s.stap.x}. Probeer ${s.stap.x} = 1.` : `<b>Keer terug</b> naar ${s.stap.x} en probeer ${s.stap.x} = 0.`;
+    const t = s.op ? `<b>Tel op:</b> ${r.modellen[`${s.id}/${splitsOp(r, s.id)}1`]} + ${r.modellen[`${s.id}/${splitsOp(r, s.id)}0`]} = <b>${r.modellen[s.id]}</b>.` : `${t0}${s.uit === 'conflict' ? ` Er is een empty clause: <b>conflict</b>${o.tel ? ', dus 0 modellen' : ''}.` : s.uit === 'model' ? ` Alle clauses zijn waar${s.vrij.length ? `. ${lijst(s.vrij)} ${s.vrij.length > 1 ? 'mogen' : 'mag'} nog 0 of 1 zijn` : ''}: <b>${o.tel ? `${2 ** s.vrij.length} ${s.vrij.length ? 'modellen' : 'model'}` : 'gelukt'}</b>.` : ''}`;
+    const slot = !o.tel && !r.sat && i === r.st.length - 1 ? ' Er is geen keuze meer over: de formule is <b>unsatisfiable</b>.' : '';
     return { ...s, t: t + slot, soort: s.uit === 'conflict' ? 'laat' : s.uit || (o.tel && s.op && s.id === 'r') ? 'goed' : '', rest: `<p class="kopje">Wat overblijft</p>${inBlokken(s.S)}` };
   }), {
     min: 90, tempo: 2400, fig: (i, s) => {
       const kn = new Map(); r.st.slice(0, i + 1).forEach(q => { if (q.op) return; const op = s.id === q.id || s.id.startsWith(`${q.id}/`), tel = o.tel && klaarTot.get(q.id) <= i; kn.set(q.id, { cls: q.id === s.id ? (q.uit === 'conflict' ? 'nu mis' : q.uit === 'model' ? 'doel' : 'nu') : q.uit === 'conflict' ? 'afgekeurd' : q.uit === 'model' ? 'doel' : op ? 'wacht' : 'klaar', lijn: op ? 'pad' : '', tekst: [q.stap ? `${q.stap.x} = ${q.stap.w}` : 'begin', o.tel ? (tel ? `${r.modellen[q.id]}` : '…') : q.stap ? W[q.stap.hoe] : `${q.S.length} clauses`] }); });
-      return boomSvg(P, kn, { schaal: 1.25, min: Math.min(P.breed, 460), aria: 'Zoekboom van DPLL' });
+      return boomSvg(P, kn, { schaal: 1.25, min: Math.min(P.breed, 460), aria: 'Search tree van DPLL' });
     },
   });
 }

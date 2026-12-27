@@ -43,14 +43,14 @@ deel(5, 1, 'wumpus', 'Een agent die redeneert', {
     });
     tekst(root, `<h2>Wat deed je precies?</h2>
       <p>In (2,1) voel je wind. Er is dus een put in (2,2) of (3,1). In (1,2) voel je geen wind, dus (2,2) heeft geen put. Samen: de put zit in <b>(3,1)</b>.</p>
-      <p>Je hebt die put nooit gezien. Je combineerde twee waarnemingen op verschillende plaatsen met de regels van de grot. Dat is redeneren.</p>
-      ${kader('Kennisbank (knowledge base, KB)', '<p>Een verzameling zinnen die de agent voor waar aanneemt: de regels van de wereld en wat hij waarnam. Hij kan er een zin aan toevoegen (<b>tell</b>) en vragen of iets eruit volgt (<b>ask</b>).</p>')}
+      <p>Je hebt die put nooit gezien. Je combineerde twee percepts op verschillende plaatsen met de regels van de grot. Dat is redeneren.</p>
+      ${kader('Knowledge base (KB)', '<p>Een verzameling zinnen die de agent voor waar aanneemt: de regels van de wereld en wat hij waarnam. Hij kan er een zin aan toevoegen (<b>tell</b>) en vragen of iets eruit volgt (<b>ask</b>).</p>')}
       <h2>Zeg wat je weet, niet wat je moet doen</h2>
       <p>De kennis staat los van het algoritme dat ermee redeneert. Verandert de wereld, dan pas je enkel de zinnen aan. Dat heet een <b>declaratieve</b> aanpak.</p>
-      <p>Daarvoor heb je een taal nodig waarin elke zin een precieze betekenis heeft. In deze les is dat <b>propositielogica</b>.</p>
-      ${kader('Kan een taalmodel dit niet?', '<p>De slides tonen een studie waarin een taalmodel leerde redeneren met eenvoudige regels. Het haalde bijna 100 % op vragen zoals in de training. Maakte men de vragen op een andere manier, dan ging het vaak fout. Het had patronen geleerd, niet de redenering.</p>', 'vb')}`);
+      <p>Daarvoor heb je een taal nodig waarin elke zin een precieze betekenis heeft. In deze les is dat <b>propositional logic</b>.</p>
+      ${kader('Kan een language model dit niet?', '<p>De slides tonen een studie waarin een language model leerde redeneren met eenvoudige regels. Het haalde bijna 100 % op vragen zoals in de training. Maakte men de vragen op een andere manier, dan ging het vaak fout. Het had patronen geleerd, niet de redenering.</p>', 'vb')}`);
     check(root, 'Je merkt niets in (1,1). Wat weet je over (1,2) en (2,1)?', [
-      ['Allebei veilig', 'Een put zou wind geven, en de Wumpus stank.'], ['Geen put, maar misschien de Wumpus', 'Dan zou je stank ruiken in (1,1).'], ['Nog niets', 'Ook niets merken is een waarneming.'],
+      ['Allebei veilig', 'Een put zou wind geven, en de Wumpus stank.'], ['Geen put, maar misschien de Wumpus', 'Dan zou je stank ruiken in (1,1).'], ['Nog niets', 'Ook niets merken is een percept.'],
     ], 0);
   },
 });

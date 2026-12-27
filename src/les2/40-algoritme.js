@@ -8,12 +8,12 @@ deel(2, 4, 'algoritme', 'Eén algoritme voor alles', {
 zolang de frontier niet leeg is:
     haal het eerste pad uit de frontier
     eindigt het in een doel?  → stop, gevonden
-    maak alle opvolgers van dat pad
+    maak alle successors van dat pad
     voeg ze toe aan de frontier
 geen oplossing</pre>
       <p>De plaats waar je de nieuwe paden toevoegt, bepaalt de strategie:</p>`);
-    add(root, `<section class="vak">${tabel(['Nieuwe paden …', 'Soort rij', 'Strategie'], [['achteraan', 'wachtrij (FIFO: first in, first out)', '<a href="#les2-bfs">Breadth-first</a>'], ['vooraan', 'stapel (LIFO: last in, first out)', '<a href="#les2-dfs">Depth-first</a>'], ['gesorteerd op kost', 'prioriteitsrij', '<a href="#les2-ucs">Uniform cost</a>']])}</section>`);
-    tekst(root, `<p>Het boek beschrijft dit nog algemener. Geef elke knoop n een getal <b>f(n)</b>, en neem altijd de knoop met de laagste f. Dat heet <b>best-first search</b>. Neem je voor f de diepte, dan krijg je breadth-first. Neem je de padkost, dan krijg je uniform cost.</p>
+    add(root, `<section class="vak">${tabel(['Nieuwe paden …', 'Soort rij', 'Strategie'], [['achteraan', 'queue (FIFO: first in, first out)', '<a href="#les2-bfs">Breadth-first</a>'], ['vooraan', 'stack (LIFO: last in, first out)', '<a href="#les2-dfs">Depth-first</a>'], ['gesorteerd op kost', 'prioriteitsrij', '<a href="#les2-ucs">Uniform cost</a>']])}</section>`);
+    tekst(root, `<p>Het boek beschrijft dit nog algemener. Geef elke knoop n een getal <b>f(n)</b>, en neem altijd de knoop met de laagste f. Dat heet <b>best-first search</b>. Neem je voor f de diepte, dan krijg je breadth-first. Neem je de path cost, dan krijg je uniform cost.</p>
       <h2>Wanneer stop je?</h2>
       <p>Je kan op twee momenten controleren of een pad in het doel eindigt:</p>
       <ul><li><b>Early stopping</b>: zodra je het pad <b>maakt</b>.</li><li><b>Late stopping</b>: pas als je het pad <b>uit de frontier haalt</b>.</li></ul>

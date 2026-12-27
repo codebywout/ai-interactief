@@ -15,43 +15,43 @@ deel(4, 1, 'csp', 'Van zoeken naar constraints', {
     $('.spelvoet', el).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; toe = b.hasAttribute('data-los') ? zoekCsp(csp).toe : {}; teken(); });
     teken();
     tekst(root, `<h2>Drie onderdelen</h2>
-      ${kader('Constraint satisfaction problem (CSP)', '<p>Een CSP bestaat uit <b>variabelen</b>, een <b>domein</b> per variabele (de mogelijke waarden), en <b>constraints</b> (voorwaarden: welke combinaties mogen).</p>')}`);
-    add(root, `<section class="vak">${tabel(['Onderdeel', 'In het voorbeeld'], [['<b>Variabelen</b>', `De zeven gebieden: ${Object.entries(LANDEN).map(([k, n]) => `${k} (${n})`).join(', ')}`], ['<b>Domein</b>', '{rood, groen, blauw}, voor elk gebied hetzelfde'], ['<b>Constraints</b>', 'Voor elk paar buren: WA ≠ NT, WA ≠ SA, enzovoort. Dat zijn er negen.']])}</section>`);
+      ${kader('Constraint satisfaction problem (CSP)', '<p>Een CSP bestaat uit <b>variabelen</b>, een <b>domain</b> per variabele (de mogelijke waarden), en <b>constraints</b> (voorwaarden: welke combinaties mogen).</p>')}`);
+    add(root, `<section class="vak">${tabel(['Onderdeel', 'In het voorbeeld'], [['<b>Variabelen</b>', `De zeven gebieden: ${Object.entries(LANDEN).map(([k, n]) => `${k} (${n})`).join(', ')}`], ['<b>Domain</b>', '{rood, groen, blauw}, voor elk gebied hetzelfde'], ['<b>Constraints</b>', 'Voor elk paar buren: WA ≠ NT, WA ≠ SA, enzovoort. Dat zijn er negen.']])}</section>`);
     tekst(root, `<p>Je kan een constraint op twee manieren schrijven. <b>Impliciet</b>: WA ≠ NT. Of <b>expliciet</b>, met alle toegelaten paren: (rood, groen), (rood, blauw), (groen, rood), enzovoort.</p>
-      <h2>Toewijzingen</h2>
-      <p>Een <b>toewijzing</b> geeft een waarde aan een of meer variabelen, zoals {WA = rood, NT = groen}.</p>
-      <ul><li><b>Consistent</b>: ze schendt geen enkele constraint.</li><li><b>Volledig</b>: elke variabele heeft een waarde. Anders is ze <b>gedeeltelijk</b>.</li></ul>
-      <p>Een <b>oplossing</b> is een toewijzing die volledig én consistent is.</p>
+      <h2>Assignments</h2>
+      <p>Een <b>assignment</b> geeft een waarde aan een of meer variabelen, zoals {WA = rood, NT = groen}.</p>
+      <ul><li><b>Consistent</b>: ze schendt geen enkele constraint.</li><li><b>Complete</b>: elke variabele heeft een waarde. Anders is ze <b>partial</b>.</li></ul>
+      <p>Een <b>oplossing</b> is een assignment die complete én consistent is.</p>
       <h2>Wat is er anders dan bij zoeken?</h2>`);
-    add(root, `<section class="vak">${tabel(['', 'Zoeken (les 2 en 3)', 'CSP'], [['<b>Wat zoek je?</b>', 'De weg naar het doel', 'Het doel zelf. De volgorde maakt niet uit.'], ['<b>Toestand</b>', 'Een zwarte doos', 'Waarden voor variabelen'], ['<b>Doeltest</b>', 'Ja of nee, achteraf', 'Een lijst constraints, die je onderweg al kan controleren'], ['<b>Hulp</b>', 'Een heuristiek per probleem', 'Algemene technieken voor elke CSP']])}</section>`);
+    add(root, `<section class="vak">${tabel(['', 'Zoeken (les 2 en 3)', 'CSP'], [['<b>Wat zoek je?</b>', 'De weg naar het doel', 'Het doel zelf. De volgorde maakt niet uit.'], ['<b>Toestand</b>', 'Een zwarte doos', 'Waarden voor variabelen'], ['<b>Goal test</b>', 'Ja of nee, achteraf', 'Een lijst constraints, die je onderweg al kan controleren'], ['<b>Hulp</b>', 'Een heuristic per probleem', 'Algemene technieken voor elke CSP']])}</section>`);
     tekst(root, `<p>Kies je bijvoorbeeld SA = blauw, dan mag geen van de vijf buren nog blauw zijn. Voor die vijf blijven er 2<sup>5</sup> = 32 combinaties over in plaats van 3<sup>5</sup> = 243. Zonder iets te proberen is 87 % van het werk weg.</p>`);
-    check(root, 'Welke toewijzing is consistent, maar niet volledig?', [
+    check(root, 'Welke assignment is consistent, maar niet complete?', [
       ['{WA = rood, NT = rood}', 'Niet consistent: WA en NT zijn buren.'], ['{WA = rood, V = rood}', 'WA en V zijn geen buren, en vijf gebieden hebben nog geen kleur.'], ['Geen van beide', 'Een van de twee schendt geen enkele constraint.'],
     ], 1);
   },
 });
 
 deel(4, 2, 'soorten', 'Soorten variabelen en constraints', {
-  lead: 'Niet elke CSP is even eenvoudig. Het soort domein en het soort constraint bepalen welke technieken werken.',
+  lead: 'Niet elke CSP is even eenvoudig. Het soort domain en het soort constraint bepalen welke technieken werken.',
   bron: 'Russell &amp; Norvig §6.1.3 · Slides 04',
   bouw(root) {
-    tekst(root, `<h2>De constraintgraaf</h2><p>Teken een punt voor elke variabele, en een lijn tussen twee variabelen die samen in een constraint zitten.</p>`);
+    tekst(root, `<h2>De constraint graph</h2><p>Teken een punt voor elke variabele, en een lijn tussen twee variabelen die samen in een constraint zitten.</p>`);
     add(root, `<section class="vak">${netCsp(PLEK, GRENZEN, { breed: 1.2 })}</section>`);
     tekst(root, `<p>Je ziet meteen dat T (Tasmanië) nergens aan vasthangt. Je kan het apart oplossen. En SA heeft de meeste buren. De algoritmes van deze les gebruiken zulke dingen.</p>
       <h2>Hoeveel variabelen per constraint?</h2>`);
-    add(root, `<section class="vak">${tabel(['Soort', 'Variabelen', 'Voorbeeld'], [['<b>Unair</b>', '1', 'SA ≠ groen. Je kan groen gewoon uit het domein van SA halen.'], ['<b>Binair</b>', '2', 'SA ≠ WA. Dit is een lijn in de graaf.'], ['<b>Hogere orde</b>', '3 of meer', 'Y ligt tussen X en Z'], ['<b>Globaal</b>', 'eender hoeveel', '<b>Alldiff</b>(A, B, C, D): alle waarden zijn verschillend']])}</section>`);
-    tekst(root, `<p>Een <b>binaire CSP</b> heeft enkel unaire en binaire constraints. Enkel die kan je als gewone graaf tekenen. Met genoeg hulpvariabelen kan je elke CSP met eindige domeinen binair maken. Daarom gaan de meeste algoritmes over binaire CSP’s.</p>
-      <p>Toch is een globale constraint vaak beter. Alldiff over 9 variabelen is korter dan 36 keer ≠, en er bestaan snellere algoritmes voor.</p>
-      <h2>Welke domeinen?</h2>`);
-    add(root, `<section class="vak">${tabel(['Domein', 'Voorbeeld', 'Oplosbaar?'], [['<b>Discreet en eindig</b>', 'Kleuren. Bij n variabelen met d waarden zijn er d<sup>n</sup> volledige toewijzingen.', 'Ja, maar in het slechtste geval exponentieel'], ['<b>Discreet en oneindig</b>', 'Begintijd van een taak, zonder einddatum', 'Lineaire constraints wel, voor niet-lineaire bestaat er geen algemeen algoritme'], ['<b>Continu</b>', 'Waarnemingen van een ruimtetelescoop plannen', 'Lineaire constraints snel, met lineair programmeren']])}</section>`);
-    tekst(root, `<h2>Voorkeuren</h2>
-      <p>Alle constraints tot nu toe zijn <b>hard</b>: ze moeten kloppen. Een <b>voorkeur</b> (zachte constraint) mag je schenden, tegen een kost. “Prof. R geeft liever les in de voormiddag” is zo’n voorkeur. Dan zoek je de oplossing met de laagste kost.</p>
+    add(root, `<section class="vak">${tabel(['Soort', 'Variabelen', 'Voorbeeld'], [['<b>Unary</b>', '1', 'SA ≠ groen. Je kan groen gewoon uit het domain van SA halen.'], ['<b>Binary</b>', '2', 'SA ≠ WA. Dit is een lijn in de graaf.'], ['<b>Higher-order</b>', '3 of meer', 'Y ligt tussen X en Z'], ['<b>Global</b>', 'eender hoeveel', '<b>Alldiff</b>(A, B, C, D): alle waarden zijn verschillend']])}</section>`);
+    tekst(root, `<p>Een <b>binary CSP</b> heeft enkel unary en binary constraints. Enkel die kan je als gewone graaf tekenen. Met genoeg auxiliary variables kan je elke CSP met eindige domains binary maken. Daarom gaan de meeste algoritmes over binary CSP’s.</p>
+      <p>Toch is een global constraint vaak beter. Alldiff over 9 variabelen is korter dan 36 keer ≠, en er bestaan snellere algoritmes voor.</p>
+      <h2>Welke domains?</h2>`);
+    add(root, `<section class="vak">${tabel(['Domain', 'Voorbeeld', 'Oplosbaar?'], [['<b>Discrete en eindig</b>', 'Kleuren. Bij n variabelen met d waarden zijn er d<sup>n</sup> complete assignments.', 'Ja, maar in het slechtste geval exponentieel'], ['<b>Discrete en oneindig</b>', 'Begintijd van een taak, zonder einddatum', 'Lineaire constraints wel, voor niet-lineaire bestaat er geen algemeen algoritme'], ['<b>Continuous</b>', 'Waarnemingen van een ruimtetelescoop plannen', 'Lineaire constraints snel, met lineair programmeren']])}</section>`);
+    tekst(root, `<h2>Preferences</h2>
+      <p>Alle constraints tot nu toe zijn <b>hard</b>: ze moeten kloppen. Een <b>preference</b> (soft constraint) mag je schenden, tegen een kost. “Prof. R geeft liever les in de voormiddag” is zo’n preference. Dan zoek je de oplossing met de laagste kost.</p>
       <h2>Waar gebruik je dit?</h2>
       <p>Uurroosters, verplegers verdelen over diensten, treinen en fabrieken plannen, chips ontwerpen, fouten opsporen in toestellen.</p>`);
     quiz(root, 'Welke soort constraint?', [
-      { v: 'De vergadering begint niet voor 9 uur.', juist: 0, uitleg: 'Eén variabele: het beginuur.', opties: [['Unair'], ['Binair'], ['Hogere orde']] },
-      { v: 'Het wiel moet erop voor de wieldop.', juist: 1, uitleg: 'Twee begintijden: wiel + duur ≤ wieldop.', opties: [['Unair'], ['Binair'], ['Hogere orde']] },
-      { v: 'Vier ploegen tellen samen hoogstens 10 mensen.', juist: 2, uitleg: 'Vier variabelen in één constraint.', opties: [['Unair'], ['Binair'], ['Hogere orde']] },
+      { v: 'De vergadering begint niet voor 9 uur.', juist: 0, uitleg: 'Eén variabele: het beginuur.', opties: [['Unary'], ['Binary'], ['Higher-order']] },
+      { v: 'Het wiel moet erop voor de wieldop.', juist: 1, uitleg: 'Twee begintijden: wiel + duur ≤ wieldop.', opties: [['Unary'], ['Binary'], ['Higher-order']] },
+      { v: 'Vier ploegen tellen samen hoogstens 10 mensen.', juist: 2, uitleg: 'Vier variabelen in één constraint.', opties: [['Unary'], ['Binary'], ['Higher-order']] },
     ]);
   },
 });
@@ -68,7 +68,7 @@ deel(4, 3, 'formuleren', 'Een CSP formuleren', {
     el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { r, c } = b.dataset; if (r) q[r] = q[r] === +c ? null : +c; else q = b.hasAttribute('data-los') ? [1, 3, 0, 2] : [null, null, null, null]; teken(); if (r) $(`[data-r="${r}"][data-c="${c}"]`, el).focus({ preventScroll: true }); });
     teken();
     tekst(root, '<p>Je kan dit op twee manieren opschrijven, voor een bord van n bij n:</p>');
-    add(root, `<section class="vak">${tabel(['', 'Manier 1', 'Manier 2'], [['<b>Variabelen</b>', 'X<sub>i,j</sub> voor elk vakje', 'Q<sub>i</sub> voor elke rij'], ['<b>Domein</b>', '{0, 1}: staat er een dame?', '{1, …, n}: in welke kolom staat de dame?'], ['<b>Constraints</b>', 'Nooit twee dames op een lijn, en samen n dames', 'Q<sub>i</sub> ≠ Q<sub>j</sub> en |Q<sub>i</sub> − Q<sub>j</sub>| ≠ |i − j|'], ['<b>Toewijzingen bij n = 4</b>', '2<sup>16</sup> = 65 536', ['4<sup>4</sup> = 256', 'ok']]])}</section>`);
+    add(root, `<section class="vak">${tabel(['', 'Manier 1', 'Manier 2'], [['<b>Variabelen</b>', 'X<sub>i,j</sub> voor elk vakje', 'Q<sub>i</sub> voor elke rij'], ['<b>Domain</b>', '{0, 1}: staat er een dame?', '{1, …, n}: in welke kolom staat de dame?'], ['<b>Constraints</b>', 'Nooit twee dames op een lijn, en samen n dames', 'Q<sub>i</sub> ≠ Q<sub>j</sub> en |Q<sub>i</sub> − Q<sub>j</sub>| ≠ |i − j|'], ['<b>Assignments bij n = 4</b>', '2<sup>16</sup> = 65 536', ['4<sup>4</sup> = 256', 'ok']]])}</section>`);
     tekst(root, `<p>In manier 2 zit de regel “één dame per rij” al in de variabelen. De tweede constraint gaat over de diagonalen: twee dames staan op dezelfde diagonaal als ze evenveel kolommen als rijen uit elkaar staan.</p>
       <h2>Voorbeeld 2: rekenen met letters</h2>
       <p>Elke letter is een ander cijfer, en de som moet kloppen. T en F zijn niet 0.</p>`);
@@ -84,17 +84,17 @@ deel(4, 3, 'formuleren', 'Een CSP formuleren', {
       meld(z, klaar ? 'goed' : fout ? 'laat' : '', klaar ? 'De som klopt.' : fout ? 'Er is een constraint geschonden.' : 'Tip: F is wat je overdraagt uit de laatste kolom. Wat kan dat enkel zijn?');
     };
     z.addEventListener('change', reken); $('.spelvoet', z).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; L.forEach((l, i) => { $(`[data-l=${l}]`, z).value = b.hasAttribute('data-los') ? '734168'[i] : ''; }); reken(); }); reken();
-    tekst(root, `<p>C<sub>1</sub>, C<sub>2</sub> en C<sub>3</sub> zijn <b>hulpvariabelen</b>: wat je overdraagt naar de volgende kolom. Zo krijg je per kolom één kleine constraint in plaats van één grote.</p>
+    tekst(root, `<p>C<sub>1</sub>, C<sub>2</sub> en C<sub>3</sub> zijn <b>auxiliary variables</b>: wat je overdraagt naar de volgende kolom. Zo krijg je per kolom één kleine constraint in plaats van één grote.</p>
       <h2>Voorbeeld 3: een auto monteren</h2>
       <p>De variabelen zijn de begintijden van de taken, in minuten. Een as plaatsen duurt 10 minuten en moet voor het wiel:</p>
       <p class="formule">As<sub>voor</sub> + 10 ≤ Wiel<sub>voor</sub></p>
       <p>Is er maar één toestel om assen te plaatsen, dan mogen de twee assen niet tegelijk:</p>
       <p class="formule">As<sub>voor</sub> + 10 ≤ As<sub>achter</sub> <b>of</b> As<sub>achter</sub> + 10 ≤ As<sub>voor</sub></p>
-      <p>Moet alles klaar zijn in 30 minuten, dan is het domein {0, 1, …, 30}.</p>
+      <p>Moet alles klaar zijn in 30 minuten, dan is het domain {0, 1, …, 30}.</p>
       <h2>Voorbeeld 4: sudoku</h2>
-      <p>De variabelen zijn de 81 vakjes, met domein {1, …, 9}. De constraints zijn 27 keer Alldiff: voor elke rij, elke kolom en elk blok.</p>`);
+      <p>De variabelen zijn de 81 vakjes, met domain {1, …, 9}. De constraints zijn 27 keer Alldiff: voor elke rij, elke kolom en elk blok.</p>`);
     check(root, 'Zes studenten kiezen elk een van vier thesisonderwerpen. Elk onderwerp mag hoogstens twee keer. Wat zijn goede variabelen?', [
-      ['De zes studenten, met de onderwerpen als domein', 'Elke student krijgt dan vanzelf precies één onderwerp.'], ['De vier onderwerpen, met de studenten als domein', 'Een variabele heeft maar één waarde, maar een onderwerp kan twee studenten hebben.'], ['Eén variabele met alle verdelingen', 'Dan ben je de structuur kwijt en kan je niets vroeg controleren.'],
+      ['De zes studenten, met de onderwerpen als domain', 'Elke student krijgt dan vanzelf precies één onderwerp.'], ['De vier onderwerpen, met de studenten als domain', 'Een variabele heeft maar één waarde, maar een onderwerp kan twee studenten hebben.'], ['Eén variabele met alle verdelingen', 'Dan ben je de structuur kwijt en kan je niets vroeg controleren.'],
     ], 0);
   },
 });

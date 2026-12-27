@@ -31,10 +31,10 @@
         const s = [...kids].sort((a, b) => F.get(a) - F.get(b)), [best, tweede] = s, alt = tweede ? F.get(tweede) : Infinity;
         const kop = eerst ? `Werk ${n(p)} uit, met limiet ${v(limiet)}. ` : `Terug in ${n(p)}, met limiet ${v(limiet)}. `;
         if (F.get(best) > limiet) {
-          leg(p, limiet, `${kop}De beste opvolger is ${n(best)} (${F.get(best)}), en dat is boven de limiet. Vergeet de opvolgers en onthoud ${F.get(best)} als nieuwe waarde.`);
+          leg(p, limiet, `${kop}De beste successor is ${n(best)} (${F.get(best)}), en dat is boven de limiet. Vergeet de successors en onthoud ${F.get(best)} als nieuwe waarde.`);
           F.set(p, F.get(best)); kids.forEach(k => mem.delete(k)); return false;
         }
-        leg(p, limiet, `${kop}De beste opvolger is ${n(best)} (${F.get(best)}). Het beste alternatief is nu ${v(Math.min(limiet, alt))}: dat wordt de limiet voor ${STAD[best.at(-1)]}.`);
+        leg(p, limiet, `${kop}De beste successor is ${n(best)} (${F.get(best)}). Het beste alternatief is nu ${v(Math.min(limiet, alt))}: dat wordt de limiet voor ${STAD[best.at(-1)]}.`);
         if (ga(best, Math.min(limiet, alt))) return true;
       }
     };
@@ -56,13 +56,13 @@
         toonBoom($('[data-b]', z), boomSvg(pl, kn, { schaal: 1.2 }));
         $('[data-t]', z).innerHTML = tabel(null, [['Grens', `<b>${s.grens}</b>`], ['Kleinste afgewezen f', `<b>${s.nieuw === Infinity ? '∞' : s.nieuw}</b>`]]);
         const b = $('.bericht', z); b.className = `bericht ${s.klaar ? 'goed' : ''}`;
-        b.innerHTML = `<div>${s.klaar ? `<b>G</b> is aan de beurt: gevonden, met kost ${s.grens}.` : `Werk <b>${s.x}</b> uit. ${s.ja.length ? `Binnen de grens: ${knopen(s.ja)}. ` : ''}${s.nee.length ? `Afgewezen: ${knopen(s.nee)}. ` : ''}${s.ja.length + s.nee.length ? '' : 'Geen opvolgers. '}${s.einde ? `De ronde is klaar. De nieuwe grens is <b>${s.nieuw}</b>.` : ''}`}</div>`;
+        b.innerHTML = `<div>${s.klaar ? `<b>G</b> is aan de beurt: gevonden, met kost ${s.grens}.` : `Werk <b>${s.x}</b> uit. ${s.ja.length ? `Binnen de grens: ${knopen(s.ja)}. ` : ''}${s.nee.length ? `Afgewezen: ${knopen(s.nee)}. ` : ''}${s.ja.length + s.nee.length ? '' : 'Geen successors. '}${s.einde ? `De ronde is klaar. De nieuwe grens is <b>${s.nieuw}</b>.` : ''}`}</div>`;
       }, 2200);
-      oordeel(root, [['Volledig?', 'Ja', 'Onder dezelfde voorwaarden als A*.'], ['Optimaal?', 'Ja', 'Als h toelaatbaar is.'], ['Tijd', 'hangt af van h', 'Vooral van het aantal rondes.'], ['Geheugen', 'O(b · C*/ε)', 'Enkel het huidige pad met zijn broers. Een pad heeft hoogstens C*/ε stappen.']]);
+      oordeel(root, [['Complete?', 'Ja', 'Onder dezelfde voorwaarden als A*.'], ['Optimal?', 'Ja', 'Als h admissible is.'], ['Tijd', 'hangt af van h', 'Vooral van het aantal rondes.'], ['Geheugen', 'O(b · C*/ε)', 'Enkel het huidige pad met zijn broers. Een pad heeft hoogstens C*/ε stappen.']]);
       tekst(root, `<p>C* is de kost van de beste oplossing en ε de kleinste kost van een stap, zoals in les 2.</p>
         <p>IDA* werkt goed als f weinig verschillende waarden heeft, zoals bij de 8-puzzel. Heeft bijna elk pad een <b>andere f</b>, dan laat elke ronde maar één pad extra toe. Bij N paden doe je dan 1 + 2 + … + N = N(N + 1)/2 keer werk: ongeveer N<sup>2</sup>.</p>
         <p>Een oplossing: verhoog de grens telkens met minstens een vaste <b>δ</b>. Er zijn dan minder rondes, maar de oplossing kan tot δ duurder zijn dan de beste.</p>
-        <p>Een closed-lijst past hier niet bij, want die kost net veel geheugen. Lusdetectie gebruik je wel.</p>
+        <p>Een closed-lijst past hier niet bij, want die kost net veel geheugen. Loop detection gebruik je wel.</p>
         <h2>Recursive best-first search (RBFS)</h2>
         <p>IDA* onthoudt tussen twee rondes maar één getal. RBFS onthoudt iets meer. Het volgt het beste pad en houdt een <b>limiet</b> bij: de f van het beste alternatief elders.</p>
         <p>Wordt het pad slechter dan die limiet, dan keert RBFS terug. Het vergeet de knopen onderweg, maar onthoudt de beste f die daar te vinden was. Zo weet het later of terugkomen de moeite waard is.</p>`);
@@ -74,7 +74,7 @@
         const b = $('.bericht', y); b.className = `bericht ${s.klaar ? 'goed' : ''}`; b.innerHTML = `<div>${s.t}</div>`;
       }, 3600);
       tekst(root, `<p>RBFS verandert hier twee keer van gedacht: van Rimnicu Vilcea naar Fagaras, en weer terug. Telkens moet het vergeten knopen opnieuw maken. Dat is de prijs voor weinig geheugen.</p>
-        <p>RBFS is optimaal als h toelaatbaar is. Het geheugen groeit enkel mee met de diepte, niet met het aantal knopen.</p>`);
+        <p>RBFS is optimal als h admissible is. Het geheugen groeit enkel mee met de diepte, niet met het aantal knopen.</p>`);
       check(root, 'IDA* heeft grens 50. In deze ronde wijst het knopen af met f = 58, 53 en 61. Wat is de volgende grens?', [
         ['51', 'Tussen 50 en 53 ligt niets, dus die ronde zou niets nieuws opleveren.'], ['53', 'De kleinste afgewezen f.'], ['61', 'Dan kan je een te duur pad vinden voor je het beste gezien hebt.'],
       ], 1);

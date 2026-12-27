@@ -14,7 +14,7 @@
     }
     return { klaar, pad: [] };
   }
-  const SOORT = [['0', 'Uniform cost', 0], ['1', 'A*', 1], ['2', 'Gewogen A*, W = 2', 2], ['g', 'Greedy', Infinity]];
+  const SOORT = [['0', 'Uniform cost', 0], ['1', 'A*', 1], ['2', 'Weighted A*, W = 2', 2], ['g', 'Greedy', Infinity]];
   function rooster(root) {
     const z = add(root, `<section class="vak spel">${spelkop('Zelf muren bouwen')}<p>Klik of sleep om muren te zetten of weg te halen. Met het toetsenbord: pijltjes en spatie.</p><div data-k></div><div class="schuif"><svg class="beeld doolhof" tabindex="0" role="application" aria-label="Rooster met muren. Pijltjes verplaatsen, spatie zet een muur." viewBox="0 0 ${B * 20} ${H * 20}"></svg></div><ul class="sleutel" style="margin:0"><li><i class="wacht"></i>uitgewerkt</li><li><i class="nu"></i>gevonden pad</li><li><i class="muur"></i>muur</li></ul><div data-t></div>${spelvoet({ terug: false, los: false })}</section>`);
     const svg = $('svg', z); let muur = MUUR(), nu = '1', plek = sl(12, 6), zet = null, toets = false;
@@ -39,26 +39,26 @@
     return () => removeEventListener('pointerup', los);
   }
   deel(3, 9, 'gebied', 'Hoeveel moet A* bekijken?', {
-    lead: 'Uniform cost breidt uit als een cirkel rond de start. Een goede heuristiek rekt die cirkel uit in de richting van het doel.',
+    lead: 'Uniform cost breidt uit als een cirkel rond de start. Een goede heuristic rekt die cirkel uit in de richting van het doel.',
     bron: 'Russell &amp; Norvig §3.5.3–3.5.4 · Slides 03',
     bouw(root) {
       tekst(root, `<h2>Zie het verschil</h2>
-        <p>Een robot wil van S naar G. Elke stap kost 1 en h is de Manhattan-afstand. Kies een strategie en kijk welke vakjes ze uitwerkt.</p>`);
+        <p>Een robot wil van S naar G. Elke stap kost 1 en h is de Manhattan distance. Kies een strategie en kijk welke vakjes ze uitwerkt.</p>`);
       const stop = rooster(root);
       tekst(root, `<p>In dit doolhof werkt elke volgende strategie in de tabel minder vakjes uit. Maar bij de laatste twee is het pad langer. Uniform cost en A* vinden altijd het kortste.</p>
         <h2>Contourlijnen</h2>
         <p>Teken een lijn rond alle knopen met f ≤ 380, een lijn rond f ≤ 400, enzovoort. Dat zijn <b>contouren</b>, zoals hoogtelijnen op een kaart. A* werkt van binnen naar buiten.</p>
-        <p>Noem C* de kost van de beste oplossing. Met een consistente heuristiek geldt:</p>
+        <p>Noem C* de kost van de beste oplossing. Met een consistente heuristic geldt:</p>
         <ul><li>f(n) &lt; C*: A* werkt n <b>zeker</b> uit, als het hele pad ernaartoe onder C* blijft.</li><li>f(n) = C*: <b>misschien</b>.</li><li>f(n) &gt; C*: <b>nooit</b>.</li></ul>
-        <p>Een hogere h geeft een hogere f, en dus minder knopen onder C*. Zolang h toelaatbaar blijft, is hoger dus beter.</p>
-        <p>Geen enkel algoritme dat met dezelfde heuristiek vanaf de start zoekt en optimaal is, kan de knopen met f(n) &lt; C* overslaan. A* is daarom <b>optimaal efficiënt</b>.</p>
+        <p>Een hogere h geeft een hogere f, en dus minder knopen onder C*. Zolang h admissible blijft, is hoger dus beter.</p>
+        <p>Geen enkel algoritme dat met dezelfde heuristic vanaf de start zoekt en optimal is, kan de knopen met f(n) &lt; C* overslaan. A* is daarom <b>optimally efficient</b>.</p>
         <h2>Goed genoeg is soms beter</h2>
-        <p>Ook dan kunnen het er nog te veel zijn. Neem je genoegen met een oplossing die bijna de beste is, dan kan het sneller. <b>Gewogen A*</b> laat h zwaarder meetellen:</p>
+        <p>Ook dan kunnen het er nog te veel zijn. Neem je genoegen met een oplossing die bijna de beste is, dan kan het sneller. <b>Weighted A*</b> laat h zwaarder meetellen:</p>
         <p class="formule">f(n) = g(n) + W · h(n), met W &gt; 1</p>
-        <p>W · h kan te hoog schatten, dus de beste oplossing is niet meer zeker. Als h zelf toelaatbaar is, kost de oplossing wel nooit meer dan W · C*. In de praktijk zit ze er meestal veel dichter bij.</p>`);
-      add(root, `<section class="vak">${tabel(['W', 'Je krijgt', 'f(n)'], [['0', 'Uniform cost', 'g(n)'], ['1', 'A*', 'g(n) + h(n)'], ['groter dan 1', 'Gewogen A*', 'g(n) + W · h(n)'], ['oneindig groot', 'Greedy', 'enkel h(n) telt nog']])}</section>`);
-      check(root, 'De beste oplossing kost 100. Je gebruikt gewogen A* met W = 1,5 en een toelaatbare h. Wat weet je?', [
-        ['De oplossing kost precies 150', '150 is de bovengrens, geen voorspelling.'], ['De oplossing kost tussen 100 en 150', 'Hoogstens W · C* = 1,5 · 100.'], ['Niets', 'Er is wel een garantie, zolang h zelf toelaatbaar is.'],
+        <p>W · h kan te hoog schatten, dus de beste oplossing is niet meer zeker. Als h zelf admissible is, kost de oplossing wel nooit meer dan W · C*. In de praktijk zit ze er meestal veel dichter bij.</p>`);
+      add(root, `<section class="vak">${tabel(['W', 'Je krijgt', 'f(n)'], [['0', 'Uniform cost', 'g(n)'], ['1', 'A*', 'g(n) + h(n)'], ['groter dan 1', 'Weighted A*', 'g(n) + W · h(n)'], ['oneindig groot', 'Greedy', 'enkel h(n) telt nog']])}</section>`);
+      check(root, 'De beste oplossing kost 100. Je gebruikt weighted A* met W = 1,5 en een admissible h. Wat weet je?', [
+        ['De oplossing kost precies 150', '150 is de bovengrens, geen voorspelling.'], ['De oplossing kost tussen 100 en 150', 'Hoogstens W · C* = 1,5 · 100.'], ['Niets', 'Er is wel een garantie, zolang h zelf admissible is.'],
       ], 1);
       return stop;
     },
