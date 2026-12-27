@@ -12,7 +12,7 @@
       const w = Object.fromEntries([...bew].map(x => [x, true])), p = kans(NET, { M: true }, w), s = [...bew].sort().join('');
       $('[data-g]', z).innerHTML = netSvg(NET, { klik: 1, punt: x => x === 'M' ? 'nu' : w[x] ? 'weet' : '', schaal: 1.2 });
       $('[data-opnieuw]', z).disabled = !bew.size;
-      z.children[1].innerHTML = `<h2>P(Mary belt) = ${komma(p, 4)}</h2>${kansbalken([['belt', p, null, 'goed'], ['belt niet', 1 - p, null, 'dof']])}<p style="margin-top:12px">${!s ? 'Een alarm is zeldzaam, dus Mary belt bijna nooit.' : w.A ? 'Weet je dat het alarm afging, dan doet de rest er niet meer toe. Dit is P(M | a) uit de tabel.' : w.J ? 'John belt: dat maakt een alarm waarschijnlijker, en dus ook dat Mary belt.' : s === 'E' ? 'Een aardbeving laat het alarm maar in ongeveer 29 % van de gevallen afgaan.' : 'Nu gaat het alarm bijna zeker af (94 of 95 %).'}</p><p class="zacht">Geel is gekend.</p>`;
+      z.children[1].innerHTML = `<h2>P(Mary belt) = ${komma(p, 4)}</h2>${kansbalken([['belt', p, null, 'goed'], ['belt niet', 1 - p, null, 'dof']])}<p style="margin-top:12px">${!s ? 'Een alarm is zeldzaam, dus Mary belt bijna nooit.' : w.A ? 'Weet je dat het alarm afging, dan doet de rest er niet meer toe. Dit is P(M | a) uit de tabel.' : w.B ? 'Bij een inbraak gaat het alarm bijna zeker af (minstens 94 %).' : w.J ? 'John belt: dat maakt een alarm waarschijnlijker, en dus ook dat Mary belt.' : 'Een aardbeving laat het alarm maar in ongeveer 29 % van de gevallen afgaan.'}</p><p class="zacht">Geel is gekend.</p>`;
     };
     opKnoop($('[data-g]', z), x => { if (x === 'M') return; if (!bew.delete(x)) bew.add(x); teken(); });
     $('[data-opnieuw]', z).addEventListener('click', () => { bew.clear(); teken(); });
