@@ -14,6 +14,9 @@ const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path 
 const opgaven = [];
 const registerOpgave = o => { opgaven.push(o); opgaven.sort((a, b) => a.zitting - b.zitting || a.nr - b.nr); };
 
+/* Staan er meerdere stappenbalken op de pagina, dan gaan de pijltjestoetsen naar die het dichtst bij het midden van het scherm */
+const dichtste = () => { const ver = x => { const r = x.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); }; return [...document.querySelectorAll('.speler')].sort((a, b) => ver(a) - ver(b))[0]; };
+
 /* Stappenbediening: vorige, volgende, afspelen, schuifbalk en pijltjestoetsen.
    toon(i) tekent stap i. Geeft een functie terug die alles stopt. */
 function speler(root, aantal, toon, tempo = 2600) {
@@ -38,9 +41,9 @@ function speler(root, aantal, toon, tempo = 2600) {
   sp.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { pauze(); zet(i + +b.dataset.d); } });
   schuif.addEventListener('input', () => { pauze(); zet(+schuif.value); });
   const toets = e => {
-    if (e.target === schuif || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.target.matches?.('input,select') || e.ctrlKey || e.altKey || e.metaKey) return;
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (d) { e.preventDefault(); pauze(); zet(i + d); }
+    if (d && sp === dichtste()) { e.preventDefault(); pauze(); zet(i + d); }
   };
   addEventListener('keydown', toets);
   pauze(); zet(0);

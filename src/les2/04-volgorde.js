@@ -1,5 +1,5 @@
 /* Les 2 · Welk doel vindt DFS of BFS eerst? Klik de knopen in volgorde. */
-(() => {
+const volgordeSpel = (() => {
   /* knoop = [doel, kinderen]; de boom uit de les, de grijze knopen zijn doelen */
   const k = (...kids) => ['', kids], doel = (naam, ...kids) => [naam, kids];
   const BOOM = k(
@@ -11,7 +11,7 @@
   const frontier = (soort, rij) => rij.reduce((f, x) => { const rest = f.filter(y => y !== x); return soort === 'dfs' ? [...kids[x], ...rest] : [...rest, ...kids[x]]; }, ['w']);
   const TH = n => `${n}${n === 1 || n === 8 || n >= 20 ? 'ste' : 'de'}`;
 
-  function bouw(root) {
+  function volgordeSpel(root) {
     const el = add(root, `<section class="vak spel">${spelkop('Welk doel vind je eerst?')}<p>De knopen met een letter zijn doelen. Klik de knopen aan in de volgorde waarin het algoritme ze uit de frontier haalt, tot je een doel vindt.</p><div data-k></div><ul class="sleutel" style="margin:0"><li><i class="nu"></i>laatst bezocht</li><li><i class="wacht"></i>frontier</li><li><i></i>nog niet gemaakt of al bezocht</li></ul><div data-b></div><div class="bericht" role="status"></div>${spelvoet()}</section>`);
     let soort = 'dfs', rij = [], speelt = false, timer = 0;
     const stop = () => { clearTimeout(timer); speelt = false; };
@@ -41,8 +41,7 @@
       else { speelt = true; const stap = () => { if (!speelt) return; rij.push(frontier(soort, rij)[0]); teken(); if (speelt) timer = setTimeout(stap, 450); }; timer = setTimeout(stap, 200); }
       teken();
     });
-    vragen(root, 'En iterative deepening?', [['Welk doel vindt iterative deepening eerst?', 'Hetzelfde als BFS: <b>C</b>. Pas met dieptegrens 3 komt er een doel in beeld, en C staat links van A.']]);
     return stop;
   }
-  registerOpgave({ id: 'les2-volgorde', zitting: -18, nr: '3', titel: 'Welk doel eerst?', tabs: [{ id: 'volgorde', titel: 'DFS en BFS', bouw }] });
+  return volgordeSpel;
 })();

@@ -41,7 +41,7 @@ const vragen = (root, titel, lijst, intro = '') => vak(root, titel, `${intro ? `
 
 /* Kaart met keuzeknoppen en meteen feedback. items: [{ v, opties: [[tekst, uitleg]], juist }] */
 function quiz(root, titel, items, intro = '') {
-  const el = vak(root, '', `${spelkop(titel, `<span class="zacht" data-score>0 van ${items.length} juist</span>`)}${intro ? `<p>${intro}</p>` : ''}${items.map((q, i) => `<div class="vraagje" data-q="${i}"><p><b>${q.v}</b></p><div class="rij">${q.opties.map((o, j) => `<button type="button" data-j="${j}">${o[0]}</button>`).join('')}</div><div class="bericht" role="status" hidden></div></div>`).join('')}`);
+  const el = vak(root, '', `${spelkop(titel, `<span class="zacht" data-score${items.length < 2 ? ' hidden' : ''}>0 van ${items.length} juist</span>`)}${intro ? `<p>${intro}</p>` : ''}${items.map((q, i) => `<div class="vraagje" data-q="${i}"><p><b>${q.v}</b></p><div class="rij">${q.opties.map((o, j) => `<button type="button" data-j="${j}">${o[0]}</button>`).join('')}</div><div class="bericht" role="status" hidden></div></div>`).join('')}`);
   el.addEventListener('click', e => {
     const k = e.target.closest('[data-j]'); if (!k) return;
     const w = k.closest('[data-q]'), q = items[w.dataset.q], j = +k.dataset.j, ok = j === q.juist, b = $('.bericht', w);

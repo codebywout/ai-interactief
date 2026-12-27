@@ -27,7 +27,8 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 | Pad | Inhoud |
 |---|---|
 | `src/core.js` | lijst van oefenzittingen, menu, tabbladen, navigatie, stappenbediening (`speler`) en keuzeknoppen (`keuze`) |
-| `src/les1/`, `src/les2/` | lessen 1 (inleiding) en 2 (zoeken 1), met nummer −19 en −18 zodat ze eerst in het menu staan |
+| `src/les.js` | bouwstenen van het handboek: `deel` (één pagina van een les), `tekst`, `kader`, `demo` en `check` |
+| `src/les1/`, `src/les2/` | lessen 1 (inleiding) en 2 (zoeken 1), met nummer −19 en −18 zodat ze eerst in het menu staan; `0x-….js` zijn gedeelde figuren en demo’s, de rest zijn de delen in leesvolgorde |
 | `src/oz1/` | oefenzitting 1; het nummer vooraan is dat van de opgave (`31-pad.js` is 3.1) |
 | `src/bomen.js` | tekent gewogen grafen en zoekbomen, gedeeld door de oefenzittingen |
 | `src/oz2/` | oefenzitting 2; `20-csp.js` tekent constraintgrafen |
