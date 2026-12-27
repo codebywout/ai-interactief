@@ -1,7 +1,7 @@
 /* Formules uit de propositielogica lezen, uitrekenen en in een waarheidstabel zetten. */
 const lees = tekst => {
   const s = tekst.replace(/<=>|<->/g, '⇔').replace(/=>|->/g, '⇒').replace(/&&?|\^/g, '∧').replace(/\|\|?/g, '∨').replace(/[!~]/g, '¬').trim();
-  const tok = s.match(/[A-Za-z]\w*|\S/gu) || []; let i = 0;
+  const tok = s.match(/[A-Za-z][\w₀-₉]*|\S/gu) || []; let i = 0;
   const eet = t => tok[i] === t && ++i;
   const atoom = () => {
     if (eet('¬')) { const a = atoom(); return { op: '¬', a, v: m => !a.v(m) }; }

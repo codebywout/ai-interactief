@@ -56,8 +56,6 @@ deel(4, 2, 'soorten', 'Soorten variabelen en constraints', {
   },
 });
 
-/* Damebord: q[r] = kolom van de dame in rij r, of null */
-const bordDames = (q, { klik, fout = [] } = {}) => `<div class="damebord" style="--n:${q.length}">${q.flatMap((k, r) => q.map((_, c) => `<${klik ? 'button type="button"' : 'span'} class="${(r + c) % 2 ? 'donker' : ''}${k === c && fout.includes(r) ? ' fout' : ''}" ${klik ? `data-r="${r}" data-c="${c}" aria-label="Rij ${r + 1}, kolom ${c + 1}${k === c ? ', dame' : ''}"` : ''}>${k === c ? '♛' : ''}</${klik ? 'button' : 'span'}>`)).join('')}</div>`;
 const damesFout = q => [...new Set(q.flatMap((a, i) => q.flatMap((b, j) => i < j && a !== null && b !== null && (a === b || Math.abs(a - b) === j - i) ? [i, j] : [])))];
 deel(4, 3, 'formuleren', 'Een CSP formuleren', {
   lead: 'Hetzelfde probleem kan je op verschillende manieren opschrijven. Goede variabelen maken het soms duizenden keren makkelijker.',
