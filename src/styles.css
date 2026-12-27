@@ -111,8 +111,8 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1
 /* ---- oefenzitting 2: gewogen grafen, zoekbomen en constraints ---- */
 .beeld .rand{stroke:var(--veld);stroke-width:1.5}.beeld .rand.dik{stroke:var(--stam);stroke-width:4}.beeld .rand.ok{stroke:var(--goed);stroke-width:2.5}.beeld .rand.fout{stroke:var(--laat);stroke-width:3}
 .beeld :is(.gewicht,.eis){font-size:13px;paint-order:stroke;stroke:var(--vlak);stroke-width:8px;stroke-linejoin:round}.beeld .eis.ok{fill:var(--goed)}.beeld .eis.fout{fill:var(--laat);font-weight:600}.beeld .eis.dik{fill:var(--stam-d);font-weight:600}
-.punt :is(circle,rect){fill:var(--vlak);stroke:var(--veld-sterk);stroke-width:1.5}.punt text{font-weight:600}.beeld .punt .hw{fill:var(--let);font-size:13px}
-.punt.op :is(circle,rect){fill:var(--stam-l);stroke:var(--stam)}.punt.nu :is(circle,rect){fill:var(--merk);stroke:var(--merk)}.punt.doel :is(circle,rect){fill:var(--vast-groen);stroke:var(--vast-groen)}.punt.fout :is(circle,rect){fill:var(--laat-l);stroke:var(--laat)}
+.punt :is(circle,rect,polygon){fill:var(--vlak);stroke:var(--veld-sterk);stroke-width:1.5}.punt text{font-weight:600}.beeld .punt .hw{fill:var(--let);font-size:13px}
+.punt.op :is(circle,rect,polygon){fill:var(--stam-l);stroke:var(--stam)}.punt.nu :is(circle,rect,polygon){fill:var(--merk);stroke:var(--merk)}.punt.doel :is(circle,rect,polygon){fill:var(--vast-groen);stroke:var(--vast-groen)}.punt.fout :is(circle,rect){fill:var(--laat-l);stroke:var(--laat)}
 .beeld .punt:is(.nu,.doel) text:not(.hw){fill:var(--wit)}
 .waarde rect{fill:var(--vul);stroke:var(--veld)}.beeld .waarde text{font-size:13px}.waarde path{stroke:var(--laat);stroke-width:2}
 .waarde.kies rect{fill:var(--vast-groen);stroke:var(--vast-groen)}.beeld .waarde.kies text{fill:var(--wit);font-weight:600}
@@ -123,4 +123,10 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1
 .sleutel .weg{background:var(--laat-l);border-color:var(--laat)}.sleutel .streep{background:none;border-style:dashed}.sleutel .doel{background:var(--vast-groen);border-color:var(--vast-groen)}
 table.smal :is(th,td){padding:5px 10px}tr.hier>*{background:var(--stam-l);font-weight:600}
 .bogen{display:flex;flex-wrap:wrap;gap:4px}.bogen span{padding:2px 7px;border-radius:var(--hoek-s);background:var(--stam-l);color:var(--stam-d);font:var(--t-klein)/1.45 var(--letter-code)}.bogen .klaar{background:var(--vul);color:var(--zacht)}.bogen .nu{background:var(--merk);color:var(--wit)}.bogen .nieuw{background:var(--goed-l);color:var(--goed)}
+.boom .rijnaam{font:600 13px var(--letter);text-anchor:start}.boom g[role=button]{cursor:pointer}.boom g[role=button]:hover rect{stroke:var(--stam);stroke-width:2}.boom g:focus{outline:0}.boom g:focus-visible rect{stroke:var(--focus);stroke-width:2.5}
+/* ---- oefenzitting 3 ---- */
+.boom .deel{font-weight:700;text-decoration:underline}.boom .afgekeurd.doel text{fill:var(--wit)}
+.beeld .links{text-anchor:start}.waarde.botst rect{fill:var(--let-l);stroke:var(--let)}.waarde.botst path{stroke:var(--let)}.sleutel .botst{background:var(--let-l);border-color:var(--let)}.sleutel .uit{background:var(--vul);opacity:.5}
+.boog{fill:none;stroke:var(--veld-sterk);stroke-width:1.5}.boog.dik{stroke:var(--stam);stroke-width:3}.pijl{fill:var(--veld-sterk)}.pijl.dik{fill:var(--stam)}
+.rooster{width:auto}.rooster :is(th,td){padding:4px 6px;text-align:center}.rooster th[scope=row]{text-align:left}.rooster button{min-width:36px;padding:0;width:36px;height:32px}.rooster button[aria-pressed=true]{background:var(--vast-groen);border-color:var(--vast-groen);color:var(--wit)}
 @media(max-width:480px){.beeld.bi text{font-size:24px}}

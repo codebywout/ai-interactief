@@ -37,9 +37,7 @@
     return speler(balk, st.length, i => {
       const s = st[i], kn = new Map([['', { cls: 'klaar', tekst: ['·'] }]]), klaar = i === st.length - 1;
       st.slice(0, i + 1).forEach(t => { const op = !t.fout && id(s.pad).startsWith(id(t.pad)); kn.set(id(t.pad), { cls: klaar && op ? 'doel' : t === s ? (t.fout ? 'nu mis' : 'nu') : t.fout ? 'afgekeurd' : op ? 'wacht' : 'klaar', tekst: [String(t.w)], lijn: id(s.pad).startsWith(id(t.pad)) ? 'pad' : '' }); });
-      const svg = boomSvg(pl, kn, { hk: 26, min: 760, aria: `Zoekboom na ${i + 1} keuzes` });
-      // namen van de families links van de boom
-      toonBoom($('[data-b]', z), svg.replace(/viewBox="0 0 ([\d.]+) ([\d.]+)"/, (_, b, h) => `viewBox="-34 0 ${+b + 34} ${h}"`).replace('</svg>', `${CSP.vars.map((v, k) => `<text class="nr groot" x="-20" y="${(k + 1) * 62 + 15}">${v}</text>`).join('')}</svg>`));
+      toonBoom($('[data-b]', z), boomSvg(pl, kn, { hk: 26, min: 760, aria: `Zoekboom na ${i + 1} keuzes`, rijen: ['', ...CSP.vars], marge: 34 }));
       const toe = s.pad.map((w, k) => `${CSP.vars[k]}=${w}`).join(', ');
       const vol = s.fout && s.w === 4;
       $('.bericht', z).className = `bericht${klaar ? ' goed' : s.fout ? ' laat' : ''}`;
