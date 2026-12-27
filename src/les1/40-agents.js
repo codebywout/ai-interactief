@@ -72,15 +72,32 @@ deel(1, 5, 'rationaliteit', 'Wanneer is een agent rationeel?', {
       <ol><li>de performance measure;</li><li>wat de agent vooraf weet over de omgeving;</li><li>de acties die hij kan doen;</li><li>wat hij tot nu toe heeft waargenomen.</li></ol>
       ${kader('Rational agent', '<p>Kiest bij elke percept sequence de actie die de <b>verwachte</b> prestatie maximaliseert, op basis van die percepts en zijn prior knowledge.</p>')}
       <h2>Is onze stofzuiger rationeel?</h2>
-      <p>Dat hangt van de maat af. Vergelijk twee agents over 1000 stappen. Ze starten in A en beide vakjes zijn vuil. De eerste volgt de eenvoudige regels. De tweede onthoudt wat hij zag en stopt zodra alles proper is.</p>`);
-    const z = demo(root, 'Zelfde agents, andere maat'), u = add(z, '<div style="margin-top:12px"></div>');
+      <p>Dat hangt af van hoe je punten geeft. Vergelijk twee agents:</p>
+      <ul><li><b>Eenvoudig</b>: is het vakje vuil, dan zuigt hij. Anders rijdt hij naar het andere vakje. Hij onthoudt niets.</li><li><b>Met geheugen</b>: doet hetzelfde, maar stopt zodra hij weet dat A en B proper zijn.</li></ul>
+      <p>Na <b>elke stap</b> tellen we de propere vakjes. Is enkel A proper, dan krijgt de agent 1 punt. Zijn A en B proper, dan krijgt hij er 2. Dat blijft elke stap zo, ook als hij niets doet.</p>`);
+    const z = demo(root, 'Wie krijgt de meeste punten?', '<p>Beide vakjes zijn vuil en de agents starten in A. Kies eerst of rijden iets kost. Volg dan de punten stap voor stap.</p>');
     const begin = { p: 'A', v: { A: true, B: true } }, slim = (w, g) => w[1] === '1' ? 'Z' : g.A === false && g.B === false ? 'N' : REFLEX[w];
-    keuze(z, 'Performance measure', [[0, '1 punt per proper vakje'], [1, 'Ook −1 per verplaatsing']], 0, v => {
-      const p = [w => REFLEX[w], slim].map(f => stofzuig(f, begin, 1000, +v).at(-1).punten), m = Math.max(...p);
-      u.innerHTML = tabel(['Agent', 'Punten na 1000 stappen'], [['Eenvoudig: blijft heen en weer rijden', [p[0], p[0] === m ? 'ok' : '']], ['Met geheugen: stopt als alles proper is', [p[1], p[1] === m ? 'ok' : '']]])
-        + `<p style="margin-top:10px">${+v ? 'Nu is doorrijden een slecht idee. De eenvoudige agent is niet meer rationeel.' : 'Beide scoren even goed. Rijden kost niets, dus heen en weer rijden schaadt niet.'}</p>`;
-    });
-    z.append(u);
+    const DUO = [['Eenvoudig', w => REFLEX[w]], ['Met geheugen', slim]], DOET = { L: 'rijdt naar A', R: 'rijdt naar B', Z: 'zuigt', N: 'doet niets' }, pt = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0';
+    let boete = 0, nu = 0, loop, balk, beeld, eind;
+    const toon = i => {
+      nu = i;
+      beeld.innerHTML = loop.map((st, k) => {
+        const x = st[i], s = x.na, rijdt = 'LR'.includes(x.actie);
+        return `<div><h3 style="margin:0 0 6px">${DUO[k][0]}</h3>${kamerSvg(s).replace('max-width:380px', 'max-width:260px')}<p style="margin:8px 0 4px">Stap ${i + 1}: <b>${DOET[x.actie]}</b></p>${tabel(['Na deze stap', 'Punten'], [
+          ...['A', 'B'].map(v => [`${v} is ${s.v[v] ? 'vuil' : 'proper'}`, pt(+!s.v[v])]),
+          ...(boete ? [['Rijden', pt(rijdt ? -1 : 0)]] : []),
+          ['<b>Totaal tot nu</b>', `<b>${x.punten}</b>`]], { cls: 'smal' })}</div>`;
+      }).join('');
+    };
+    const reken = () => {
+      loop = DUO.map(d => stofzuig(d[1], begin, 1000, boete));
+      const p = loop.map(st => st.at(-1).punten), m = Math.max(...p);
+      eind.innerHTML = `<h3 style="margin:0 0 6px">En na 1000 stappen?</h3><p style="margin:0 0 8px">Vanaf stap 4 is alles proper en gebeurt er elke stap hetzelfde.</p>${tabel(['Agent', 'Elke stap vanaf stap 4', 'Totaal'], loop.map((st, k) => [DUO[k][0], `${k ? 'stilstaan' : 'rijden'}: ${boete && !k ? '2 − 1 = ' : ''}<b>${pt(st[9].punten - st[8].punten)}</b>`, [p[k], p[k] === m ? 'ok' : '']]))}<p style="margin-top:10px">${boete ? '<b>De eenvoudige agent is niet rationeel.</b> Hij verliest elke stap een punt door nutteloos te rijden.' : '<b>Beide agents zijn even goed.</b> Nutteloos rijden kost hier niets. Kies hierboven “Rijden kost 1 punt” en kijk wat er verandert.'}</p>`;
+    };
+    const keuzeplek = add(z, '<div></div>'); balk = add(z, '<div style="margin-top:12px"></div>'); beeld = add(z, '<div class="twee" style="margin-top:12px"></div>'); eind = add(root, '<section class="vak"></section>');
+    keuze(keuzeplek, 'Performance measure', [[0, 'Rijden is gratis'], [1, 'Rijden kost 1 punt']], 0, v => { boete = +v; reken(); toon(nu); });
+    const stop = speler(balk, 8, toon, 1600);
+    tekst(root, '<p>De agents bleven gelijk, enkel de performance measure veranderde. Vraag dus altijd: rationeel volgens welke maat?</p>');
     tekst(root, `<h2>Rationeel is niet alwetend</h2>
       <p>Je ziet een vriend aan de overkant. De straat is leeg, dus steek je over. Op dat moment valt er een deur van een vliegtuig op je. Was oversteken dom? Nee: je kon dat niet weten.</p>
       <p>Rationaliteit maximaliseert de <b>verwachte</b> prestatie. Perfectie maximaliseert de <b>echte</b> prestatie, en daarvoor moet je de toekomst kennen.</p>
@@ -93,5 +110,6 @@ deel(1, 5, 'rationaliteit', 'Wanneer is een agent rationeel?', {
       ['Nee, want het was de beste keuze met wat de app wist', 'Rationeel gaat over de verwachte prestatie.'],
       ['Dat kan je nooit weten', 'Toch wel: je beoordeelt de keuze op het moment dat ze gemaakt werd.'],
     ], 1);
+    return stop;
   },
 });
