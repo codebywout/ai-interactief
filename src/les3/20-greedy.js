@@ -10,7 +10,7 @@ deel(3, 2, 'greedy', 'Greedy search', {
     const stop = zoekVenster(root, ROEMENIE, { waarde: 'h', start: 'A', doel: 'B' });
     const a = kostVan(ROEMENIE, 'ASFB'), b = kostVan(ROEMENIE, 'ASRPB');
     tekst(root, `<p>Dat gaat snel: greedy werkt hier geen enkele stad uit die niet op het gevonden pad ligt. Maar de weg is ${a} mijl, en via Rimnicu Vilcea en Pitesti kan het in ${b}. Greedy koos Fagaras omdat 176 kleiner is dan 193. Dat Sibiu–Fagaras 99 mijl kost en Sibiu–Rimnicu Vilcea maar 80, zag het niet.</p>`);
-    oordeel(root, [['Complete?', 'Nee', 'Het kan blijven heen en weer lopen tussen twee toestanden met een lage h. Met controle op herhaalde toestanden wel, als er eindig veel toestanden zijn.'], ['Optimal?', 'Nee', 'Het kijkt niet naar de kost.'], ['Tijd', 'O(b<sup>m</sup>)', 'In het slechtste geval, als een slecht gestuurde depth-first. Met een goede h veel minder.'], ['Geheugen', 'O(b<sup>m</sup>)', 'Alle knopen blijven in de frontier.']]);
+    oordeel(root, [['Complete?', 'Nee', 'Het kan blijven heen en weer lopen tussen twee toestanden met een lage h. Met controle op herhaalde toestanden wel, als er eindig veel toestanden zijn.'], ['Optimal?', 'Nee', 'Het kijkt niet naar de kost.'], ['Tijd', 'O(b<sup>m</sup>)', 'In het slechtste geval bekijkt het de hele boom. Met een goede h veel minder.'], ['Geheugen', 'O(b<sup>m</sup>)', 'Alle knopen blijven in de frontier.']]);
     check(root, 'Vanuit de start kan je naar A (kost 1, h = 5) of naar B (kost 50, h = 4). Wat kiest greedy?', [
       ['A', 'A is veel goedkoper om te bereiken, maar daar kijkt greedy niet naar.'], ['B', 'Enkel h telt, en 4 is kleiner dan 5.'], ['Dat hangt van de rest van de graaf af', 'De keuze hangt enkel af van h in de frontier.'],
     ], 1);

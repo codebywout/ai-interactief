@@ -8,7 +8,7 @@ deel(4, 4, 'backtracking', 'Backtracking', {
       <ul><li>toestand: een partial assignment;</li><li>initial state: { };</li><li>actie: geef een vrije variabele een waarde;</li><li>goal test: complete, en geen constraint geschonden.</li></ul>
       <p>Alle oplossingen liggen even diep, namelijk op diepte n: het aantal variabelen. Breadth-first moet dus bijna de hele boom maken. Depth-first past beter. Maar er zijn nog twee problemen.</p>
       <h2>Idee 1: één variabele per keer</h2>
-      <p>Eerst WA = rood en dan NT = groen, of omgekeerd: het resultaat is hetzelfde. De volgorde maakt niet uit. Kies dus per laag <b>één</b> variabele, en probeer enkel haar waarden.</p>`);
+      <p>Eerst WA = rood en dan NT = groen, of omgekeerd: het resultaat is hetzelfde. De volgorde maakt niet uit. Kies dus per laag <b>één</b> variabele, en probeer enkel haar waarden. Doe je dat niet, dan maakt de boom elke assignment in alle n! volgordes.</p>`);
     const z = demo(root, 'Hoeveel bladeren heeft de boom?', '<p>n is het aantal variabelen en d het aantal waarden per variabele.</p>'), u = add(z, '<div style="margin-top:12px"></div>');
     const r = regelaars(z, [['n', 'n', 2, 15, 1, 7], ['d', 'd', 2, 9, 1, 3]], ({ n, d }) => { let f = 1; for (let i = 2; i <= n; i++) f *= i; u.innerHTML = tabel(['Eender welke variabele: n! · d<sup>n</sup>', 'Eén variabele per laag: d<sup>n</sup>'], [[`<b>${groot(f * d ** n)}</b>`, `<b>${groot(d ** n)}</b>`]]); }, 0); r.zet({}); z.append(u);
     tekst(root, `<h2>Idee 2: controleer meteen</h2>
@@ -32,11 +32,15 @@ const KLASSIEK = [['WA', 'R'], ['Q', 'G'], ['V', 'B']];
 function domeinDemo(root, hoe) {
   const csp = australie(['WA', 'NT', 'Q', 'NSW', 'V', 'SA', 'T']), toe = {}, st = [{ toe: {}, D: csp.dom, t: 'Elk gebied kan nog alle kleuren krijgen.' }]; let D = csp.dom;
   for (const [x, a] of KLASSIEK) {
-    toe[x] = a; const f = filterNa(csp, D, toe, x, hoe), weg = csp.vars.filter(v => v !== x).map(v => [v, D[v].filter(k => !f.D[v].includes(k))]).filter(w => w[1].length);
+    toe[x] = a; const f = filterNa(csp, D, toe, x, 'fc'), weg = csp.vars.filter(v => v !== x).map(v => [v, D[v].filter(k => !f.D[v].includes(k))]).filter(w => w[1].length);
     st.push({ toe: { ...toe }, D: f.D, voor: D, x, leeg: f.leeg, soort: f.leeg ? 'laat' : '', t: `<b>${x} = ${KLEUR[a]}.</b> ${lijst(weg.map(([v, k]) => `${v} verliest ${lijst(k.map(c => KLEUR[c]))}`))}.${f.leeg ? ` <b>${f.leeg} heeft niets meer over.</b> Keer terug.` : ''}` });
     D = f.D; if (f.leeg) break;
+    if (hoe !== 'ac') continue;
+    const log = [], r = maakAC(csp, D, weg.flatMap(([v]) => buurVan(csp, v).filter(z => z !== x).map(z => [z, v])), log);
+    for (const l of log) { const k = lijst(l.uit.map(c => KLEUR[c])), leeg = !l.D[l.x].length; st.push({ toe: { ...toe }, D: l.D, voor: D, kop: `${l.x} → ${l.y}`, leeg: leeg && l.x, soort: leeg ? 'laat' : '', t: `<b>Boog ${l.x} → ${l.y}.</b> ${l.y} kan enkel nog ${lijst(D[l.y].map(c => KLEUR[c]))} zijn. ${l.x} grenst eraan en mag dus niet ${k} zijn. Schrap ${k} uit ${l.x}.${leeg ? ` <b>${l.x} heeft niets meer over.</b> Keer terug.` : ''}` }); D = l.D; }
+    if (r.leeg) break;
   }
-  return stapblad(root, st.map((s, i) => ({ t: s.t, soort: s.soort, fig: `<h2>Domains</h2>${tabel(['', ...st.map((q, j) => j > i ? '' : q.x ? `${q.x} = ${q.toe[q.x]}` : 'Begin')], csp.vars.map(v => [`<b>${v}</b>`, ...st.map((q, j) => j > i ? '' : q.leeg === v ? [blokjes([], q.voor[v], ['R', 'G', 'B']), 'fout'] : blokjes(q.D[v], q.voor && v !== q.x ? q.voor[v].filter(a => !q.D[v].includes(a)) : [], ['R', 'G', 'B']))]), { cls: 'domeinen' })}`, rest: kaartAU(s.toe, { nu: s.x, fout: s.leeg ? [s.leeg] : [], breed: 260 }) })), { min: 90, breed: 'breed' });
+  return stapblad(root, st.map((s, i) => ({ t: s.t, soort: s.soort, fig: `<h2>Domains</h2>${tabel(['', ...st.map((q, j) => j > i ? '' : q.kop || (q.x ? `${q.x} = ${q.toe[q.x]}` : 'Begin'))], csp.vars.map(v => [`<b>${v}</b>`, ...st.map((q, j) => j > i ? '' : q.leeg === v ? [blokjes([], q.voor[v], ['R', 'G', 'B']), 'fout'] : blokjes(q.D[v], q.voor && v !== q.x ? q.voor[v].filter(a => !q.D[v].includes(a)) : [], ['R', 'G', 'B']))]), { cls: 'domeinen' })}`, rest: kaartAU(s.toe, { nu: s.x, fout: s.leeg ? [s.leeg] : [], breed: 260 }) })), { min: 90, breed: 'breed' });
 }
 deel(4, 5, 'forward', 'Forward checking', {
   lead: 'Elke keuze heeft gevolgen voor de buren. Schrap die meteen uit hun domains, en je ziet problemen eerder aankomen.',

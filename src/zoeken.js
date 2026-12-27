@@ -21,6 +21,34 @@ function gerichteGraaf(g, { punt = () => '', pad = '', klik, h } = {}) {
   const k = Object.keys(P).map(x => `<g class="punt ${punt(x)}${klik ? ' klik' : ''}" ${klik ? `role="button" tabindex="0" data-x="${x}" aria-label="Toestand ${x}"` : ''} transform="translate(${P[x]})"><circle r="16"/><text>${x}</text>${h ? `<text class="hw" y="${P[x][1] === laag ? 28 : -26}">h = ${h[x]}</text>` : ''}</g>`).join('');
   return `<svg class="beeld" style="max-width:${b}px" viewBox="0 0 ${b} ${hoog}" role="${klik ? 'group' : 'img'}" aria-label="Gerichte graaf met kosten">${l}${w}${k}</svg>`;
 }
+/* Early en late stopping naast elkaar, stap voor stap. Heeft de graaf een h, dan sorteren we op g + h, anders op kost. */
+function vergelijkStop(root, g) {
+  const f = p => padKost(g, p) + (g.h ? g.h[p.at(-1)] : 0), naam = p => `<code>${p}</code> (${f(p)})`, doel = p => p.at(-1) === 'G';
+  const loop = laat => {
+    let F = ['S']; const st = [{ F, t: 'Begin: enkel <code>S</code> zit in de frontier.' }];
+    while (F.length) {
+      const [pad, ...rest] = F;
+      if (laat && doel(pad)) { st.push({ F: rest, pad, klaar: pad, t: `Haal ${naam(pad)} uit de frontier. Eindigt dat in G? <b>Ja, stop.</b>` }); break; }
+      const kids = uitgaand(g, pad.at(-1)).map(([x]) => pad + x).sort((a, b) => f(a) - f(b)), raak = !laat && kids.find(doel), nieuw = kids.map(naam).join(' en ');
+      F = [...rest, ...kids].sort((a, b) => f(a) - f(b));
+      st.push({ F, pad, kids, klaar: raak, t: laat ? `Haal ${naam(pad)} uit de frontier. Eindigt dat in G? <b>Nee.</b> Maak ${nieuw}.${kids.some(doel) ? ' G zit er nu bij, maar dat testen we pas als het vooraan staat.' : ''}` : `Haal ${naam(pad)} uit de frontier. Maak ${nieuw}. Eindigt een nieuw pad in G? ${raak ? `<b>Ja, <code>${raak}</code>: stop.</b>` : '<b>Nee.</b>'}` });
+      if (raak) break;
+    }
+    return st;
+  };
+  const S = [['Early stopping', 'Test elk pad zodra je het maakt.', loop(false)], ['Late stopping', 'Test een pad pas als je het uit de frontier haalt.', loop(true)]], [E, L] = S.map(s => s[2]), k = st => padKost(g, st.at(-1).klaar);
+  const balk = add(root, '<div></div>'), z = add(root, `<section class="vak"><div class="twee">${S.map(([t, u]) => `<div class="spel"><h2>${t}</h2><p class="zacht" style="margin:0">${u}</p><div data-g></div><div class="bericht" style="min-height:96px"></div><div><h3 class="kopje"></h3><div class="bogen" style="min-height:28px"></div></div></div>`).join('')}</div><p data-slot style="margin-top:14px;min-height:48px" aria-live="polite"></p></section>`);
+  return speler(balk, Math.max(E.length, L.length), i => {
+    z.querySelectorAll('.twee>div').forEach((el, n) => {
+      const st = S[n][2], over = i >= st.length, s = st[Math.min(i, st.length - 1)], p = s.klaar || s.pad || 'S', b = $('.bericht', el);
+      $('[data-g]', el).innerHTML = gerichteGraaf(g, { pad: p, h: g.h, punt: x => x === p.at(-1) ? (s.klaar ? 'doel' : 'nu') : p.includes(x) ? 'op' : '' });
+      b.className = `bericht ${s.klaar ? (k(st) > k(L) ? 'laat' : 'goed') : ''}`; b.innerHTML = `<div>${over ? `Al gestopt, met <code>${s.klaar}</code>.` : s.t}${s.klaar ? ` Kost <b>${k(st)}</b>.` : ''}</div>`;
+      $('.kopje', el).textContent = s.klaar ? 'Nog in de frontier' : 'Frontier na deze stap';
+      $('.bogen', el).innerHTML = s.F.filter(q => q !== s.klaar).map(q => `<span class="${s.kids?.includes(q) ? 'nieuw' : ''}">${q} ${g.h ? `${padKost(g, q)}+${g.h[q.at(-1)]}=` : ''}${f(q)}</span>`).join('') || '<span class="klaar">leeg</span>';
+    });
+    $('[data-slot]', z).innerHTML = i === Math.max(E.length, L.length) - 1 ? `Early stopping nam het eerste pad naar G, met kost ${k(E)}. Late stopping keek eerst nog naar het goedkopere pad in de frontier, en vond kost <b>${k(L)}</b>.` : '';
+  }, 3200);
+}
 /* Alle paden vanuit S, als vaste plaatsen voor de zoekboom */
 function volledigeBoom(g) {
   const ouders = new Map(), ga = (p, o) => { ouders.set(p, o); uitgaand(g, p.at(-1)).forEach(([x]) => ga(p + x, p)); };

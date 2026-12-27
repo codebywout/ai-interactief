@@ -38,6 +38,7 @@ deel(5, 7, 'cnf', 'Normal forms', {
     tekst(root, '<h2>Twee vormen</h2>');
     add(root, `<section class="vak">${tabel(['', 'CNF', 'DNF'], [['<b>Voluit</b>', 'conjunctive normal form', 'disjunctive normal form'], ['<b>Vorm</b>', 'een “en” van “of”-stukken', 'een “of” van “en”-stukken'], ['<b>Voorbeeld</b>', '<code>(A ∨ ¬B) ∧ (B ∨ C)</code>', '<code>(A ∧ B) ∨ (¬B ∧ C)</code>'], ['<b>Makkelijk te zien</b>', 'is ze valid?', 'is ze satisfiable?']])}</section>`);
     tekst(root, `<p>Een DNF is satisfiable zodra één stuk kan. En een stuk kan, tenzij er een letter samen met haar negation in staat. Dat zie je in één keer lezen.</p>
+      <p>Bij een CNF is het omgekeerd. Ze is valid als elk stuk altijd waar is, en dat is zo als er een letter samen met haar negation in staat: A ∨ ¬A.</p>
       <p>Waarom niet alles naar DNF omzetten? Omdat de formule daarbij exponentieel groot kan worden.</p>
       <h2>Naar CNF in vijf stappen</h2><p>Kies een formule of typ er zelf een.</p>`);
     formuleVeld(demo(root, 'Zet om naar CNF'), 'f-cnf', 'B₁₁ ⇔ (P₁₂ ∨ P₂₁)', (f, t) => {

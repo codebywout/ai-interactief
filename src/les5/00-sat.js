@@ -75,7 +75,7 @@ function dpll(S0, { unit = true, puur = false, tel = false, V = lettersS(S0) } =
     boom.set(id, o); knopen++; const s = { id, S, m, stap }; st.push(s);
     if (S.some(c => !c.length)) { s.uit = 'conflict'; modellen[id] = 0; return false; }
     if (!S.length) { s.uit = 'model'; s.vrij = vrij; modellen[id] = 2 ** vrij.length; return !tel; }
-    const verder = (x, w, hoe, lit) => ga(`${id}/${x}${w}`, id, vulIn(S, x, w), { ...m, [x]: w }, vrij.filter(y => y !== x), { x, w, hoe, lit });
+    const verder = (x, w, hoe, lit) => ga(`${id}/${x}${w}`, id, vulIn(S, x, w), { ...m, [x]: w }, vrij.filter(y => y !== x), { x, w, hoe, lit, voor: S });
     const een = unit && S.find(c => c.length === 1); let klaar;
     const zuiver = puur && !een && S.flat().find(l => !S.flat().includes(neg(l)));
     if (een) { const l = een[0], x = letter(l), w = +(l === x); klaar = verder(x, w, 'unit', l); modellen[id] = modellen[`${id}/${x}${w}`]; }
@@ -101,6 +101,11 @@ function dpllSnel(S) {
 }
 /* Toevalsgetallen met een vast begin, zodat een demo herhaalbaar is */
 const dobbel = z => () => { z = (z + 0x6D2B79F5) | 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+/* Wat een keuze doet met de clauses: ware clauses weg, onware literals weg */
+function gevolg({ x, w, voor }) {
+  const ja = w ? x : `¬${x}`, nee = neg(ja), waar = voor.filter(c => c.includes(ja)), kort = voor.filter(c => !c.includes(ja) && c.includes(nee)), code = c => `<code>${toonC(c)}</code>`;
+  return tabel(null, [[`Waar door <code>${ja}</code>, dus weg`, waar.map(code).join('<br>') || 'geen'], [`<code>${nee}</code> is onwaar en valt weg`, kort.map(c => `${code(c)} wordt ${code(c.filter(l => l !== nee))}`).join('<br>') || 'nergens']]) + '<div style="height:12px"></div>';
+}
 /* Stappen van DPLL tonen: boom links, clauses rechts */
 function toonDpll(root, S0, o = {}) {
   const r = dpll(S0, o), P = plan(r.boom, 62, 14, 60), W = { unit: 'unit', zuiver: 'zuiver', splits: 'splits' };
@@ -108,9 +113,9 @@ function toonDpll(root, S0, o = {}) {
   if (o.tel) for (const id of [...r.boom.keys()].reverse()) if (!klaarTot.has(id)) klaarTot.set(id, Math.max(...[...klaarTot].filter(([k]) => k.startsWith(`${id}/`)).map(q => q[1])));
   return stapblad(root, r.st.map((s, i) => {
     const t0 = !s.stap ? (s.op ? '' : 'Begin met alle clauses.') : s.stap.hoe === 'unit' ? `<b>Unit propagation.</b> <code>${s.stap.lit}</code> staat alleen, dus ${s.stap.x} = ${s.stap.w}.` : s.stap.hoe === 'zuiver' ? `<b>Pure symbol.</b> Enkel <code>${s.stap.lit}</code> komt voor, nooit <code>${neg(s.stap.lit)}</code>. Neem ${s.stap.x} = ${s.stap.w}.` : s.stap.w ? `<b>Splits</b> op ${s.stap.x}. Probeer ${s.stap.x} = 1.` : `<b>Keer terug</b> naar ${s.stap.x} en probeer ${s.stap.x} = 0.`;
-    const t = s.op ? `<b>Tel op:</b> ${r.modellen[`${s.id}/${splitsOp(r, s.id)}1`]} + ${r.modellen[`${s.id}/${splitsOp(r, s.id)}0`]} = <b>${r.modellen[s.id]}</b>.` : `${t0}${s.uit === 'conflict' ? ` Er is een empty clause: <b>conflict</b>${o.tel ? ', dus 0 modellen' : ''}.` : s.uit === 'model' ? ` Alle clauses zijn waar${s.vrij.length ? `. ${lijst(s.vrij)} ${s.vrij.length > 1 ? 'mogen' : 'mag'} nog 0 of 1 zijn` : ''}: <b>${o.tel ? `${2 ** s.vrij.length} ${s.vrij.length ? 'modellen' : 'model'}` : 'gelukt'}</b>.` : ''}`;
+    const t = s.op ? `<b>Tel op:</b> ${r.modellen[`${s.id}/${splitsOp(r, s.id)}1`]} + ${r.modellen[`${s.id}/${splitsOp(r, s.id)}0`]} = <b>${r.modellen[s.id]}</b>.` : `${t0}${s.uit === 'conflict' ? ` Van <code>${s.stap ? s.stap.w ? `¬${s.stap.x}` : s.stap.x : '□'}</code> blijft niets over, een empty clause: <b>conflict</b>${o.tel ? ', dus 0 modellen' : ''}.` : s.uit === 'model' ? ` Alle clauses zijn waar${s.vrij.length ? `. ${lijst(s.vrij)} ${s.vrij.length > 1 ? 'mogen' : 'mag'} nog 0 of 1 zijn` : ''}: <b>${o.tel ? `${2 ** s.vrij.length} ${s.vrij.length ? 'modellen' : 'model'}` : 'gelukt'}</b>.` : ''}`;
     const slot = !o.tel && !r.sat && i === r.st.length - 1 ? ' Er is geen keuze meer over: de formule is <b>unsatisfiable</b>.' : '';
-    return { ...s, t: t + slot, soort: s.uit === 'conflict' ? 'laat' : s.uit || (o.tel && s.op && s.id === 'r') ? 'goed' : '', rest: `<p class="kopje">Wat overblijft</p>${inBlokken(s.S)}` };
+    return { ...s, t: t + slot, soort: s.uit === 'conflict' ? 'laat' : s.uit || (o.tel && s.op && s.id === 'r') ? 'goed' : '', rest: `${s.stap ? gevolg(s.stap) : ''}<p class="kopje">Wat overblijft</p>${inBlokken(s.S)}` };
   }), {
     min: 90, tempo: 2400, fig: (i, s) => {
       const kn = new Map(); r.st.slice(0, i + 1).forEach(q => { if (q.op) return; const op = s.id === q.id || s.id.startsWith(`${q.id}/`), tel = o.tel && klaarTot.get(q.id) <= i; kn.set(q.id, { cls: q.id === s.id ? (q.uit === 'conflict' ? 'nu mis' : q.uit === 'model' ? 'doel' : 'nu') : q.uit === 'conflict' ? 'afgekeurd' : q.uit === 'model' ? 'doel' : op ? 'wacht' : 'klaar', lijn: op ? 'pad' : '', tekst: [q.stap ? `${q.stap.x} = ${q.stap.w}` : 'begin', o.tel ? (tel ? `${r.modellen[q.id]}` : '…') : q.stap ? W[q.stap.hoe] : `${q.S.length} clauses`] }); });

@@ -18,7 +18,7 @@ function zoekPaden(g, { waarde = 'f', laat = true, closed = false, verwijder = f
   while (frontier.length && st.length < 60) {
     const [pad, ...rest] = frontier, x = pad.at(-1);
     if (laat && x === doel) { st.push({ frontier, pad, kids: [], weg: [], klaar: pad }); break; }
-    if (closed && klaar.has(x)) { st.push({ frontier, pad, kids: [], weg: [pad], dubbel: true }); frontier = rest; continue; }
+    if (closed && klaar.has(x)) { st.push({ frontier, pad, kids: [], weg: [pad], dubbel: true, na: rest }); frontier = rest; continue; }
     klaar.add(x);
     const kids = volgers(g, x).map(([y]) => pad + y), raak = !laat && kids.find(p => p.at(-1) === doel);
     let alle = [...rest, ...kids]; const weg = [];
@@ -26,9 +26,10 @@ function zoekPaden(g, { waarde = 'f', laat = true, closed = false, verwijder = f
       const beter = alle.find(q => q !== p && !weg.includes(q) && p.indexOf(q.at(-1)) > 0 && !p.startsWith(q) && kostVan(g, p.slice(0, p.indexOf(q.at(-1)) + 1)) >= kostVan(g, q));
       if (beter) { weg.push(p); alle = alle.filter(q => q !== p); }
     }
-    st.push({ frontier, pad, kids, weg, klaar: raak, klaarMet: [...klaar] });
+    const na = alle.map((p, i) => [p, i]).sort((a, b) => v(a[0]) - v(b[0]) || a[1] - b[1]).map(a => a[0]);
+    st.push({ frontier, na, pad, kids, weg, klaar: raak, klaarMet: [...klaar] });
     if (raak) break;
-    frontier = alle.map((p, i) => [p, i]).sort((a, b) => v(a[0]) - v(b[0]) || a[1] - b[1]).map(a => a[0]);
+    frontier = na;
   }
   return st;
 }
@@ -36,11 +37,11 @@ const gevonden = (g, o) => zoekPaden(g, o).at(-1)?.klaar || '';
 
 /* Tekst in een knoop van de zoekboom */
 const knoopTekst = (g, p, waarde) => waarde === 'f' ? `${kostVan(g, p)}+${g.h[p.at(-1)]}=${WAARDE.f(g, p)}` : `${WAARDE[waarde](g, p)}`;
-/* Speelbare zoekdemo. o: opties van zoekPaden, met stoppen: true voor de keuze tussen early en late. Geeft een stopfunctie terug. */
+/* Speelbare zoekdemo. o: opties van zoekPaden. Geeft een stopfunctie terug. */
 function zoekVenster(root, g, o = {}) {
   const { waarde = 'f', start = 'S', doel = 'G' } = o, kaart = opKaart(g), v = p => WAARDE[waarde](g, p), best = Math.min(echteKost(g, doel)[start]);
-  const kop = o.stoppen ? add(root, '<section class="vak"></section>') : null, balk = add(root, '<div></div>');
-  const uitleg = '<div class="bericht" aria-live="polite" style="min-height:76px"></div><div><h3 class="kopje">Frontier</h3><div class="bogen" data-f></div></div>';
+  const balk = add(root, '<div></div>');
+  const uitleg = '<div class="bericht" aria-live="polite" style="min-height:76px"></div><div><h3 class="kopje">Frontier voor deze stap</h3><div class="bogen" data-f></div></div><div data-n><h3 class="kopje">Frontier erna</h3><div class="bogen"></div></div>';
   const boomvak = `<h2>Search tree</h2>${SLEUTEL}<div data-b></div>`;
   const z = add(root, kaart ? `<div class="blad"><section class="vak stapkaart">${uitleg}</section><section class="vak">${boomvak}</section><section class="vak"><div data-g></div></section></div>` : `<div class="zoek"><section class="vak">${boomvak}</section><section class="vak stapkaart">${uitleg}<div data-g></div></section></div>`);
   let st, pl;
@@ -61,9 +62,10 @@ function zoekVenster(root, g, o = {}) {
     const punt = x => x === nu.at(-1) ? (s.klaar ? 'doel nu' : 'nu') : nu.includes(x) ? 'op' : '';
     if (kaart) toonBoom($('[data-g]', z), kaartSvg(g, { pad: nu, punt, bij: x => waarde === 'g' ? '' : g.h[x] })); else $('[data-g]', z).innerHTML = gerichteGraaf(g, { pad: nu, punt, h: waarde === 'g' ? null : g.h });
     $('[data-f]', z).innerHTML = s.frontier.map((p, k) => `<span class="${k ? '' : 'nu'}">${kaart ? KORT[p.at(-1)] : p} ${v(p)}</span>`).join('');
+    const na = $('[data-n]', z); na.style.visibility = s.na ? '' : 'hidden'; $('.bogen', na).innerHTML = (s.na || []).map(p => `<span class="${s.kids.includes(p) ? 'nieuw' : ''}">${kaart ? KORT[p.at(-1)] : p} ${v(p)}</span>`).join('') || '<span class="klaar">leeg</span>';
     const k = s.klaar && kostVan(g, s.klaar);
     let t;
-    if (s.klaar) t = `Gevonden: ${kaart ? [...s.klaar].map(x => STAD[x]).join(' → ') : `<code>${s.klaar}</code>`}, met kost <b>${k}</b>.${k > best ? ` Het goedkoopste pad kost ${best}.` : ' Dat is het goedkoopste pad.'}`;
+    if (s.klaar) t = `Het doel staat vooraan, dus we stoppen. Gevonden: ${kaart ? [...s.klaar].map(x => STAD[x]).join(' → ') : `<code>${s.klaar}</code>`}, met kost <b>${k}</b>.${k > best ? ` Het goedkoopste pad kost ${best}.` : ' Dat is het goedkoopste pad.'}`;
     else if (s.dubbel) t = `${s.pad.at(-1)} is al uitgewerkt. Sla <code>${s.pad}</code> over.`;
     else {
       t = `${naam(s.pad)} heeft de laagste ${waarde}: ${knoopTekst(g, s.pad, waarde)}. ${s.kids.length ? `Nieuw: ${lijst(s.kids.map(p => `${naam(p)} (${v(p)})`))}.` : 'Er zijn geen successors.'}`;
@@ -72,6 +74,5 @@ function zoekVenster(root, g, o = {}) {
     }
     const b = $('.bericht', z); b.className = `bericht ${s.klaar ? (k > best ? 'laat' : 'goed') : ''}`; b.innerHTML = `<div>${t}</div>`;
   };
-  if (o.stoppen) return stopSpeler(kop, balk, o.stoppen, reken, toon, 2400, '');
   return speler(balk, reken(true), toon, 2600);
 }

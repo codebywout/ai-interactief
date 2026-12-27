@@ -4,12 +4,12 @@ const buurVan = (csp, x) => csp.randen.flatMap(([a, b]) => a === x ? [b] : b ===
 const verschillend = (x, a, y, b) => a !== b;
 /* Waarden van x zonder enkele passende waarde in y */
 const zonderSteun = (csp, D, x, y) => D[x].filter(a => !D[y].some(b => csp.ok(x, a, y, b)));
-/* Arc consistency vanaf de bogen in rij; geeft { D, leeg } */
-function maakAC(csp, D, rij) {
+/* Arc consistency vanaf de bogen in rij; geeft { D, leeg }. log: lijst waarin elke verandering komt */
+function maakAC(csp, D, rij, log) {
   D = { ...D }; rij = [...rij];
   while (rij.length) {
     const [x, y] = rij.shift(), uit = zonderSteun(csp, D, x, y); if (!uit.length) continue;
-    D[x] = D[x].filter(a => !uit.includes(a)); if (!D[x].length) return { D, leeg: x };
+    D = { ...D, [x]: D[x].filter(a => !uit.includes(a)) }; log?.push({ x, y, uit, D }); if (!D[x].length) return { D, leeg: x };
     for (const z of buurVan(csp, x)) if (z !== y && !rij.some(r => r[0] === z && r[1] === x)) rij.push([z, x]);
   }
   return { D };

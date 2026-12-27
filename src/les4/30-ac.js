@@ -6,8 +6,9 @@ function ac3Stappen(csp) {
   while (rij.length) {
     const [[x, y], ...rest] = rij, uit = zonderSteun(csp, D, x, y); let erbij = [];
     const voor = D; if (uit.length) { D = { ...D, [x]: D[x].filter(a => !uit.includes(a)) }; erbij = csp.vars.filter(z => z !== y && buurVan(csp, z).includes(x) && !rest.some(r => r[0] === z && r[1] === x)).map(z => [z, x]); }
+    const regel = csp.randen.find(r => r.includes(x) && r.includes(y))[2].replace(/(.)(.)(.)/, '$1 $2 $3'), andere = csp.vars.filter(z => z !== y && buurVan(csp, z).includes(x));
     rij = [...rest, ...erbij];
-    st.push({ boog: [x, y], D, voor, uit, rij, erbij, t: `<b>${x} → ${y}.</b> ${uit.length ? `Schrap ${lijst(uit)} uit ${x}: daarvoor past niets in ${y}. ${erbij.length ? `Zet ${lijst(erbij.map(b => b.join(' → ')))} terug in de queue.` : 'Er hoeft geen boog terug in de queue.'}` : `Elke waarde van ${x} heeft een passende waarde in ${y}.`}` });
+    st.push({ boog: [x, y], D, voor, uit, rij, erbij, t: `<b>${x} → ${y}.</b> ${uit.length ? `Voor ${x} = ${lijst(uit).replace(/ en (?=[^ ]*$)/, ' of ')} is er geen ${y} met ${regel}. Schrap ${uit.length > 1 ? 'die waarden' : 'die waarde'} uit ${x}. ${!D[x].length ? '' : erbij.length ? `${x} is veranderd, dus ${lijst(erbij.map(b => b.join(' → ')))} moet opnieuw in de queue.` : andere.length ? `${lijst(andere.map(z => `${z} → ${x}`))} staat nog in de queue, dus er komt niets bij.` : `${x} heeft geen andere buren, dus er komt niets bij in de queue.`}` : `Bij elke waarde van ${x} is er een ${y} met ${regel}. Er verandert niets.`}` });
     if (!D[x].length) { st.at(-1).soort = 'laat'; st.at(-1).t += ` ${x} is leeg: er is geen oplossing.`; break; }
   }
   if (!st.at(-1).soort) st.push({ D, rij: [], soort: 'goed', t: `De queue is leeg. Alles is arc consistent${csp.vars.every(v => D[v].length === 1) ? ', en het probleem is meteen opgelost' : ''}.` });
@@ -37,7 +38,7 @@ deel(4, 6, 'arc', 'Arc consistency', {
       return stapblad(v, ac3Stappen(csp).map(s => ({ t: s.t, soort: s.soort, fig: netCsp(pl, csp.randen.map(([x, y, l]) => [x, y, s.boog && s.boog.includes(x) && s.boog.includes(y) ? '' : l.replace(/(.)(.)(.)/, '$1 $2 $3')]), { boog: s.boog, punt: x => x === s.boog?.[0] ? 'nu' : x === s.boog?.[1] ? 'op' : '', onder: x => ({ dom: s.D[x], weg: s.boog?.[0] === x ? s.uit : [] }) }), rest: `<h3 class="kopje">Queue</h3><div class="bogen">${s.rij.map(b => `<span class="${s.erbij?.includes(b) ? 'erbij' : ''}">${b.join(' → ')}</span>`).join('') || '<span>leeg</span>'}</div>` })), { min: 90, tempo: 2600 });
     }));
     tekst(root, `<h2>Meer dan forward checking</h2>
-      <p>Hier is het voorbeeld van het vorige deel opnieuw. Forward checking had drie keuzes nodig om te zien dat het fout liep. Nu lopen de gevolgen door na elke keuze.</p>`);
+      <p>Hier is het voorbeeld van het vorige deel opnieuw. Forward checking had drie keuzes nodig om te zien dat het fout liep. Nu lopen de gevolgen door na elke keuze. Bogen die niets veranderen, tonen we niet.</p>`);
     const b = domeinDemo(root, 'ac');
     tekst(root, `<p>Na Q = groen hebben NT en SA enkel nog blauw. Boog SA → NT schrapt die laatste blauwe, en we weten het al na <b>twee</b> keuzes.</p>
       <h2>Hoeveel werk?</h2>

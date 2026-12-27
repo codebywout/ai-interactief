@@ -6,10 +6,11 @@ function zoek(g, soort, laat) {
     const [pad, ...rest] = frontier;
     if (laat && pad.at(-1) === 'G') { st.push({ frontier, pad, kids: [], klaar: pad }); break; }
     const kids = uitgaand(g, pad.at(-1)).map(([x]) => pad + x), klaar = !laat && kids.find(p => p.at(-1) === 'G');
-    st.push({ frontier, pad, kids, klaar });
+    const na = soort === 'dfs' ? [...kids, ...rest] : [...rest, ...kids];
+    if (soort === 'ucs') na.sort((a, b) => padKost(g, a) - padKost(g, b));
+    st.push({ frontier, na, pad, kids, klaar });
     if (klaar) break;
-    frontier = soort === 'dfs' ? [...kids, ...rest] : [...rest, ...kids];
-    if (soort === 'ucs') frontier.sort((a, b) => padKost(g, a) - padKost(g, b));
+    frontier = na;
   }
   return st;
 }
@@ -23,7 +24,7 @@ function iteratief(g) {
       if (pad.at(-1) === 'G') { st.push({ grens, frontier, pad, kids: [], klaar: pad }); return st; }
       const kids = pad.length - 1 < grens ? uitgaand(g, pad.at(-1)).map(([x]) => pad + x) : [];
       frontier = [...kids, ...rest];
-      st.push({ grens, frontier: [pad, ...rest], pad, kids, einde: !frontier.length });
+      st.push({ grens, frontier: [pad, ...rest], na: frontier, pad, kids, einde: !frontier.length });
     }
   }
 }
@@ -39,7 +40,7 @@ function zoekDemo(root, soort) {
   const w = wissel(add(root, '<div class="blad"></div>'));
   const start = g => w.zet(v => {
     const pl = volledigeBoom(g), balk = add(v, '<div></div>'), best = zoek(g, 'ucs', true).at(-1).klaar;
-    const z = add(v, `<div class="zoek"><section class="vak"><h2>Search tree</h2>${SLEUTEL}<div data-b></div></section><section class="vak stapkaart"><div class="bericht" style="min-height:100px" aria-live="polite"></div><div data-g></div><div><h3 class="kopje">Frontier</h3><div class="bogen" data-f></div></div></section></div>`);
+    const z = add(v, `<div class="zoek"><section class="vak"><h2>Search tree</h2>${SLEUTEL}<div data-b></div></section><section class="vak stapkaart"><div class="bericht" style="min-height:100px" aria-live="polite"></div><div data-g></div><div><h3 class="kopje">Frontier voor deze stap</h3><div class="bogen" data-f></div></div><div data-n><h3 class="kopje">Frontier erna</h3><div class="bogen"></div></div></section></div>`);
     let st, laat;
     const eind = p => `<code>${p}</code>: ${aantal(p.length - 1, 'stap', 'stappen')}, kost ${padKost(g, p)}.${padKost(g, p) > padKost(g, best) ? ` Het goedkoopste pad is <code>${best}</code>, met kost ${padKost(g, best)}.` : ' Dat is het goedkoopste pad.'}`;
     const toon = i => {
@@ -50,8 +51,9 @@ function zoekDemo(root, soort) {
       toonBoom($('[data-b]', z), boomSvg(pl, kn, { hk: soort === 'ucs' ? 38 : 30, min: g === KLEIN ? 0 : 430, schaal: g === KLEIN ? 1.6 : 1 }));
       $('[data-g]', z).innerHTML = gerichteGraaf(g, { pad: actief, punt: x => x === actief.at(-1) ? (s.klaar ? 'doel' : 'nu') : actief.includes(x) ? 'op' : '' });
       $('[data-f]', z).innerHTML = s.frontier.map((p, k) => `<span class="${k ? '' : 'nu'}">${p}${soort === 'ucs' ? ` ${padKost(g, p)}` : ''}</span>`).join('');
+      const na = $('[data-n]', z); na.style.visibility = s.klaar ? 'hidden' : ''; $('.bogen', na).innerHTML = (s.na || []).map(p => `<span class="${s.kids.includes(p) ? 'nieuw' : ''}">${p}${soort === 'ucs' ? ` ${padKost(g, p)}` : ''}</span>`).join('') || '<span class="klaar">leeg</span>';
       let t = s.grens ? `<b>Grens ${s.grens}.</b> ` : '';
-      if (s.klaar) t += laat ? `Het pad vooraan eindigt in G. Gevonden: ${eind(s.klaar)}` : `Een nieuw pad eindigt in G. Gevonden: ${eind(s.klaar)}`;
+      if (s.klaar) t += laat ? `Het pad vooraan eindigt in G. Gevonden: ${eind(s.klaar)}` : `Haal <code>${s.pad}</code> vooraan uit de frontier. Het nieuwe pad <code>${s.klaar}</code> eindigt in G, dus <b>early stopping</b> stopt meteen. Gevonden: ${eind(s.klaar)}`;
       else {
         t += `Haal <code>${s.pad}</code> vooraan uit de frontier. `;
         t += s.kids.length ? `${s.kids.length === 1 ? 'Nieuw pad' : 'Nieuwe paden'}: ${lijst(s.kids.map(p => `<code>${p}</code>`))}.` : s.grens && s.pad.length - 1 === s.grens && uitgaand(g, s.pad.at(-1)).length ? 'De grens is bereikt: ga niet dieper.' : 'Er zijn geen successors.';
@@ -60,7 +62,7 @@ function zoekDemo(root, soort) {
       }
       $('.bericht', z).className = `bericht${s.klaar ? (padKost(g, s.klaar) > padKost(g, best) && soort === 'ucs' ? ' laat' : ' goed') : ''}`; $('.bericht', z).innerHTML = `<div>${t}</div>`;
     };
-    if (soort === 'id') { laat = true; st = iteratief(g); return speler(balk, st.length, toon, 1300); }
+    if (soort === 'id') { laat = true; st = iteratief(g); const stop = speler(balk, st.length, toon, 1300), rij = add($('[data-stop]', kop), `<div class="rij"><span class="zacht">Spring naar:</span>${[...new Set(st.map(s => s.grens))].map(n => `<button type="button" data-n="${n}">grens ${n}</button>`).join('')}</div>`); rij.addEventListener('click', e => { const b = e.target.closest('button'); if (b) stop.naar(st.findIndex(s => s.grens === +b.dataset.n)); }); return stop; }
     const stopvak = $('[data-stop]', kop); stopvak.innerHTML = '';
     return stopSpeler(stopvak, balk, soort === 'ucs' ? 'laat' : 'vroeg', l => { laat = l; return (st = zoek(g, soort, l)).length; }, toon, 2000, '');
   });

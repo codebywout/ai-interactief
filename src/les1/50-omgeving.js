@@ -46,7 +46,7 @@
         <h3>1. Fully of partially observable</h3>
         <p>Fully observable: de sensors tonen alles wat telt voor de keuze. Een schaakcomputer ziet het hele bord. Een pokerspeler ziet de kaarten van de anderen niet, dus dat is partially observable. De agent moet dan zelf bijhouden wat hij niet ziet.</p>
         <h3>2. Single-agent of multiagent</h3>
-        <p>Iets anders is ook een agent als zijn gedrag het best te begrijpen is als het maximaliseren van een eigen maat, die van jouw gedrag afhangt. Schaken is <b>competitive</b>: jouw winst is zijn verlies. Verkeer is deels <b>cooperative</b>: niemand wil een botsing.</p>
+        <p>Wanneer telt iets anders als agent? Als het zelf iets wil bereiken, en jouw keuzes daar invloed op hebben. Een tegenspeler of een andere bestuurder dus wel, een muur niet. Schaken is <b>competitive</b>: jouw winst is zijn verlies. Verkeer is deels <b>cooperative</b>: niemand wil een botsing.</p>
         <h3>3. Deterministic of niet</h3>
         <p>Deterministic: de volgende toestand ligt vast door de huidige toestand en de actie. Anders is de omgeving <b>nondeterministic</b>. Werk je met kansen, zoals “25 % kans op regen”, dan heet ze <b>stochastic</b>.</p>
         <h3>4. Episodic of sequential</h3>

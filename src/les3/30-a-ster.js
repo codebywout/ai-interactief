@@ -23,8 +23,8 @@ deel(3, 4, 'a-ster', 'A* search', {
     tekst(root, `<p>Boekarest komt een eerste keer in de frontier via Fagaras, met f = 450. Maar Pitesti staat dan op 417. Er zou dus nog een weg van 417 mijl kunnen zijn. A* werkt eerst Pitesti uit en vindt de weg van 418.</p>
       <p>Timisoara (447) en Zerind (449) werkt A* nooit uit. Uniform cost doet dat wel, en zelfs heel vroeg.</p>
       <h2>Wanneer stop je?</h2>
-      <p>Net zoals bij uniform cost: pas als het doel <b>vooraan</b> staat. Dat is late stopping. Bekijk wat er anders gebeurt.</p>`);
-    const stop2 = zoekVenster(root, LAAT, { waarde: 'f', stoppen: 'vroeg' });
+      <p>Net zoals bij uniform cost: pas als het doel <b>vooraan</b> staat. Dat is late stopping. Hieronder kost het pad via B 5, en via A maar 4. In de frontier staat telkens g + h = f.</p>`);
+    const stop2 = vergelijkStop(root, LAAT);
     check(root, 'Een knoop heeft g = 30 en h = 12. Een andere heeft g = 5 en h = 40. Welke werkt A* eerst uit?', [
       ['De eerste', '30 + 12 = 42, en 5 + 40 = 45.'], ['De tweede', 'Die heeft de laagste g. Zo kiest uniform cost.'], ['Allebei even goed', 'De sommen zijn 42 en 45.'],
     ], 0);

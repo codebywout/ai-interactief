@@ -17,16 +17,10 @@ geen oplossing</pre>
       <h2>Wanneer stop je?</h2>
       <p>Je kan op twee momenten controleren of een pad in het doel eindigt:</p>
       <ul><li><b>Early stopping</b>: zodra je het pad <b>maakt</b>.</li><li><b>Late stopping</b>: pas als je het pad <b>uit de frontier haalt</b>.</li></ul>
-      <p>Early stopping spaart werk. Maar het eerste pad naar het doel is niet altijd het goedkoopste. Kijk naar deze kleine graaf. Rechtstreeks van S naar G kost 5. Via A kost 1 + 3 = 4.</p>`);
-    const z = demo(root, 'Vergelijk early en late', '<p>De frontier is hier gesorteerd op kost.</p>'), balk = add(z, '<div></div>'), uit = add(z, '<div class="twee" style="margin-top:12px"><div data-g></div><div><h3 class="kopje">Frontier</h3><div class="bogen" data-f></div></div></div>'), b = add(z, '<div class="bericht" role="status" style="margin-top:12px"></div>');
-    let st;
-    const stop = stopSpeler($('p', z), balk, 'vroeg', l => (st = zoek(KLEIN, 'ucs', l)).length, i => {
-      const s = st[i], p = s.klaar || s.pad;
-      $('[data-g]', uit).innerHTML = gerichteGraaf(KLEIN, { pad: p, punt: x => x === p.at(-1) ? (s.klaar ? 'doel' : 'nu') : p.includes(x) ? 'op' : '' });
-      $('[data-f]', uit).innerHTML = s.frontier.map((q, k) => `<span class="${k ? '' : 'nu'}">${q} ${padKost(KLEIN, q)}</span>`).join('');
-      b.className = `bericht ${s.klaar ? (padKost(KLEIN, s.klaar) > 4 ? 'laat' : 'goed') : ''}`;
-      b.innerHTML = `<div>${s.klaar ? `Gevonden: <code>${s.klaar}</code>, met kost ${padKost(KLEIN, s.klaar)}. ${padKost(KLEIN, s.klaar) > 4 ? 'Te vroeg gestopt: het pad via A is goedkoper.' : 'Dat is het goedkoopste pad.'}` : `Haal <code>${s.pad}</code> uit de frontier. Nieuw: ${lijst(s.kids.map(q => `<code>${q}</code>`))}.`}</div>`;
-    }, 2000, '');
+      <p>Early stopping spaart werk. Maar het eerste pad naar het doel is niet altijd het goedkoopste.</p>
+      <h2>Het verschil, stap voor stap</h2>
+      <p>In deze kleine graaf kost S → G rechtstreeks 5. Via A kost het 1 + 3 = 4. De frontier is gesorteerd op kost, en het getal na elk pad is die kost.</p>`);
+    const stop = vergelijkStop(root, KLEIN);
     tekst(root, `${kader('Onthoud', '<p>Wil je het <b>goedkoopste</b> pad en hebben acties verschillende kosten? Gebruik late stopping. Zoek je enkel de minste stappen met breadth-first? Dan mag early stopping.</p>', 'let')}`);
     check(root, 'Je voegt nieuwe paden vooraan toe. Welk pad werk je als volgende uit?', [
       ['Het oudste pad in de frontier', 'Dat gebeurt als je achteraan toevoegt.'],

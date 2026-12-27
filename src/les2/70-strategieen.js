@@ -36,7 +36,7 @@ deel(2, 8, 'dfs', 'Depth-first search', {
     tekst(root, '<p>Depth-first neemt de <b>eerste</b> oplossing die het tegenkomt. Hier is dat toevallig ook de goedkoopste. Daar mag je nooit op rekenen.</p>');
     oordeel(root, [['Complete?', 'Nee', 'Het kan eeuwig dieper gaan in een oneindige tak of een lus.'], ['Optimal?', 'Nee', 'Een diepe oplossing links gaat voor op een ondiepe rechts.'], ['Tijd', 'O(b<sup>m</sup>)', 'In het slechtste geval de hele boom. Dat is erg als m veel groter is dan s.'], ['Geheugen', 'O(b · m)', 'Enkel het huidige pad, met de broers van elke knoop erop.']]);
     tekst(root, `<h2>Waarom toch gebruiken?</h2>
-      <p>Om het geheugen. Is een tak helemaal bekeken, dan mag je hem vergeten. Neem b = 10 en een boom van diepte 10. Dan onthoud je hoogstens 9 · 10 + 1 = 91 paden in plaats van miljarden.</p>
+      <p>Om het geheugen. Is een tak helemaal bekeken, dan mag je hem vergeten. Neem b = 10 en een boom van diepte 10. Op elk van de 10 lagen wachten hoogstens 9 broers, en daarbij komt het pad dat je volgt. Dat zijn 9 · 10 + 1 = 91 paden, in plaats van miljarden.</p>
       <p>Het kan nog zuiniger. Maak telkens maar <b>één</b> successor, en onthoud welke daarna komt. Dan bewaar je enkel het huidige pad: O(m). Dat heet <b>backtracking</b>. Je ziet het terug bij constraints.</p>
       <h2>Oefen de volgorde</h2>
       <p>Je kent nu twee strategieën. In deze boom zijn er zes doelen. Welk doel vindt elke strategie eerst?</p>`);

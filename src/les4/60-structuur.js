@@ -2,7 +2,7 @@
 const BOOMCSP = { P: { A: [50, 40], B: [150, 90], C: [50, 190], D: [270, 90], E: [370, 40], F: [370, 190] }, rij: [...'ABCDEF'], ouder: { B: 'A', C: 'B', D: 'B', E: 'D', F: 'D' }, dom: { A: ['B', 'G'], B: ['B', 'G', 'R'], C: ['G'], D: ['B', 'G', 'R'], E: ['G'], F: ['B'] } };
 function boomStappen() {
   const { rij, ouder, dom } = BOOMCSP, csp = { vars: rij, dom, randen: Object.entries(ouder).map(([k, o]) => [o, k]), ok: verschillend }, st = [{ D: dom, toe: {}, t: 'Kies een wortel, hier <b>A</b>. Zet de variabelen op een rij, met elke ouder voor haar kinderen: A, B, C, D, E, F.' }]; let D = dom; const toe = {};
-  for (const k of [...rij].reverse().slice(0, -1)) { const o = ouder[k], uit = zonderSteun(csp, D, o, k); D = { ...D, [o]: D[o].filter(a => !uit.includes(a)) }; st.push({ D, uit, boog: [o, k], toe: {}, fase: 1, t: `<b>Achteruit.</b> Maak ${o} → ${k} consistent. ${uit.length ? `Schrap ${lijst(uit.map(a => KLEUR[a]))} uit ${o}.` : 'Er valt niets te schrappen.'}` }); }
+  for (const k of [...rij].reverse().slice(0, -1)) { const o = ouder[k], uit = zonderSteun(csp, D, o, k); D = { ...D, [o]: D[o].filter(a => !uit.includes(a)) }; st.push({ D, uit, boog: [o, k], toe: {}, fase: 1, t: `<b>Achteruit.</b> Maak ${o} → ${k} consistent. ${uit.length ? `${k} kan enkel ${lijst(D[k].map(a => KLEUR[a]))} zijn, dus schrap dat uit ${o}.` : `Bij elke waarde van ${o} past er een in ${k}. Er verandert niets.`}` }); }
   for (const v of rij) { toe[v] = D[v].find(a => !ouder[v] || a !== toe[ouder[v]]); st.push({ D, toe: { ...toe }, nu: v, fase: 2, soort: v === 'F' ? 'goed' : '', t: `<b>Vooruit.</b> ${v} = ${KLEUR[toe[v]]}${ouder[v] ? `, want ${ouder[v]} is ${KLEUR[toe[ouder[v]]]}` : ''}.${v === 'F' ? ' Klaar, zonder terug te keren.' : ''}` }); }
   return st;
 }
@@ -41,13 +41,28 @@ const SNEDE = {
   vijf: ['Vijf variabelen', { A: [120, 40], B: [250, 40], C: [50, 125], D: [120, 210], E: [250, 210] }, ['AB', 'AC', 'AD', 'BE', 'CD', 'DE'].map(t => [...t])],
   groot: ['Dertien variabelen', { G: [40, 40], H: [120, 40], I: [200, 40], J: [280, 40], K: [360, 40], F: [40, 125], A: [120, 125], B: [240, 125], L: [360, 125], E: [40, 210], D: [120, 210], C: [200, 210], M: [360, 210] }, ['GH', 'HI', 'IJ', 'JK', 'GF', 'FE', 'ED', 'DC', 'GA', 'HA', 'IA', 'FA', 'EA', 'DA', 'CA', 'AB', 'IB', 'JB', 'KB', 'LB', 'MB', 'KL', 'LM', 'CB'].map(t => [...t])],
 };
+/* Cutset {SA} op Australië: van graaf met lussen tot oplossing */
+function snedeStappen() {
+  const rij = ['WA', 'NT', 'Q', 'NSW', 'V'], P = Object.fromEntries(Object.entries(PLEK).filter(([v]) => v !== 'T')), alle = ['B', 'G', 'R'], rest = ['G', 'R'], toe = { SA: 'B' };
+  const fig = ({ D = () => ({ dom: rest }), weg = false, nu, boog } = {}) => netCsp(P, GRENZEN, { breed: 1.15, boog, onder: v => weg && v === 'SA' ? null : D(v), punt: v => v === nu ? 'nu' : v === 'SA' && weg ? 'dof' : '', rand: (a, b) => weg && (a === 'SA' || b === 'SA') ? 'weg' : '' });
+  const st = [
+    { t: 'De graaf heeft lussen, zoals WA – NT – SA. <b>Elke</b> lus gaat door SA. Haal je SA weg, dan zijn ze allemaal verbroken.', fig: fig({ D: () => ({ dom: alle }), nu: 'SA' }) },
+    { t: 'Geef <b>SA = blauw</b>. Alle vijf andere gebieden grenzen aan SA, dus schrap daar blauw.', fig: fig({ D: v => v === 'SA' ? { dom: ['B'] } : { dom: rest, weg: ['B'] }, nu: 'SA' }) },
+    { t: 'De gevolgen van SA zitten nu in de domains. SA mag dus weg. Wat overblijft, is een rij zonder lussen: een <b>boom</b>.', fig: fig({ weg: true }) },
+    { t: '<b>Achteruit filteren.</b> Bij groen past rood, en omgekeerd. Elke boog is al consistent, dus er valt niets te schrappen.', fig: fig({ weg: true }) },
+  ];
+  rij.forEach((v, i) => { toe[v] = rest.find(a => a !== toe[rij[i - 1]]); const nu = { ...toe }; st.push({ t: `<b>Vooruit invullen.</b> ${v} = ${KLEUR[toe[v]]}${i ? `, want ${rij[i - 1]} is ${KLEUR[toe[rij[i - 1]]]}` : ''}.${i === rij.length - 1 ? ' Klaar. Tasmanië hangt nergens aan vast en krijgt eender welke kleur.' : ''}`, soort: i === rij.length - 1 ? 'goed' : '', fig: fig({ weg: true, nu: v, D: x => ({ dom: nu[x] ? [nu[x]] : rest }) }) }); });
+  return st;
+}
 deel(4, 12, 'cutset', 'Bijna een boom', {
   lead: 'De meeste grafen zijn geen boom. Maar soms moet je maar één variabele weghalen, en dan zijn ze het wel.',
   bron: 'Russell &amp; Norvig §6.5.1 · Slides 04',
   bouw(root) {
     tekst(root, `<h2>Haal SA weg</h2>
       <p>Geef SA een kleur, bijvoorbeeld blauw, en schrap blauw bij alle buren. SA is daarmee klaar en mag uit de graaf. Wat overblijft, is een rij: WA – NT – Q – NSW – V. Dat is een boom.</p>
-      <p>Lukt het niet met blauw, probeer dan rood en groen.</p>
+      <p>Lukt het niet met blauw, probeer dan rood en groen.</p>`);
+    const stop = stapblad(root, snedeStappen(), { min: 90, tempo: 3200 });
+    tekst(root, `
       ${kader('Cutset', '<p>Een groep variabelen die je weghaalt zodat er geen lussen overblijven. Een cutset is <b>minimaal</b> als je er geen enkele variabele uit kan missen.</p>')}
       ${kader('Cutset conditioning', '<p>Probeer elke toegelaten assignment van de cutset. Filter telkens de buren, en los de rest op met het boomalgoritme.</p>')}
       <h2>Zoek de cutset</h2><p>Klik op variabelen om ze weg te halen, tot er geen lussen meer zijn. Zulke vragen komen ook op examens.</p>`);

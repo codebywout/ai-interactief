@@ -17,7 +17,9 @@ deel(5, 8, 'resolutie', 'Resolution', {
       <h2>Bewijzen door te weerleggen</h2>
       <p>Je wil KB ⊨ φ bewijzen. Gebruik het contradiction theorem:</p>
       <ol><li>Voeg de ontkenning ¬φ toe aan KB.</li><li>Zet alles om naar CNF.</li><li>Pas telkens resolution toe op twee clauses, en voeg de resolvent toe.</li><li>Vind je de empty clause □? Dan was er een tegenspraak, en is φ bewezen.</li><li>Komt er niets nieuws meer bij? Dan volgt φ niet uit KB.</li></ol>
-      <h2>Probeer zelf</h2><p>Klik op twee clauses om ze te combineren. Zoek de empty clause.</p>`);
+      <p>Een klein voorbeeld. Je weet: het regent, en als het regent, is de straat nat. Bewijs: de straat is nat.</p>`);
+    add(root, `<section class="vak">${tabel(['', 'Clause', 'Vanwaar?'], [['1', '<code>regen</code>', 'KB'], ['2', '<code>¬regen ∨ nat</code>', 'KB'], ['3', '<code>¬nat</code>', 'de ontkenning van wat je wil bewijzen'], ['4', '<code>nat</code>', '1 en 2: regen valt weg'], ['5', ['<code>□</code>', 'ok'], '3 en 4: nat valt weg. Tegenspraak, dus bewezen.']])}</section>`);
+    tekst(root, `<h2>Probeer zelf</h2><p>Klik op twee clauses om ze te combineren. Zoek de empty clause.</p>`);
     const el = add(root, `<section class="vak spel">${spelkop('Zoek de tegenspraak')}<div data-k></div><p data-uitleg style="margin:0"></p><div class="zinnen" data-z></div><div class="bericht" role="status"></div>${spelvoet()}</section>`); let S0, K, een, prob;
     const teken = (t = '', soort = '') => {
       const klaar = K.some(q => !q.c.length); $('[data-z]', el).innerHTML = K.map((q, i) => `<button type="button" data-i="${i}" class="${i === een ? 'gekozen' : !q.c.length ? 'juist' : ''}" aria-pressed="${i === een}"><span class="zacht">${i + 1}</span><code>${toonC(q.c)}</code><small>${q.van ? `uit ${q.van[0] + 1} en ${q.van[1] + 1}` : i >= S0.length - RES[prob][3] ? 'ontkenning' : 'KB'}</small></button>`).join('');
