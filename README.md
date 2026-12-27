@@ -35,7 +35,7 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 | `src/bomen.js` | tekent gewogen grafen en zoekbomen, gedeeld door de oefenzittingen |
 | `src/oz2/` | oefenzitting 2; `20-csp.js` tekent constraintgrafen |
 | `src/oz3/` | oefenzitting 3 |
-| `src/oz4/` | oefenzitting 4; `00-logica.js` leest formules en maakt waarheidstabellen |
+| `src/oz4/` | oefenzitting 4 |
 | `src/oz5/` … `src/oz12/` | oefenzitting 5 tot 12 |
 | `src/extra/` | extra oefenzitting over kansrekenen (nummer 13 in het menu) |
 | `src/hulp.js` | gedeeld vanaf oefenzitting 5: tabellen, stappen, vragen, schuifregelaars, Bayesiaanse netwerken en grafieken |
