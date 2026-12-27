@@ -26,7 +26,7 @@
       <path class="kruik" d="M${x} ${190 - max * 38 - 12}V190h100V${190 - max * 38 - 12}"/><text x="${x + 50}" y="210"><tspan style="font-weight:600">${naam}</tspan> · ${max} liter</text>`;
     const knop = (i, x, y, b, t) => `<g class="knopje" data-a="${i}" role="button" tabindex="0" aria-label="${ACTIES[i][0]}" transform="translate(${x},${y})"><rect x="${-b / 2}" y="-17" width="${b}" height="34" rx="4"/><text>${t}</text></g>`;
     const [a, b] = knoppen ? [20, 240] : [50, 210];
-    const svg = add(root, `<svg class="beeld" style="max-width:${knoppen ? 440 : 400}px" viewBox="${knoppen ? '0 -34 360 298' : '0 0 360 224'}" role="${knoppen ? 'group' : 'img'}">${kruik(a, 4, 'x')}${kruik(b, 3, 'y')}${knoppen ? knop(0, 70, -14, 100, 'Vul x') + knop(1, 290, -14, 100, 'Vul y') + knop(5, 180, 98, 92, 'x → y') + knop(4, 180, 142, 92, 'y → x') + knop(2, 70, 244, 100, 'Leeg x') + knop(3, 290, 244, 100, 'Leeg y') : ''}</svg>`);
+    const svg = add(root, `<svg class="beeld" style="max-width:${knoppen ? 440 : 400}px" viewBox="${knoppen ? '0 -34 360 298' : '0 0 360 224'}" role="${knoppen ? 'group' : 'img'}">${kruik(a, 4, 'x')}${kruik(b, 3, 'y')}${knoppen ? knop(0, 70, -14, 100, 'Vul x') + knop(1, 290, -14, 100, 'Vul y') + knop(5, 180, 98, 92, 'x → y') + knop(4, 180, 142, 92, 'x ← y') + knop(2, 70, 244, 100, 'Leeg x') + knop(3, 290, 244, 100, 'Leeg y') : ''}</svg>`);
     return s => { ['x', 'y'].forEach((k, i) => { $(`[data-w=${k}]`, svg).style.transform = `translateY(${-38 * s[i]}px)`; }); svg.setAttribute('aria-label', `Kruik x bevat ${s[0]} liter, kruik y ${s[1]} liter`); };
   }
   function opgave(root) {
