@@ -107,4 +107,20 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1
 .balken .spoor b{position:absolute;inset:0 auto 0 0;border-right:3px solid var(--inkt)}
 /* pannenkoeken */
 .koek rect{fill:#e0a552;stroke:#a86f28;stroke-width:1.5}.koek text{fill:#3d2508;font-weight:600}.breuk{stroke:var(--laat);stroke-width:3;stroke-dasharray:6 4}.beeld .breuktekst{fill:var(--laat);text-anchor:start;font-size:13px}
+
+/* ---- oefenzitting 2: gewogen grafen, zoekbomen en constraints ---- */
+.beeld .rand{stroke:var(--veld);stroke-width:1.5}.beeld .rand.dik{stroke:var(--stam);stroke-width:4}.beeld .rand.ok{stroke:var(--goed);stroke-width:2.5}.beeld .rand.fout{stroke:var(--laat);stroke-width:3}
+.beeld :is(.gewicht,.eis){font-size:13px;paint-order:stroke;stroke:var(--vlak);stroke-width:8px;stroke-linejoin:round}.beeld .eis.ok{fill:var(--goed)}.beeld .eis.fout{fill:var(--laat);font-weight:600}.beeld .eis.dik{fill:var(--stam-d);font-weight:600}
+.punt :is(circle,rect){fill:var(--vlak);stroke:var(--veld-sterk);stroke-width:1.5}.punt text{font-weight:600}.beeld .punt .hw{fill:var(--let);font-size:13px}
+.punt.op :is(circle,rect){fill:var(--stam-l);stroke:var(--stam)}.punt.nu :is(circle,rect){fill:var(--merk);stroke:var(--merk)}.punt.doel :is(circle,rect){fill:var(--vast-groen);stroke:var(--vast-groen)}.punt.fout :is(circle,rect){fill:var(--laat-l);stroke:var(--laat)}
+.beeld .punt:is(.nu,.doel) text:not(.hw){fill:var(--wit)}
+.waarde rect{fill:var(--vul);stroke:var(--veld)}.beeld .waarde text{font-size:13px}.waarde path{stroke:var(--laat);stroke-width:2}
+.waarde.kies rect{fill:var(--vast-groen);stroke:var(--vast-groen)}.beeld .waarde.kies text{fill:var(--wit);font-weight:600}
+.waarde.weg rect{fill:var(--laat-l);stroke:var(--laat)}.waarde.uit{opacity:.38}.waarde.klik:hover rect{stroke:var(--stam);stroke-width:2}.waarde:focus{outline:0}.waarde:focus-visible rect{stroke:var(--focus);stroke-width:2.5}
+.boom .groot{font-size:14px}.boom .klein{font-size:10.5px}.boom .kruis{stroke:var(--laat);stroke-width:1.5;opacity:.35}
+.boom .weg rect{fill:var(--laat-l);stroke:var(--laat)}.boom .weg text{fill:var(--zacht)}.boom .streep rect{fill:none;stroke-dasharray:4 3}.boom .lijn.stippel{stroke-dasharray:4 3}
+.boom .afgekeurd rect{fill:var(--laat-l);stroke:var(--laat)}.boom .afgekeurd text{fill:var(--laat)}.boom .nu.mis rect{fill:var(--laat);stroke:var(--laat)}.boom .nu.mis text{fill:var(--vlak)}
+.sleutel .weg{background:var(--laat-l);border-color:var(--laat)}.sleutel .streep{background:none;border-style:dashed}.sleutel .doel{background:var(--vast-groen);border-color:var(--vast-groen)}
+table.smal :is(th,td){padding:5px 10px}tr.hier>*{background:var(--stam-l);font-weight:600}
+.bogen{display:flex;flex-wrap:wrap;gap:4px}.bogen span{padding:2px 7px;border-radius:var(--hoek-s);background:var(--stam-l);color:var(--stam-d);font:var(--t-klein)/1.45 var(--letter-code)}.bogen .klaar{background:var(--vul);color:var(--zacht)}.bogen .nu{background:var(--merk);color:var(--wit)}.bogen .nieuw{background:var(--goed-l);color:var(--goed)}
 @media(max-width:480px){.beeld.bi text{font-size:24px}}
