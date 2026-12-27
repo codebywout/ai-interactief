@@ -35,44 +35,51 @@
 
   function bouw(root) {
     add(root, `<section class="vak"><h2>Opgave</h2><p>Op de linkerpin liggen N schijven, van groot onderaan naar klein bovenaan. Je mag telkens de bovenste schijf van een pin verplaatsen, maar nooit een grotere schijf op een kleinere leggen. Breng alle schijven naar de rechterpin. Stel dit voor als een zoekprobleem.</p></section>`);
-    const t = add(root, `<div class="twee"><section class="vak spel"><div class="rij" data-n><h2 style="margin:0 auto 0 0;font-size:var(--t-kop)">Probeer het zelf</h2></div><div data-pinnen></div>
-      <div class="rij"><span class="zacht">Van en naar</span>${[0, 1, 2].map(p => `<button type="button" data-p="${p}">Pin ${p + 1}</button>`).join('')}</div>
-      <div class="bericht" role="status"></div><div class="rij"><button type="button" data-opnieuw>Opnieuw</button><button type="button" class="p" data-los>Speel de kortste oplossing af</button></div></section>
+    const t = add(root, `<div class="twee"><section class="vak spel"><div class="rij spelkop" data-n><h2>Probeer het zelf</h2><span class="zacht">Schijven</span></div><div data-pinnen></div>
+      <div class="bericht" role="status"></div>
+      <div class="rij spelvoet"><button type="button" data-terug>Terug</button><button type="button" data-opnieuw>Opnieuw</button><button type="button" data-los></button></div></section>
       <section class="vak"><h2>Waar zit je in de toestandsruimte?</h2><p>Elke stip is een toestand, elke lijn een zet. De blauwe stip ben jij, de groene is het doel.</p><div data-graaf></div></section></div>`);
-    let n = 4, s, spoor, gekozen = -1, timer = 0, plek;
-    const X = p => 90 + p * 150, BODEM = 196;
+    let n = 4, s, spoor, gekozen = -1, timer = 0, speelt = false, plek;
+    const X = p => 60 + p * 120, BODEM = 186;
 
     const teken = (extra, soort = '') => {
       const stapels = pinnen(s);
-      t.querySelectorAll('.pin').forEach((g, p) => g.classList.toggle('gekozen', p === gekozen));
+      t.querySelectorAll('.pinvak').forEach((g, p) => {
+        const van = p === gekozen, kan = gekozen >= 0 && mag(s, gekozen, p);
+        g.setAttribute('class', `pinvak ${van ? 'van' : kan ? 'kan' : gekozen >= 0 ? 'nee-' : ''}`);
+        g.setAttribute('aria-label', `Pin ${p + 1}${p === 2 ? ', doel' : ''}: ${stapels[p].length ? `schijven ${stapels[p].join(', ')}` : 'leeg'}`);
+      });
       t.querySelectorAll('[data-schijf]').forEach((g, d) => {
         const st = stapels[s[d]], hoogte = st.length - 1 - st.indexOf(d + 1), op = gekozen === s[d] && top(s, gekozen) === d;
-        g.style.transform = `translate(${X(s[d])}px,${BODEM - 13 - hoogte * 26 - (op ? 10 : 0)}px)`; g.classList.toggle('gekozen', op);
+        g.style.transform = `translate(${X(s[d])}px,${op ? 24 : BODEM - 13 - hoogte * 26}px)`; g.classList.toggle('gekozen', op);
       });
       const klaar = s.every(p => p === 2), z = spoor.length - 1, min = 2 ** n - 1;
       if (!extra) {
-        if (klaar) { extra = `Klaar in ${z} zetten. ${z === min ? 'Korter kan niet.' : `Het kan in ${min}.`}`; soort = 'goed'; }
-        else extra = gekozen >= 0 ? `Schijf ${top(s, gekozen) + 1} opgenomen. Kies de pin waar ze naartoe gaat.` : z ? `${z} ${z === 1 ? 'zet' : 'zetten'} gedaan. Kies een pin om van te nemen.` : 'Klik op een pin om de bovenste schijf op te nemen.';
+        if (klaar) { extra = z === min ? 'Klaar, in zo weinig mogelijk zetten.' : `Klaar. Het kan in ${min} zetten.`; soort = 'goed'; }
+        else extra = speelt ? 'De kortste oplossing vanaf hier.' : gekozen >= 0 ? `Waar moet schijf ${top(s, gekozen) + 1} naartoe?` : 'Klik op een pin om een schijf te nemen.';
       }
       $('.bericht', t).className = `bericht ${soort}`;
-      $('.bericht', t).innerHTML = `<div>${extra}</div><div class="zacht">Toestand: <code>${tekst(s)}</code></div>`;
+      $('.bericht', t).innerHTML = `<div>${extra}</div><div class="rij zacht"><code>${tekst(s)}</code><span style="margin-left:auto">${z} ${z === 1 ? 'zet' : 'zetten'}</span></div>`;
+      $('[data-terug]', t).disabled = $('[data-opnieuw]', t).disabled = !z;
+      $('[data-los]', t).innerHTML = speelt ? `${ico('pauze')}Stop` : `${ico('speel')}Toon oplossing`;
       $('.spoor', t).setAttribute('points', spoor.map(x => plek[x.join('')].join()).join(' '));
       const [x, y] = plek[s.join('')]; $('.hier', t).setAttribute('cx', x); $('.hier', t).setAttribute('cy', y);
     };
     const doe = (van, naar) => { s = zet(s, van, naar); spoor.push(s); gekozen = -1; teken(); };
+    const stop = () => { clearTimeout(timer); speelt = false; };
     const klik = p => {
-      clearTimeout(timer);
+      stop();
       if (gekozen < 0) { if (top(s, p) < 0) return teken('Op die pin ligt geen schijf.', 'laat'); gekozen = p; return teken(); }
       if (p === gekozen) { gekozen = -1; return teken(); }
-      if (!mag(s, gekozen, p)) { const a = top(s, gekozen) + 1, b = top(s, p) + 1; gekozen = -1; return teken(`Niet toegelaten: schijf ${a} is groter dan schijf ${b}.`, 'laat'); }
+      if (!mag(s, gekozen, p)) { const a = top(s, gekozen) + 1, b = top(s, p) + 1; return teken(`Schijf ${a} is groter dan schijf ${b}. Dat mag niet.`, 'laat'); }
       doe(gekozen, p);
     };
-    const begin = () => { clearTimeout(timer); s = Array(n).fill(0); spoor = [s]; gekozen = -1; teken(); };
+    const begin = () => { stop(); s = Array(n).fill(0); spoor = [s]; gekozen = -1; teken(); };
     const maak = () => {
       plek = plaatsen(n);
-      $('[data-pinnen]', t).innerHTML = `<svg class="beeld hanoi" viewBox="0 0 480 226" role="img" aria-label="Drie pinnen met ${n} schijven">
-        ${[0, 1, 2].map(p => `<g class="klik" data-p="${p}"><rect class="pin" x="${X(p) - 73}" y="14" width="146" height="206" rx="4"/><rect class="hout" x="${X(p) - 4}" y="40" width="8" height="156" rx="4"/><rect class="hout" x="${X(p) - 68}" y="196" width="136" height="7" rx="3"/><text class="grijs" x="${X(p)}" y="213" style="font-size:12px">pin ${p + 1}</text></g>`).join('')}
-        ${s0(n).map((_, d) => { const b = 36 + d * 94 / (n - 1); return `<g class="schuift" data-schijf style="pointer-events:none"><rect class="schijf" x="${-b / 2}" y="-13" width="${b}" height="26" rx="8"/><text class="wit">${d + 1}</text></g>`; }).join('')}</svg>`;
+      $('[data-pinnen]', t).innerHTML = `<svg class="beeld hanoi" viewBox="0 0 360 222" role="group" aria-label="Drie pinnen met ${n} schijven">
+        ${[0, 1, 2].map(p => `<g class="pinvak" data-p="${p}" role="button" tabindex="0"><rect class="veld" x="${X(p) - 57}" y="3" width="114" height="216" rx="6"/><rect class="hout" x="${X(p) - 3}" y="44" width="6" height="142" rx="3"/><rect class="hout" x="${X(p) - 50}" y="186" width="100" height="6" rx="3"/><text x="${X(p)}" y="206">${p === 2 ? 'Pin 3 · doel' : `Pin ${p + 1}`}</text></g>`).join('')}
+        ${s0(n).map((_, d) => { const b = 34 + d * 62 / (n - 1); return `<g class="schuift" data-schijf style="pointer-events:none"><rect class="schijf" x="${-b / 2}" y="-13" width="${b}" height="26" rx="8"/><text class="wit">${d + 1}</text></g>`; }).join('')}</svg>`;
       let lijnen = '';
       const alle = Object.keys(plek).map(k => [...k].map(Number));
       for (const a of alle) for (const v of [0, 1, 2]) for (const w of [0, 1, 2]) if (mag(a, v, w)) { const k = a.join(''), m = zet(a, v, w).join(''); if (k < m) lijnen += `<line x1="${plek[k][0]}" y1="${plek[k][1]}" x2="${plek[m][0]}" y2="${plek[m][1]}"/>`; }
@@ -85,16 +92,20 @@
       const p = e.target.closest('[data-p]');
       if (p) return klik(+p.dataset.p);
       if (e.target.closest('[data-opnieuw]')) begin();
+      if (e.target.closest('[data-terug]')) { stop(); spoor.pop(); s = spoor.at(-1); gekozen = -1; teken(); }
       if (e.target.closest('[data-los]')) {
-        clearTimeout(timer); gekozen = -1;
+        gekozen = -1;
+        if (speelt) { stop(); return teken(); }
         if (s.every(q => q === 2)) begin();
+        speelt = true; teken();
         const w = weg(s, 2);
-        const stap = () => { const z = w.shift(); if (z) { doe(...z); timer = setTimeout(stap, 560); } };
+        const stap = () => { const z = w.shift(); if (!w.length) speelt = false; if (z) { doe(...z); timer = setTimeout(stap, 560); } };
         timer = setTimeout(stap, 300);
       }
     });
+    t.addEventListener('keydown', e => { const p = e.target.closest('[data-p]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); klik(+p.dataset.p); } });
     s = s0(n); spoor = [s];
-    keuze($('[data-n]', t), 'Aantal schijven', [[3, '3 schijven'], [4, '4'], [5, '5']], 4, v => { n = +v; maak(); });
+    keuze($('[data-n]', t), 'Aantal schijven', [[3, '3'], [4, '4'], [5, '5']], 4, v => { n = +v; maak(); });
     return () => clearTimeout(timer);
   }
 

@@ -93,7 +93,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1
 .beeld .hout{fill:var(--veld)}.beeld .vlakje{fill:var(--merk)}
 .ja{color:var(--goed);font-weight:600}.nee{color:var(--laat);font-weight:600}
 /* Hanoi */
-.hanoi .pin{fill:transparent}.hanoi .pin.gekozen{fill:var(--stam-l)}.hanoi .schijf{fill:var(--merk);stroke:var(--vlak);stroke-width:1.5}.hanoi .gekozen .schijf{fill:var(--merk-diep);stroke:var(--stam)}
+.spelkop h2{margin:0 auto 0 0;font-size:var(--t-kop)}.spelvoet [data-los]{margin-left:auto}.hanoi .pinvak{cursor:pointer}.hanoi .veld{fill:var(--vul);stroke:transparent;stroke-width:2;transition:fill var(--snel) var(--vlot)}.hanoi .pinvak:hover .veld{fill:var(--druk)}.hanoi .van .veld{fill:var(--stam-l);stroke:var(--stam)}.hanoi .kan .veld{fill:var(--goed-l);stroke:var(--goed);stroke-dasharray:6 4}.hanoi .nee- :is(.hout,text){opacity:.45}.hanoi .pinvak:focus{outline:0}.hanoi .pinvak:focus-visible .veld{stroke:var(--focus);stroke-dasharray:none}.hanoi .hout{fill:color-mix(in srgb,var(--veld-sterk) 45%,var(--vlak))}.hanoi .schijf{fill:var(--merk);stroke:var(--vlak);stroke-width:1.5}.hanoi .gekozen .schijf{fill:var(--merk-diep);stroke:var(--stam)}
 .graaf line{stroke:var(--veld);stroke-width:1}.graaf circle{fill:var(--veld-sterk)}.graaf .spoor{fill:none;stroke:var(--stam);stroke-width:3;stroke-linejoin:round}.graaf .hier{fill:var(--merk);stroke:var(--vlak);stroke-width:2}.graaf .eind{fill:var(--vast-groen)}
 /* rooster */
 .rooster .cel{fill:var(--vlak);stroke:var(--veld)}.rooster .muur{fill:var(--inkt);stroke:var(--inkt)}.rooster .klaar{fill:var(--vul)}.rooster .nu{fill:var(--merk)}.rooster .doel{fill:var(--vast-groen)}.rooster .nieuw{fill:var(--goed-l)}.rooster .wacht{fill:var(--stam-l)}
