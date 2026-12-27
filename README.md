@@ -32,6 +32,11 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 | `src/oz2/` | oefenzitting 2; `20-csp.js` tekent constraintgrafen |
 | `src/oz3/` | oefenzitting 3 |
 | `src/oz4/` | oefenzitting 4; `00-logica.js` leest formules en maakt waarheidstabellen |
+| `src/oz5/` … `src/oz12/` | oefenzitting 5 tot 12 |
+| `src/extra/` | extra oefenzitting over kansrekenen (nummer 13 in het menu) |
+| `src/hulp.js` | gedeeld vanaf oefenzitting 5: tabellen, stappen, vragen, schuifregelaars, Bayesiaanse netwerken en grafieken |
+| `src/elimineer.js` | variabele-eliminatie, voor oefenzitting 6 en 7 |
+| `src/nn.js` | speeltuin met een klein neuraal netwerk, voor oefenzitting 10 en 12 |
 | `src/ontwerp.css` | design system naar Fluent 2 (kleuren, maten, knoppen), licht en donker volgens het toestel |
 | `src/styles.css` | opmaak van de site, met de variabelen uit `ontwerp.css` |
 | `src/iconen.js` | symbolen |
