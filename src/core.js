@@ -2,7 +2,7 @@
 const COURSE = [
   [1, 'Zoeken'], [2, 'Geavanceerd zoeken en CSP’s'], [3, 'CSP’s en spelen'], [4, 'Propositielogica en solvers'],
   [5, 'Solvers en eersteordelogica'], [6, 'Bayesiaanse netwerken en HMM’s'], [7, 'Bayesiaanse netwerken en leren'], [8, 'MDP’s'],
-  [9, 'Machine learning'], [10, 'Machine learning (vervolg)'], [11, 'Taalmodellen'], [12, 'Machine learning in de praktijk'],
+  [9, 'Reinforcement learning'], [10, 'Machine learning'], [11, 'Taalmodellen'], [12, 'Machine learning in de praktijk'], [13, 'Kansrekenen', 'Extra oefenzitting'],
 ];
 const $ = (s, r = document) => r.querySelector(s);
 const add = (root, html) => { root.insertAdjacentHTML('beforeend', html); return root.lastElementChild; };
@@ -79,7 +79,7 @@ const App = {
     $('#balk [aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const klaar = COURSE.filter(([n]) => opgaven.some(x => x.zitting === n)), later = COURSE.filter(c => !klaar.includes(c));
     $('#menu').innerHTML = `<a class="merk" href="#${opgaven[0].id}"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0f6cbd"/><path d="M16 9 9 22M16 9l7 13" stroke="#fff" stroke-width="2.4"/><g fill="#fff"><circle cx="16" cy="9" r="4"/><circle cx="9" cy="22" r="4"/><circle cx="23" cy="22" r="4"/></g></svg><span><b>AI interactief</b>Oefenzittingen</span></a>`
-      + klaar.map(([n, t]) => `<details${n === o.zitting ? ' open' : ''}><summary><b>Oefenzitting ${n}</b>${t}</summary>` + opgaven.filter(x => x.zitting === n).map(x => `<a href="#${x.id}"${x === o ? ' aria-current="page"' : ''}><span class="nr">${x.nr}</span>${x.titel}</a>`).join('') + '</details>').join('')
+      + klaar.map(([n, t, naam]) => `<details${n === o.zitting ? ' open' : ''}><summary><b>${naam || `Oefenzitting ${n}`}</b>${t}</summary>` + opgaven.filter(x => x.zitting === n).map(x => `<a href="#${x.id}"${x === o ? ' aria-current="page"' : ''}><span class="nr">${x.nr}</span>${x.titel}</a>`).join('') + '</details>').join('')
       + (later.length ? '<p>Nog niet uitgewerkt</p>' : '') + later.map(([n, t]) => `<span class="soon"><span class="nr">${n}</span>${t}</span>`).join('');
     menu.querySelector('details[open]')?.scrollIntoView({ block: 'nearest' });
     const app = $('#app');
