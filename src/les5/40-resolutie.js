@@ -41,6 +41,8 @@ deel(5, 8, 'resolutie', 'Resolution', {
       <li><b>Complete</b>: niet helemaal. Uit A ∨ B en ¬B ∨ C volgt ook A ∨ B ∨ C, maar resolution kan die clause niet maken.</li>
       <li><b>Refutation-complete</b>: ja. Is een verzameling clauses unsatisfiable, dan vind je altijd □. Daarom bewijs je met de ontkenning.</li></ul>
       <p>Het stopt ook altijd: met eindig veel letters bestaan er maar eindig veel verschillende clauses. Dat kunnen er wel exponentieel veel zijn, en in het slechtste geval duurt een bewijs dus heel lang.</p>
+      <h2>Een bewijs vinden is zoeken</h2>
+      <p>Resolution zegt wat je <b>mag</b> combineren, niet wat je best <b>eerst</b> combineert. Dat is een zoekprobleem zoals in les 2: een toestand is de verzameling clauses die je hebt, een actie is twee clauses combineren, en het doel is □. Je kan dus breadth-first of depth-first zoeken.</p>
       ${kader('Slim kiezen', '<p>Neem liefst clauses met <b>één literal</b>. De resolvent is dan altijd korter dan de andere clause, en je zoekt net de kortste.</p>', 'vb')}`);
     check(root, 'Wat krijg je uit {A, B, ¬C} en {A, D, C}?', [
       ['{A, B, D}', 'C valt weg, en A schrijf je maar één keer.'], ['{B, D}', 'Enkel C valt weg. A staat in beide zonder ¬, en blijft dus.'], ['{A, B, C, D}', 'C en ¬C verdwijnen allebei.'],

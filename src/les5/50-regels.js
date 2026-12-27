@@ -68,6 +68,7 @@ deel(5, 10, 'achterwaarts', 'Backward chaining', {
       ${kader('Pas op voor lussen', '<p>Met <code>A ← B</code> en <code>B ← A</code> blijf je rondjes lopen. Hou bij welke doelen al openstaan, en stop als er een terugkomt. Forward chaining heeft dat probleem niet: het voegt elk atom maar één keer toe.</p>', 'let')}
       <h2>Welke kies je?</h2>`);
     add(root, `<section class="vak">${tabel(['', 'Forward', 'Backward'], [['<b>Begint bij</b>', 'de facts', 'de vraag'], ['<b>Gedreven door</b>', 'data', 'het doel'], ['<b>Goed als</b>', 'er nieuwe facts binnenkomen, zoals percepts', 'je één bepaalde vraag hebt'], ['<b>Nadeel</b>', 'leidt veel af dat je niet nodig hebt', 'kan doodlopen en moet dan terugkeren'], ['<b>Tijd</b>', 'lineair', 'vaak veel minder dan lineair, als je bewezen doelen onthoudt']])}</section>`);
+    tekst(root, '<p>Databases werken vaak forward. De programmeertaal Prolog werkt backward.</p>');
     check(root, 'Een spamfilter heeft 10 000 regels. Je wil enkel weten: is deze ene mail spam?', [
       ['Backward', 'Je hebt één vraag, dus bekijk je enkel de regels die daarnaar leiden.'], ['Forward', 'Dat werkt, maar leidt ook alles af wat niets met spam te maken heeft.'], ['Dat kan niet met regels', 'Met definite clauses kan dit prima.'],
     ], 0);

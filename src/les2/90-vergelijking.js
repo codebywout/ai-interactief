@@ -52,6 +52,6 @@ deel(2, 13, 'begrip', 'Begrip toetsen', {
       ['Waarom is iterative deepening bijna even snel als breadth-first?', 'Het meeste werk zit in de onderste laag, en die wordt maar één keer gemaakt.'],
       ['Wanneer is uniform cost hetzelfde als breadth-first?', 'Als alle stappen evenveel kosten, is de volgorde op kost dezelfde als die op diepte. Uniform cost werkt wel wat meer uit, omdat het laat stopt.'],
     ]);
-    add(root, '<section class="vak"><h2>Verder oefenen</h2><p>In <a href="#oz1-boer">oefenzitting 1</a> zoek je zelf, onder andere bij de rivierpuzzel.</p></section>');
+    add(root, '<section class="vak"><h2>Verder oefenen</h2><p>In <a href="#oz1-boer">oefenzitting 1</a> zoek je zelf, onder andere bij de rivierpuzzel.</p><p>Examens vragen vaak om een algoritme met de hand uit te voeren op een rooster: welke vakjes bezoekt het, en in welke volgorde? Oefen dat met <a href="#oz1-pad">een pad zoeken</a>.</p></section>');
   },
 });
