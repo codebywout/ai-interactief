@@ -24,6 +24,11 @@ deel(3, 12, 'overzicht', 'Alles naast elkaar', {
       v('Je hebt geen enkele bruikbare schatting, en de kosten verschillen.', 0, 'Zonder heuristic is A* hetzelfde als uniform cost.'),
       v('Je wil snel een pad, eender hoe duur, en je heuristic is goed.', 1, 'Greedy gaat meestal recht naar een doel.'),
     ]);
+    tekst(root, `<h2>Welk pad kan eruit komen?</h2>
+      <p>Zo’n vraag stond al op een examen. Je hoeft de algoritmes niet uit te voeren: de eigenschappen volstaan.</p>
+      <p>Alle algoritmes stoppen laat. De successors van een knoop mogen in <b>eender welke volgorde</b> in de frontier komen. De heuristic van A* is admissible.</p>`);
+    welkPad(root);
+    add(root, `<section class="vak"><details><summary>Toon de redenering</summary><ul><li><b>Uniform cost en A*</b> zijn optimal. Zoek dus het goedkoopste pad: enkel dat kan.</li><li><b>Breadth-first</b> vindt een pad met zo weinig mogelijk stappen. Zijn er meerdere, dan beslist de volgorde.</li><li><b>Depth-first</b> kan hier elk pad geven, want de volgorde ligt niet vast.</li></ul></details></section>`);
     tekst(root, `<h2>Ook voor language models</h2>
       <p>Een language model kan voorstellen wat een robot nu moet doen, maar kijkt niet ver genoeg vooruit. <b>SayCanPay</b>, onderzoek van de KU Leuven, combineert daarom drie schattingen:</p>
       <ul><li><b>Say</b>: welke acties stelt het language model voor?</li><li><b>Can</b>: kan die actie nu echt?</li><li><b>Pay</b>: brengt ze ons dichter bij het doel? Dat is de rol van de heuristic.</li></ul>
