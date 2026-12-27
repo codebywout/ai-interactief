@@ -165,4 +165,8 @@ td.getal,th.getal{text-align:right;font-variant-numeric:tabular-nums}td.ok{backg
 .props{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.props button{flex-direction:column;gap:0;height:46px}.props small{font-weight:400;min-height:1.2em}
 /* oefenzitting 6 */
 .onzicht{visibility:hidden}.afleid{display:grid;gap:4px}.afleid .som{padding:6px 10px;border-radius:var(--hoek-s)}.afleid .nu{background:var(--stam-l)}.sleutel b{color:var(--inkt)}
+/* oefenzitting 7 en 8 */
+.tafel{display:flex;flex-wrap:wrap;gap:12px 36px}.tafel>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:66px}.tafel small{flex-basis:100%;color:var(--zacht);font-size:var(--t-klein)}.kaart{display:grid;place-items:center;width:46px;height:64px;border:1px solid #8a8a8a;border-radius:var(--hoek-s);background:#fff;color:#242424;font-weight:600;font-size:17px}.kaart.aas{border:2px solid var(--vast-groen);color:#0e700e}.kaart.dicht{background:var(--merk);border-color:var(--merk);color:var(--wit)}
+.leer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}.leer .data{width:auto}.data :is(td,th){text-align:center;padding:2px 12px}
+.grot rect{fill:var(--vlak);stroke:var(--veld)}.grot .lava rect{fill:var(--laat-l)}.grot .ijzer rect{fill:var(--let-l)}.grot .diamant rect{fill:var(--stam-l)}.grot .mogelijk rect{stroke:var(--stam);stroke-width:3}.grot .hier rect{stroke:var(--stam);stroke-width:4;fill:var(--stam-l)}.grot .leeg.mogelijk rect{fill:var(--stam-l)}.grot .wezen{fill:var(--merk)}.grot .curve{opacity:.6}.grot .klik:hover rect{stroke:var(--stam);stroke-width:2.5}
 @media(max-width:480px){.beeld.bi text{font-size:24px}}
