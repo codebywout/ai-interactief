@@ -78,7 +78,7 @@ deel(1, 5, 'rationaliteit', 'Wanneer is een agent rationeel?', {
     const z = demo(root, 'Wie krijgt de meeste punten?', '<p>Beide vakjes zijn vuil en de agents starten in A. Kies eerst of rijden iets kost. Volg dan de punten stap voor stap.</p>');
     const begin = { p: 'A', v: { A: true, B: true } }, slim = (w, g) => w[1] === '1' ? 'Z' : g.A === false && g.B === false ? 'N' : REFLEX[w];
     const DUO = [['Eenvoudig', w => REFLEX[w]], ['Met geheugen', slim]], DOET = { L: 'rijdt naar A', R: 'rijdt naar B', Z: 'zuigt', N: 'doet niets' }, pt = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0';
-    let boete = 0, nu = 0, loop, balk, beeld, eind;
+    let boete = 0, nu = 0, loop, balk, beeld;
     const toon = i => {
       nu = i;
       beeld.innerHTML = loop.map((st, k) => {
@@ -89,15 +89,11 @@ deel(1, 5, 'rationaliteit', 'Wanneer is een agent rationeel?', {
           ['<b>Totaal tot nu</b>', `<b>${x.punten}</b>`]], { cls: 'smal' })}</div>`;
       }).join('');
     };
-    const reken = () => {
-      loop = DUO.map(d => stofzuig(d[1], begin, 1000, boete));
-      const p = loop.map(st => st.at(-1).punten), m = Math.max(...p);
-      eind.innerHTML = `<h3 style="margin:0 0 6px">En na 1000 stappen?</h3><p style="margin:0 0 8px">Vanaf stap 4 is alles proper en gebeurt er elke stap hetzelfde.</p>${tabel(['Agent', 'Elke stap vanaf stap 4', 'Totaal'], loop.map((st, k) => [DUO[k][0], `${k ? 'stilstaan' : 'rijden'}: ${boete && !k ? '2 − 1 = ' : ''}<b>${pt(st[9].punten - st[8].punten)}</b>`, [p[k], p[k] === m ? 'ok' : '']]))}<p style="margin-top:10px">${boete ? '<b>De eenvoudige agent is niet rationeel.</b> Hij verliest elke stap een punt door nutteloos te rijden.' : '<b>Beide agents zijn even goed.</b> Nutteloos rijden kost hier niets. Kies hierboven “Rijden kost 1 punt” en kijk wat er verandert.'}</p>`;
-    };
-    const keuzeplek = add(z, '<div></div>'); balk = add(z, '<div style="margin-top:12px"></div>'); beeld = add(z, '<div class="twee" style="margin-top:12px"></div>'); eind = add(root, '<section class="vak"></section>');
+    const reken = () => { loop = DUO.map(d => stofzuig(d[1], begin, 8, boete)); };
+    const keuzeplek = add(z, '<div></div>'); balk = add(z, '<div style="margin-top:12px"></div>'); beeld = add(z, '<div class="twee" style="margin-top:12px"></div>');
     keuze(keuzeplek, 'Performance measure', [[0, 'Rijden is gratis'], [1, 'Rijden kost 1 punt']], 0, v => { boete = +v; reken(); toon(nu); });
     const stop = speler(balk, 8, toon, 1600);
-    tekst(root, '<p>De agents bleven gelijk, enkel de performance measure veranderde. Vraag dus altijd: rationeel volgens welke maat?</p>');
+    tekst(root, '<p>Is rijden gratis, dan scoren beide agents even goed. Kost rijden een punt, dan is de eenvoudige agent niet rationeel: hij blijft nutteloos rijden. Vraag dus altijd: rationeel volgens welke performance measure?</p>');
     tekst(root, `<h2>Rationeel is niet alwetend</h2>
       <p>Je ziet een vriend aan de overkant. De straat is leeg, dus steek je over. Op dat moment valt er een deur van een vliegtuig op je. Was oversteken dom? Nee: je kon dat niet weten.</p>
       <p>Rationaliteit maximaliseert de <b>verwachte</b> prestatie. Perfectie maximaliseert de <b>echte</b> prestatie, en daarvoor moet je de toekomst kennen.</p>
