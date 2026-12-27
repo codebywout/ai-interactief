@@ -1,5 +1,4 @@
 /* Les 2 · deel 7 tot 9: breadth-first, depth-first en iterative deepening */
-const duur = s => s < 1 ? 'minder dan 1 seconde' : s < 100 ? `${komma(s, 0)} seconden` : s < 6000 ? `${komma(s / 60, 0)} minuten` : s < 172800 ? `${komma(s / 3600, 0)} uur` : s < 3.15e7 ? `${komma(s / 86400, 0)} dagen` : s < 3.15e9 ? `${komma(s / 3.156e7, 1)} jaar` : `${groep(Math.round(s / 3.156e7))} jaar`;
 const opslag = kb => { const E = ['KB', 'MB', 'GB', 'TB', 'PB', 'EB']; let i = 0; while (kb >= 1000 && i < 5) { kb /= 1000; i++; } return `${komma(kb, 0)} ${E[i]}`; };
 
 deel(2, 7, 'bfs', 'Breadth-first search', {

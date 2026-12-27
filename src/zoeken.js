@@ -70,3 +70,5 @@ function losOp(van, doel) {
   return [];
 }
 const MINI = b => `<div class="puzzel mini" role="img" aria-label="Doel: ${[...b].map(t => t === '0' ? 'leeg' : t).join(' ')}">${[...b].map((t, i) => t === '0' ? '' : `<span style="translate:${i % 3 * 100}% ${(i / 3 | 0) * 100}%">${t}</span>`).join('')}</div>`;
+/* Rekentijd in seconden als leesbare tekst */
+const duur = s => s < 1 ? 'minder dan 1 seconde' : s < 100 ? `${komma(s, 0)} seconden` : s < 6000 ? `${komma(s / 60, 0)} minuten` : s < 172800 ? `${komma(s / 3600, 0)} uur` : s < 3.15e7 ? `${komma(s / 86400, 0)} dagen` : s < 3.15e9 ? `${komma(s / 3.156e7, 1)} jaar` : `${groot(s / 3.156e7)} jaar`;
