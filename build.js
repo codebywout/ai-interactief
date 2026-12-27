@@ -1,13 +1,13 @@
 /* Bouwt dist/index.html: één zelfstandig bestand met alle CSS en JS ingevoegd.
    Gebruik:  node build.js
 
-   Elke oefenzitting is een map in src/ (bv. src/oz1/) met één bestand per opgave.
+   Elke les en oefenzitting is een map in src/ (bv. src/oz1/) met één bestand per opgave.
    Een oefenzitting toevoegen: maak src/ozN/ aan en zet de map in ZITTINGEN hieronder. */
 const fs = require('fs');
 const path = require('path');
 
 const SRC = path.join(__dirname, 'src');
-const ZITTINGEN = ['oz1', 'oz2', 'oz3', 'oz4', 'oz5', 'oz6', 'oz7', 'oz8', 'oz9', 'oz10', 'oz11', 'oz12', 'extra'].filter(z => fs.existsSync(path.join(SRC, z)));
+const ZITTINGEN = ['les1', 'les2', 'oz1', 'oz2', 'oz3', 'oz4', 'oz5', 'oz6', 'oz7', 'oz8', 'oz9', 'oz10', 'oz11', 'oz12', 'extra'].filter(z => fs.existsSync(path.join(SRC, z)));
 
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
 

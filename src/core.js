@@ -1,5 +1,6 @@
-/* Geraamte van de site: menu met oefenzittingen, tabbladen per opgave, navigatie op de hash (#oz1-boer/dfs). */
+/* Geraamte van de site: menu met lessen en oefenzittingen, tabbladen per opgave, navigatie op de hash (#oz1-boer/dfs). */
 const COURSE = [
+  [-19, 'Inleiding', 'Les 1'], [-18, 'Zoeken 1', 'Les 2'], // lessen hebben een negatief nummer en staan dus eerst
   [1, 'Zoeken'], [2, 'Geavanceerd zoeken en CSP’s'], [3, 'CSP’s en spelen'], [4, 'Propositielogica en solvers'],
   [5, 'Solvers en eersteordelogica'], [6, 'Bayesiaanse netwerken en HMM’s'], [7, 'Bayesiaanse netwerken en leren'], [8, 'MDP’s'],
   [9, 'Reinforcement learning'], [10, 'Machine learning'], [11, 'Taalmodellen'], [12, 'Machine learning in de praktijk'], [13, 'Kansrekenen', 'Extra oefenzitting'],
@@ -67,9 +68,9 @@ function keuze(root, label, opties, begin, kies) {
 }
 /* Speler met keuze tussen early en late stopping, in de kaart kop. opgave: 'vroeg' of 'laat', de keuze van de opgave.
    maak(laat) berekent de stappen en geeft hun aantal, toon(i) tekent stap i. Geeft een stopfunctie terug. */
-function stopSpeler(kop, balk, opgave, maak, toon, tempo) {
+function stopSpeler(kop, balk, opgave, maak, toon, tempo, merk = ' (opgave)') {
   const vak = add(kop, '<div></div>'), tekst = add(kop, '<p style="margin-top:8px" aria-live="polite"></p>');
-  const opties = [['vroeg', 'Early stopping'], ['laat', 'Late stopping']].map(([v, t]) => [v, t + (v === opgave ? ' (opgave)' : '')]);
+  const opties = [['vroeg', 'Early stopping'], ['laat', 'Late stopping']].map(([v, t]) => [v, t + (v === opgave ? merk : '')]);
   let nu = 0, vorige, stop;
   keuze(vak, 'Wanneer stoppen', opties, opgave, v => {
     if (v === vorige) return;
@@ -107,8 +108,8 @@ const App = {
     $('#balk').innerHTML = o.tabs.map(t => `<a href="#${o.id}/${t.id}"${t === tab ? ' aria-current="page"' : ''}>${t.titel}</a>`).join('');
     $('#balk [aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const klaar = COURSE.filter(([n]) => opgaven.some(x => x.zitting === n)), later = COURSE.filter(c => !klaar.includes(c));
-    $('#menu').innerHTML = `<a class="merk" href="#${opgaven[0].id}"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0f6cbd"/><path d="M16 9 9 22M16 9l7 13" stroke="#fff" stroke-width="2.4"/><g fill="#fff"><circle cx="16" cy="9" r="4"/><circle cx="9" cy="22" r="4"/><circle cx="23" cy="22" r="4"/></g></svg><span><b>AI interactief</b>Oefenzittingen</span></a>`
-      + klaar.map(([n, t, naam]) => `<details${n === o.zitting ? ' open' : ''}><summary><b>${naam || `Oefenzitting ${n}`}</b>${t}</summary>` + opgaven.filter(x => x.zitting === n).map(x => `<a href="#${x.id}"${x === o ? ' aria-current="page"' : ''}><span class="nr">${x.nr}</span>${x.titel}</a>`).join('') + '</details>').join('')
+    $('#menu').innerHTML = `<a class="merk" href="#${opgaven[0].id}"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0f6cbd"/><path d="M16 9 9 22M16 9l7 13" stroke="#fff" stroke-width="2.4"/><g fill="#fff"><circle cx="16" cy="9" r="4"/><circle cx="9" cy="22" r="4"/><circle cx="23" cy="22" r="4"/></g></svg><span><b>AI interactief</b>Lessen en oefeningen</span></a>`
+      + klaar.map(([n, t, naam], i) => `${i && (n < 0) === (klaar[i - 1][0] < 0) ? '' : `<p>${n < 0 ? 'Lessen' : 'Oefenzittingen'}</p>`}<details${n === o.zitting ? ' open' : ''}><summary><b>${naam || `Oefenzitting ${n}`}</b>${t}</summary>` + opgaven.filter(x => x.zitting === n).map(x => `<a href="#${x.id}"${x === o ? ' aria-current="page"' : ''}><span class="nr">${x.nr}</span>${x.titel}</a>`).join('') + '</details>').join('')
       + (later.length ? '<p>Nog niet uitgewerkt</p>' : '') + later.map(([n, t]) => `<span class="soon"><span class="nr">${n}</span>${t}</span>`).join('');
     menu.querySelector('details[open]')?.scrollIntoView({ block: 'nearest' });
     const app = $('#app');
