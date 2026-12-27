@@ -89,7 +89,7 @@
       $('[data-g]', z).innerHTML = graafSvg(OPG, { h: s.na, punt: x => x === s.n ? 'nu' : fout.some(t => t.p === x) ? 'fout' : '', rand: r => { const t = s.test.find(q => r === s.n + q.p || r === q.p + s.n); return t ? (t.ok ? 'ok' : 'fout') : ''; } });
       $('.bericht', z).className = `bericht${s.eind ? ' goed' : fout.length ? ' laat' : ''}`;
       $('.bericht', z).innerHTML = `<div>${s.eind ? `Ronde ${s.ronde} wijzigt niets meer: de heuristiek is <b>consistent</b>. A, C, D, E en F zijn aangepast. Er zijn ook andere goede antwoorden.` : `Ronde ${s.ronde}, punt <b>${s.n}</b> met h = ${s.voor[s.n]}. ${fout.length ? `Verhoog ${lijst(fout.map(t => `h(${t.p}) van ${t.hp} naar ${t.nieuw}`))}.` : 'Alles in orde.'}`}</div>`;
-      $('[data-t]', z).innerHTML = s.eind ? '<p>Verhogen tot h(N) − c(N,P) is veilig: de echte afstand van P is nooit kleiner dan dat. De heuristiek blijft dus toelaatbaar. In de praktijk zou je dit niet zo doen, het is een oefening op de definitie.</p>'
+      $('[data-t]', z).innerHTML = s.eind ? '<p>Verhogen tot h(N) − c(N,P) is veilig: de echte afstand van P is nooit kleiner dan dat. De heuristiek blijft dus toelaatbaar.</p>'
         : `<table>${s.test.map(t => `<tr><td><code>${s.voor[s.n]} ≤ c(${s.n},${t.p}) + h(${t.p}) = ${t.c} + ${t.hp} = ${t.som}</code></td><td class="${t.ok ? 'ja' : 'nee'}">${t.ok ? 'ok' : 'niet ok'}</td></tr>`).join('')}</table>`;
       $('[data-r]', z).innerHTML = `<th scope="row">h nu</th>${Object.keys(OPG.h).sort().map(x => `<td${s.na[x] !== OPG.h[x] ? ' class="ja"' : ''}>${s.na[x]}</td>`).join('')}`;
     });

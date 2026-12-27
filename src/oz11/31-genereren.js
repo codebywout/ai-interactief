@@ -7,11 +7,11 @@
     const p = [0], st = [{ t: 'Begin bij &lt;bos&gt;. Kijk telkens in de rij van het laatste woord.', fig: T([0]) }];
     for (let i = 0; i < 7; i++) { const r = M[p.at(-1)], n = r.indexOf(Math.max(...r)); st.push({ t: `Na “${e(W[p.at(-1)])}” is <b>${W[n]}</b> het waarschijnlijkst (${komma(r[n])}).<br>Zin: <b>${zin([...p, n])}</b>${i === 6 ? ' …<br>Na “London” komt “in”, en na “in” komt “London”. Dit stopt <b>nooit</b>: &lt;eos&gt; is in geen van beide rijen de hoogste.' : ''}`, soort: i === 6 ? 'laat' : '', fig: T([p.at(-1)]) }); p.push(n); }
     const stop = stapblad(root, st, { min: 120, breed: 'breed' });
-    vragen(root, '1b. Is dit een normale zin?', [['Wat loopt er mis?', '“I live in London in London in London …” is geen normale zin. Een bigrammodel ziet enkel het vorige woord. Het weet niet dat de plaats al genoemd is.'], ['Welke zinsbouw geeft nog problemen?', 'Alles waarbij woorden op afstand bij elkaar horen. In “The keys to the cabinet are” hangt “are” af van “keys”, vier woorden terug. Ook woorden die op veel plaatsen passen, zoals “in”, “and” en “the”, verbinden makkelijk stukken die niet samen horen.']]);
+    vragen(root, '1b. Is dit een normale zin?', [['Wat loopt er mis?', 'Een bigrammodel ziet enkel het vorige woord. Het weet niet dat de plaats al genoemd is.'], ['Welke zinsbouw geeft nog problemen?', 'Alles waarbij woorden op afstand bij elkaar horen. In “The keys to the cabinet are” hangt “are” af van “keys”, vier woorden terug. Ook woorden die op veel plaatsen passen, zoals “in”, “and” en “the”, verbinden makkelijk stukken die niet samen horen.']]);
     return stop;
   }
   function beam(root) {
-    vak(root, 'Beam search met k = 2', '<p>Beam search houdt na elke stap de <b>2 beste zinnen</b> over in plaats van één. De kans van een zin is het product van alle stappen. Een zin die af is (met &lt;eos&gt;), blijft meedingen met haar kans.</p>');
+    vak(root, 'Beam search met k = 2', '<p>Beam search houdt na elke stap de <b>2 beste zinnen</b> over. De kans van een zin is het product van alle stappen. Een zin die af is (met &lt;eos&gt;), blijft meedingen met haar kans.</p>');
     let B = [{ p: [0], k: 1 }]; const st = [{ t: 'Begin met één zin: enkel &lt;bos&gt;, met kans 1.' }];
     for (let s = 0; s < 8; s++) {
       const C = B.flatMap(b => b.p.at(-1) === 7 ? [{ ...b, af: true }] : M[b.p.at(-1)].map((q, i) => ({ p: [...b.p, i], k: b.k * q, v: b.k, q })).filter(c => c.k)).sort((a, b) => b.k - a.k);

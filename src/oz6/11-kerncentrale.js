@@ -26,7 +26,7 @@
       ['De eerste twee factoren staan boven en onder. Ze vallen weg.', `= ${frac(`${P}(g|¬fɢ,t) ${P}(¬fɢ|t) ${P}(t)`, `${P}(g|¬fɢ,t) ${P}(¬fɢ|t) ${P}(t) + ${P}(g|¬fɢ,¬t) ${P}(¬fɢ|¬t) ${P}(¬t)`)}`],
       ['Vul de letters in. Een werkende meter toont “hoog” met kans x als het heet is, en met kans 1 − x als het normaal is.', `= ${frac('x (1 − n) m', 'x (1 − n) m + (1 − x)(1 − q)(1 − m)')}`]];
     const stop = stapblad(root, st.map(([t, f], i) => ({ t, soort: i === 4 ? 'goed' : '', fig: `<h2>Afleiding</h2><div class="afleid">${st.slice(0, i + 1).map(([, g], j) => `<div class="som ${j === i ? 'nu' : ''}">${g}</div>`).join('')}</div>` })), { breed: 'breed' });
-    const k = vak(root, 'Reken met eigen getallen', '<p>De opgave geeft geen getallen. Deze zijn dus maar een voorbeeld.</p>'), u = add(k, '<div class="bericht" style="margin-top:12px"></div>');
+    const k = vak(root, 'Reken met eigen getallen', '<p>Voorbeeldgetallen: de opgave geeft er geen.</p>'), u = add(k, '<div class="bericht" style="margin-top:12px"></div>');
     const toon = v => { const a = v.x * (1 - v.n) * v.m, b = (1 - v.x) * (1 - v.q) * (1 - v.m); u.innerHTML = `<div>P(t | alarm) = ${komma(a, 5)} / (${komma(a, 5)} + ${komma(b, 5)}) = <b>${a + b ? komma(a / (a + b)) : 'niet bepaald'}</b>${v.m < .05 && a / (a + b) < .5 ? '<br>Oververhitting is zeldzaam. Zelfs met een goede meter is dit dus meestal vals alarm.' : ''}</div>`; };
     const r = regelaars(k, [['m', 'm = P(t)', 0, .5, .005, .01], ['x', 'x (meter juist)', .5, 1, .01, .95], ['n', 'n = P(fɢ | t)', 0, 1, .01, .2], ['q', 'q = P(fɢ | ¬t)', 0, 1, .01, .05]], v => { toon(v); k.append(u); }, 3); toon(r.v); k.append(u);
     return stop;

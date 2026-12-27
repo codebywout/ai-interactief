@@ -14,7 +14,7 @@
     const vak = add(root, '<div class="blad"></div>'), w = wissel(vak);
     keuze($('[data-k]', root), 'Formule', F.map((x, i) => [i, x[0]]), 0, i => w.zet(v => {
       const [txt, delen, uitleg] = F[i], f = lees(txt), juist = soort(f);
-      const t = add(v, `<section class="vak spel"><h2 style="margin:0"><code>${txt}</code></h2><div class="rij">${Object.entries(NAAM).map(([k, n]) => `<button type="button" data-s="${k}">${n}</button>`).join('')}</div><div class="bericht" role="status"><div>Wat denk je? Na je antwoord verschijnt de waarheidstabel.</div></div><div data-t></div></section>`);
+      const t = add(v, `<section class="vak spel"><h2 style="margin:0"><code>${txt}</code></h2><div class="rij">${Object.entries(NAAM).map(([k, n]) => `<button type="button" data-s="${k}">${n}</button>`).join('')}</div><div class="bericht" role="status"><div>Na je antwoord verschijnt de waarheidstabel.</div></div><div data-t></div></section>`);
       t.addEventListener('click', e => {
         const b = e.target.closest('[data-s]'); if (!b) return;
         const ok = b.dataset.s === juist;

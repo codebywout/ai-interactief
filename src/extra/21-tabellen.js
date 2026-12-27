@@ -3,7 +3,7 @@
   const k4 = v => komma(v, 4);
   const T = (kop, R, kl = () => '') => tabel(kop, R.map((r, i) => [`<b>${r[0]}</b>`, ...r.slice(1).map((v, j) => [typeof v === 'number' ? k4(v) : v, kl(i, j)])]), { cls: 'smal' });
   function norm(root) {
-    vak(root, 'Opgave', `${ZELFX}<p>De getallen in deze tabellen zijn nog geen kansen. <b>Normaliseren</b> is delen door de som, zodat alles samen 1 wordt. De vraag is telkens: wélke getallen moeten samen 1 zijn?</p>`);
+    vak(root, 'Opgave', `${ZELFX}<p><b>Normaliseren</b> is delen door de som, zodat alles samen 1 wordt. De vraag is telkens: wélke getallen moeten samen 1 zijn?</p>`);
     const kop = ['P(A | B)', 'waar', 'onwaar', 'misschien'], K = [[.1, .5], [.5, .2], [.3, .3]], R = n => [0, 1].map(a => [`A = ${a + 1}`, ...K.map((c, j) => j < n ? c[a] / (c[0] + c[1]) : c[a])]);
     const C = [[.3, .5, .2, .3], [.2, .1, .2, .1]], tw = (c, s) => T(['', 'b', '¬b'], [['a', c[0] / s, c[1] / s], ['¬a', c[2] / s, c[3] / s]], () => s === 1 ? '' : 'ok'), s = C.map(c => c.reduce((a, b) => a + b, 0));
     return stapblad(root, [{ t: '<b>a) P(A | B).</b> Voor elke waarde van B is A ofwel 1 ofwel 2. Dus moet <b>elke kolom</b> apart 1 zijn.', fig: `<h2>Tabel a</h2>${T(kop, R(0))}` },
@@ -19,7 +19,7 @@
       { t: '<b>Tabel 1.</b> Van A = 2 ken je één getal: 0,133.', fig: `<h2>Tabel 1</h2>${t([.2, .1, .3, .6], ['0,133', '?', '?', '?'])}` },
       { t: 'Vergelijk de eerste kolom: 0,133 / 0,2 = <b>2/3</b>. De hele rij is dus 2/3 van de rij erboven.', fig: `<h2>Tabel 1</h2>${t([.2, .1, .3, .6], ['0,133', '?', '?', '?'], [0])}` },
       { t: '0,1 · 2/3 = <b>0,067</b> en 0,3 · 2/3 = <b>0,2</b>.<br>Controle: 0,6 + 0,4 = 1.', soort: 'goed', fig: `<h2>Tabel 1</h2>${t([.2, .1, .3, .6], ['0,133', '0,067', '0,2', '0,4'], [1, 2])}` },
-      { t: '<b>Tabel 2.</b> Nu ken je van A = 2 niets. Maar alles samen moet 1 zijn. De eerste rij is 0,3, dus de tweede is <b>0,7</b>.', fig: `<h2>Tabel 2</h2>${t([.05, .1, .15, .3], ['?', '?', '?', '0,7'], [3])}` },
+      { t: '<b>Tabel 2.</b> Alles samen moet 1 zijn. De eerste rij is 0,3, dus de tweede is <b>0,7</b>.', fig: `<h2>Tabel 2</h2>${t([.05, .1, .15, .3], ['?', '?', '?', '0,7'], [3])}` },
       { t: 'De rij is 0,7 / 0,3 = 7/3 keer de rij erboven:<br>0,05 · 7/3 = <b>0,117</b><br>0,1 · 7/3 = <b>0,233</b><br>0,15 · 7/3 = <b>0,35</b>', soort: 'goed', fig: `<h2>Tabel 2</h2>${t([.05, .1, .15, .3], ['0,117', '0,233', '0,35', '0,7'], [0, 1, 2])}` }], { min: 110 });
   }
   function vw(root) {

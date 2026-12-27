@@ -18,7 +18,7 @@
   const regels = r => `<ul class="regels">${R.map(q => `<li class="${q === r ? 'nu' : ''}">${regel(q)}</li>`).join('')}</ul>`;
 
   function logica(root) {
-    add(root, `<section class="vak"><h2>Naar propositielogica</h2><p>Schrijf elke zin als een regel <b>gevolg ← voorwaarde ∧ voorwaarde</b>. Lees “←” als “als”. Bedenk eerst zelf het antwoord en klik dan op de zin.</p>${R.map(q => `<details><summary>${q[2]}</summary><p><code>${regel(q)}</code></p></details>`).join('')}<div class="rij" style="margin-top:12px"><button type="button">Toon alles</button></div></section>
+    add(root, `<section class="vak"><h2>Naar propositielogica</h2><p>Schrijf elke zin als een regel <b>gevolg ← voorwaarde ∧ voorwaarde</b>. Lees “←” als “als”. Klik op een zin voor het antwoord.</p>${R.map(q => `<details><summary>${q[2]}</summary><p><code>${regel(q)}</code></p></details>`).join('')}<div class="rij" style="margin-top:12px"><button type="button">Toon alles</button></div></section>
       <section class="vak"><h2>Waarom die richting?</h2><p>“Voor brood heb je bloem en water <i>nodig</i>” klinkt als <code>brood ⇒ bloem ∧ water</code>. De modeloplossing bedoelt hier een recept: met bloem en water <b>kan</b> je brood maken. Enkel zo kan je straks afleiden wat je kan klaarmaken.</p></section>`);
     $('button', root).addEventListener('click', () => root.querySelectorAll('details').forEach(d => { d.open = true; }));
   }

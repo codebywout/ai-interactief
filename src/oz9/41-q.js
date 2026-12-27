@@ -6,7 +6,7 @@
     const Q = { A: { L: 1, R: 2 }, B: { L: 3, R: 5 } }, st = [];
     const tab = (s, x, mx) => tabel(['', 'L', 'R'], ['A', 'B'].map(t => [`<b>${t}</b>`, ...['L', 'R'].map(q => [komma(Q[t][q]), t === s && q === x ? 'ok' : t === mx && Q[t][q] === Math.max(Q[t].L, Q[t].R) ? 'nu' : ''])]), { cls: 'smal' });
     const wk = i => `<h2 style="margin-top:16px">Episodes</h2>${EP.map(([n, s, x, t, r], j) => `<p style="margin:0;padding:4px 8px" class="${j === i ? 'epnu' : ''}">Episode ${n}: in <b>${s}</b> kies je <b>${x}</b>, je komt in ${t} en krijgt ${r}.</p>`).join('')}`;
-    st.push({ t: 'Dit zijn de Q-waarden bij het begin.', fig: `<h2>Q-tabel</h2>${tab()}${wk(-1)}` });
+    st.push({ t: 'De beginwaarden van Q.', fig: `<h2>Q-tabel</h2>${tab()}${wk(-1)}` });
     EP.forEach(([n, s, x, t, r], i) => {
       const oud = Q[s][x], mx = t === 'G' ? 0 : Math.max(Q[t].L, Q[t].R), doel = r + g * mx, som = t === 'G' ? `${r}` : `${r} + 0,9 · max(${komma(Q[t].L)}; ${komma(Q[t].R)}) = ${komma(doel)}`;
       Q[s][x] = oud + a * (doel - oud);

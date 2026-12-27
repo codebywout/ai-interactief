@@ -8,7 +8,7 @@
     [`${n('U<sub>N</sub> − U')} ≤ ${G}<sup>N</sup> · ${frac('R<sub>max</sub>', `1 − ${G}`)}`, '<b>Gegeven:</b> geen enkele waarde is groter dan R<sub>max</sub> / (1 − γ), met R<sub>max</sub> de grootste beloning.'],
     [`${G}<sup>N</sup> · ${frac('R<sub>max</sub>', `1 − ${G}`)} ≤ ε`, 'Zorg dat die bovengrens hoogstens ε is. Dan is de fout het zeker ook.'],
     [`N ≥ log<sub>${G}</sub> ( ${frac(`(1 − ${G}) ε`, 'R<sub>max</sub>')} )`, 'Neem de logaritme met grondtal γ. Omdat γ kleiner is dan 1, <b>draait het teken om</b>.'],
-    [`N = ⌈ log<sub>${G}</sub> ( ${frac(`(1 − ${G}) ε`, 'R<sub>max</sub>')} ) ⌉`, 'N is een geheel getal, dus rond naar boven af (⌈ ⌉). Zo veel iteraties volstaan altijd. Soms zijn het er minder.']];
+    [`N = ⌈ log<sub>${G}</sub> ( ${frac(`(1 − ${G}) ε`, 'R<sub>max</sub>')} ) ⌉`, 'N is een geheel getal, dus rond naar boven af (⌈ ⌉).']];
   function afleiding(root) { return stapblad(root, S.map(([, t], i) => ({ t, soort: i === 7 ? 'goed' : '', fig: `<h2>Afleiding</h2><div class="afleid">${S.slice(0, i + 1).map(([f], j) => `<div class="som ${j === i ? 'nu' : ''}">${f}</div>`).join('')}</div>` })), { min: 120 }); }
   function reken(root) {
     const k = vak(root, 'Kies de waarden', ''), z = add(root, '<section class="vak"></section>');

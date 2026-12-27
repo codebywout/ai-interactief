@@ -51,7 +51,7 @@
     return stapblad(root, st, { min: 100 });
   }
   function optimaal(root) {
-    const k = vak(root, '5a en d. Het beste beleid', '<p>Teken eerst zelf in gedachten pijlen. Verander dan hoe handig het wezen is, en hoe zwaar tijd telt.</p>'), z = add(root, '<div class="zoek beeldeerst"><section class="vak"></section><section class="vak stapkaart"><div class="bericht" aria-live="polite"></div></section></div>');
+    const k = vak(root, '5a en d. Het beste beleid', '<p>Verander hoe handig het wezen is, en hoe zwaar tijd telt.</p>'), z = add(root, '<div class="zoek beeldeerst"><section class="vak"></section><section class="vak stapkaart"><div class="bericht" aria-live="polite"></div></section></div>');
     const toon = ({ p, g }) => {
       let U = start(); for (let i = 0; i < 400; i++) { const V = { ...U }; VRIJ.forEach(s => { V[s] = beste(U, s, g, p)[1]; }); U = V; }
       const pi = Object.fromEntries(VRIJ.map(s => [s, beste(U, s, g, p)[0]]));
@@ -70,7 +70,7 @@
     const teken = () => { toonBoom(z.children[0], grot({ pi: P, pad: pad && pad.length < 80 ? pad : null })); $('.bericht', z).innerHTML = `<div>${stat || (pad ? `Aangekomen bij <b>${NAAM[pad.at(-1)]}</b> na ${pad.length - 1} stappen.` : 'Druk op de knop.')}</div>`; };
     keuze(k, 'Beleid', [['v', 'Veilig beleid'], ['o', 'Beste beleid met γ = 0,9']], 'v', v => { P = v === 'v' ? VEILIG : O; pad = stat = null; teken(); });
     z.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; stat = null; if (a === '1') pad = loop(); else { const L = [...Array(1000)].map(loop), t = n => L.filter(l => NAAM[l.at(-1)] === n).length; pad = null; stat = `Van de 1000 keer: diamant <b>${t('diamant')}</b>, ijzer <b>${t('ijzer')}</b>, lava <b>${t('lava')}</b>.<br>Gemiddeld ${komma(L.reduce((s, l) => s + l.length - 1, 0) / 1000, 1)} stappen.`; } teken(); });
-    vragen(root, 'Wanneer is dit veilige pad het beste beleid?', [['Welke parameter moet je veranderen?', 'Zet <b>γ op 1</b> en geef het wezen onbeperkt veel tijd. Dan kost wachten niets. Het veilige beleid eindigt altijd bij de diamant, dus elk vakje is 10 waard. Meer kan niet.'], ['En met γ = 0,9?', 'Dan is het geen goed beleid: het duurt lang, en elke stap kost 10 % van de waarde.']], '');
+    vragen(root, 'Wanneer is dit veilige pad het beste beleid?', [['Welke parameter moet je veranderen?', 'Zet <b>γ op 1</b> en geef het wezen onbeperkt veel tijd. Dan kost wachten niets. Het veilige beleid eindigt altijd bij de diamant, dus elk vakje is 10 waard.'], ['En met γ = 0,9?', 'Dan is het geen goed beleid: het duurt lang, en elke stap kost 10 % van de waarde.']], '');
   }
   function uitbreiden(root) {
     vragen(root, 'De laatste twee vragen', [

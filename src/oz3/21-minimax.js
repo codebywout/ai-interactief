@@ -17,7 +17,7 @@
   const rol = id => isMax(id) ? 'MAX' : 'MIN';
 
   function minimax(root) {
-    const { N, pl } = vlak(OPG), v = {}, st = [{ t: 'Begin onderaan. Elk blad heeft al een score. Hoe hoger, hoe beter voor MAX.', v: {} }];
+    const { N, pl } = vlak(OPG), v = {}, st = [{ t: 'Begin onderaan. Elk blad heeft al een score.', v: {} }];
     bladeren(N).forEach(id => { v[id] = N.get(id).blad; });
     for (let d = 3; d >= 0; d--) for (const [id, n] of N) if (id.length === d) {
       const w = n.kids.map(k => v[k]); v[id] = Math[isMax(id) ? 'max' : 'min'](...w);

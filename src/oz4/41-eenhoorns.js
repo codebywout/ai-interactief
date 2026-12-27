@@ -52,7 +52,7 @@
       if (een === i) { een = null; melding = 'Kies een eerste zin.'; return teken(); }
       const a = cl[een], c = cl[i], op = [...a[0].filter(u => c[1].includes(u)).map(u => [a, c, u]), ...c[0].filter(u => a[1].includes(u)).map(u => [c, a, u])], wie = `${een + 1} en ${i + 1}`; een = null;
       if (!op.length) { melding = `Zinnen ${wie}: geen enkel woord staat links in de ene en rechts in de andere.`; soort = 'laat'; }
-      else if (op.length > 1) { melding = `Zinnen ${wie}: twee woorden komen in aanmerking. Welk je ook wegstreept, je krijgt een zin die altijd waar is. Daar heb je niets aan.`; soort = 'laat'; }
+      else if (op.length > 1) { melding = `Zinnen ${wie}: twee woorden komen in aanmerking. Welk je ook wegstreept, je krijgt een zin die altijd waar is.`; soort = 'laat'; }
       else {
         const n = los(...op[0]), oud = cl.findIndex(q => zelfde(q, n));
         if (n[0].some(x => n[1].includes(x))) { melding = `Zinnen ${wie} geven <code>${toon(n)}</code>. Dat is altijd waar, dus nutteloos.`; soort = 'laat'; }

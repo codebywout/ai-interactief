@@ -50,7 +50,7 @@
       $('[data-n]', y).innerHTML = netwerk(CSP, s.doms, { toe: toeVan(s.pad), weg: s.weg, punt: v => s.leeg.includes(v) ? 'fout' : v === s.x ? 'nu' : '', rand: r => Object.keys(s.weg).some(v => r.includes(v) && r.includes(s.x)) ? 'dik' : '' });
       const gev = st.slice(0, i + 1).filter(t => t.klaar);
       $('.bericht', y).className = `bericht${s.klaar ? ' goed' : s.leeg.length ? ' laat' : ''}`;
-      $('.bericht', y).innerHTML = `<div>Wijs <b>${s.x} = ${s.w}</b> toe. ${s.klaar ? `<b>Oplossing gevonden.</b>${i === eerste ? ' Heb je er maar één nodig, dan stop je hier. We zoeken verder naar alle oplossingen.' : ''}` : `${Object.keys(s.weg).length ? `Schrap ${wegTekst(s.weg)}.` : 'Er valt niets te schrappen.'}${s.leeg.length ? ` Het domein van ${lijst(s.leeg)} is leeg: <b>terugkeren</b>.` : ''}`}</div><div class="zacht">Toewijzing: <code>{${toeTekst(toeVan(s.pad))}}</code></div>`;
+      $('.bericht', y).innerHTML = `<div>Wijs <b>${s.x} = ${s.w}</b> toe. ${s.klaar ? `<b>Oplossing gevonden.</b>${i === eerste ? ' We zoeken verder naar alle oplossingen.' : ''}` : `${Object.keys(s.weg).length ? `Schrap ${wegTekst(s.weg)}.` : 'Er valt niets te schrappen.'}${s.leeg.length ? ` Het domein van ${lijst(s.leeg)} is leeg: <b>terugkeren</b>.` : ''}`}</div><div class="zacht">Toewijzing: <code>{${toeTekst(toeVan(s.pad))}}</code></div>`;
       $('[data-t]', y).textContent = `Gevonden oplossingen (A, B, C, D): ${gev.length} van ${OPL.length}`;
       $('[data-o]', y).innerHTML = gev.map(t => `<span class="${t === s ? 'nieuw' : 'klaar'}">${t.pad.join(',')}</span>`).join('') || '<span class="klaar">nog geen</span>';
     }, 1800);

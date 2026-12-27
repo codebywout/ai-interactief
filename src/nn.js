@@ -36,8 +36,8 @@ const NN_VRAGEN = [
   ['Start', { data: 'groepen', ruis: 0, lr: .03, act: 'tanh', lagen: [4, 2], ken: ['x1', 'x2'] }, 'Druk op Trainen en kijk hoe de grens ontstaat.', [
     ['Wat tonen de plaatjes in de neuronen?', 'Wat het neuron antwoordt voor elk punt van het vlak: blauw is positief, oranje is negatief.'],
     ['Wat betekenen kleur en dikte van de lijnen?', 'De kleur is het teken van het gewicht (blauw positief, oranje negatief). De dikte is hoe groot het is.'],
-    ['Druk op Nieuwe gewichten en train opnieuw. Krijg je hetzelfde?', 'Meestal niet. De startgewichten zijn willekeurig, en gradient descent belandt in één van meerdere lokale minima. Het resultaat kan dus verschillen.'],
-    ['Wat gebeurt er met de vormen als je lagen toevoegt?', 'De eerste laag maakt enkel rechte lijnen. De tweede combineert die tot hoeken en bochten. Elke laag voegt ingewikkeldheid toe.']]],
+    ['Druk op Nieuwe gewichten en train opnieuw. Krijg je hetzelfde?', 'Meestal niet. De startgewichten zijn willekeurig, en gradient descent belandt in één van meerdere lokale minima.'],
+    ['Wat gebeurt er met de vormen als je lagen toevoegt?', 'De eerste laag maakt enkel rechte lijnen. De tweede combineert die tot hoeken en bochten.']]],
   ['Twee groepen', { data: 'groepen', ruis: 0, lr: .03, act: 'tanh', lagen: [], ken: ['x1', 'x2'] }, 'Lineair scheidbare data, zonder verborgen lagen.', [
     ['Hoeveel verborgen lagen heb je minstens nodig?', '<b>Geen.</b> De uitvoer is een gewogen som van de invoer. Dat geeft een rechte grens, en die volstaat hier.'],
     ['Zet de ruis op 50. Haal je nog testverlies 0?', 'Nee. De twee groepen overlappen nu, dus geen enkele rechte scheidt ze perfect.'],
@@ -50,7 +50,7 @@ const NN_VRAGEN = [
     ['Wat doet de leersnelheid: 0,0001, 0,1 en 10?', 'Met 0,0001 gaat het heel traag. Met 0,1 gaat het vlot. Met 10 zijn de stappen te groot: de training ontspoort.'],
     ['Hoe weinig neuronen volstaan voor een testverlies onder 0,01?', '<b>Eén laag met 3 neuronen.</b> Elk neuron geeft een rechte rand. Met minder dan drie randen kun je de kern niet rondom insluiten.'],
     ['Gebruik enkel X₁² en X₂². Wat verandert er?', 'De grens wordt symmetrisch rond beide assen, want een kwadraat kent geen teken. En je hebt <b>geen verborgen laag</b> meer nodig: X₁² + X₂² is de afstand tot het midden in het kwadraat, en daar volstaat één grenswaarde. Blijft het verlies rond 1 hangen? Dan waren de startgewichten ongelukkig. Klik op Nieuwe gewichten.']]],
-  ['Spiralen', { data: 'spiralen', ruis: 0, lr: .03, act: 'tanh', lagen: [8, 8], ken: ['x1', 'x2'] }, 'Het moeilijkste geval. Zoek zelf een goed netwerk. Dit kan honderden epochs duren.', [
+  ['Spiralen', { data: 'spiralen', ruis: 0, lr: .03, act: 'tanh', lagen: [8, 8], ken: ['x1', 'x2'] }, 'Het moeilijkste geval. Dit kan honderden epochs duren.', [
     ['Wat kun je proberen?', 'Meer neuronen of lagen, extra kenmerken zoals X₁² en X₂², of een andere activatie. Verander telkens één ding en kijk wat het doet.']]]];
 function speeltuin(root) {
   const inst = { ...NN_VRAGEN[0][1], lagen: [4, 2] }; let D, net, ep, reeks, bezig = false, raf = 0, klaar = false;
@@ -98,6 +98,6 @@ function speeltuin(root) {
   });
   z.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'speel') { bezig = !bezig; teken(); lus(); } if (a === 'stap') { doe(1); teken(); } if (a === 'nieuw') { nieuw(); teken(); } });
   add(kaart, '<p class="kopje">Deel van de opgave</p>');
-  keuze(kaart, 'Deel van de opgave', NN_VRAGEN.map((v, i) => [i, v[0]]), 0, i => { const v = NN_VRAGEN[i]; Object.assign(inst, v[1], { lagen: [...v[1].lagen], ken: [...v[1].ken] }); bezig = false; opties(); herlaad(); teken(); vr.innerHTML = `<h2>Vragen bij “${v[0]}”</h2><p>${v[2]} Probeer het eerst zelf, en klik daarna op de vraag.</p>${v[3].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}`; });
+  keuze(kaart, 'Deel van de opgave', NN_VRAGEN.map((v, i) => [i, v[0]]), 0, i => { const v = NN_VRAGEN[i]; Object.assign(inst, v[1], { lagen: [...v[1].lagen], ken: [...v[1].ken] }); bezig = false; opties(); herlaad(); teken(); vr.innerHTML = `<h2>Vragen bij “${v[0]}”</h2><p>${v[2]}</p>${v[3].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}`; });
   return () => { klaar = true; cancelAnimationFrame(raf); };
 }

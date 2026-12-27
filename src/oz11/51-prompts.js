@@ -11,7 +11,7 @@
       { v: '3. “… State any assumptions first, and say if you’re unsure of the result.”', juist: 3, opties: opt(3, 'Het model moet zelf zeggen wat onduidelijk is. Hier is dat bijvoorbeeld wie er begint.') },
       { v: '4. “I’m a TA teaching minimax to students who know C. … that I can walk through in class.”', juist: 1, opties: opt(1, 'Je zegt voor wie het is en waarom. Dan krijg je eerder korte, leesbare code.') }]);
     const k = vak(root, 'Waarom doet dat ertoe?', '<p>De basisprompt zegt niet wie er aan zet is in de wortel. Dat verandert het antwoord.</p>'), z = add(root, '<section class="vak"></section>');
-    keuze(k, 'Wie begint?', [['1', 'Wortel is MAX'], ['0', 'Wortel is MIN (prompt 2)']], '1', v => { const b = boom(v === '1'); z.innerHTML = `<h2>Waarde ${b.w}, beste zet: tak ${b.i}</h2>${b.svg}<p style="margin-top:8px">De takken zijn genummerd vanaf 0, zoals in prompt 1. Gebruik dit om na te kijken wat een taalmodel antwoordt.</p>`; });
+    keuze(k, 'Wie begint?', [['1', 'Wortel is MAX'], ['0', 'Wortel is MIN (prompt 2)']], '1', v => { const b = boom(v === '1'); z.innerHTML = `<h2>Waarde ${b.w}, beste zet: tak ${b.i}</h2>${b.svg}<p style="margin-top:8px">De takken zijn genummerd vanaf 0, zoals in prompt 1.</p>`; });
   }
   registerOpgave({ id: 'oz11-prompts', zitting: 11, nr: '5', titel: 'Prompts', tabs: [{ id: 'technieken', titel: 'Technieken', bouw }] });
 })();

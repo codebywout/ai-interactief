@@ -17,7 +17,7 @@ function stapblad(root, st, { fig, breed = '', min = 100, tempo = 3400 } = {}) {
   }, tempo);
 }
 /* Vragen met een uitklapbaar antwoord */
-const vragen = (root, titel, lijst, intro = 'Denk eerst zelf na. Klik daarna op de vraag voor het antwoord.') => vak(root, titel, `${intro ? `<p>${intro}</p>` : ''}${lijst.map(([v, a]) => `<details><summary>${v}</summary><p>${a}</p></details>`).join('')}`);
+const vragen = (root, titel, lijst, intro = '') => vak(root, titel, `${intro ? `<p>${intro}</p>` : ''}${lijst.map(([v, a]) => `<details><summary>${v}</summary><p>${a}</p></details>`).join('')}`);
 
 /* Kaart met keuzeknoppen en meteen feedback. items: [{ v, opties: [[tekst, uitleg]], juist }] */
 function quiz(root, titel, items, intro = '') {

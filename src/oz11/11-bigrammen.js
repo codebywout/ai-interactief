@@ -1,6 +1,6 @@
 /* Opgave 1 · Bigrammen */
 const e = w => w.replace('<', '&lt;').replace('>', '&gt;');
-const ZELF = '<p class="zacht">Voor deze oefenzitting bestaat geen modeloplossing. De antwoorden zijn zelf uitgewerkt met de slides en het formularium.</p>';
+const ZELF = '<p class="zacht">Geen modeloplossing beschikbaar: zelf uitgewerkt.</p>';
 (() => {
   const ZIN = ['I am Emma', 'Emma I am', 'Emma I know', 'do I know Emma', 'Emma I do know'].map(z => ['<bos>', ...z.split(' '), '<eos>']), KOL = ['I', 'am', 'Emma', 'know', 'do', '<eos>'], RIJ = ['<bos>', 'I', 'am', 'Emma', 'know', 'do'];
   const na = w => ZIN.flatMap(z => z.flatMap((t, i) => t === w && i < z.length - 1 ? [z[i + 1]] : [])), P = (w, v) => na(v).filter(x => x === w).length / na(v).length, alle = ZIN.flat().filter(w => w !== '<bos>'), U = w => alle.filter(x => x === w).length / alle.length;
@@ -11,9 +11,9 @@ const ZELF = '<p class="zacht">Voor deze oefenzitting bestaat geen modeloplossin
     keuze(k, 'Vorig woord', RIJ.map(r => [r, e(r)]), 'I', w => {
       const n = na(w);
       z.children[0].innerHTML = `<h2>De zinnen</h2>${ZIN.map(s => `<p class="zin">${s.map((t, i) => `<span class="${t === w && i < s.length - 1 ? 'dit' : s[i - 1] === w ? 'volgt' : ''}">${e(t)}</span>`).join(' ')}</p>`).join('')}`;
-      z.children[1].innerHTML = `<h2>Na “${e(w)}”</h2>${kansbalken(KOL.filter(c => n.includes(c)).map(c => [e(c), P(c, w), `${n.filter(x => x === c).length}/${n.length}`]))}<p style="margin-top:10px">“${e(w)}” komt ${n.length} keer voor. Tel wat er telkens op volgt.</p>`;
+      z.children[1].innerHTML = `<h2>Na “${e(w)}”</h2>${kansbalken(KOL.filter(c => n.includes(c)).map(c => [e(c), P(c, w), `${n.filter(x => x === c).length}/${n.length}`]))}<p style="margin-top:10px">“${e(w)}” komt ${n.length} keer voor.</p>`;
     });
-    vak(root, '4. Het unigrammodel', `<p>Een unigrammodel kijkt niet naar het vorige woord. Het telt enkel hoe vaak elk woord voorkomt, op ${alle.length} woorden. &lt;bos&gt; telt niet mee, want dat moet je nooit voorspellen.</p>${tabel(KOL.map(e), [KOL.map(c => `${alle.filter(x => x === c).length}/${alle.length}`)])}`);
+    vak(root, '4. Het unigrammodel', `<p>Een unigrammodel telt enkel hoe vaak elk woord voorkomt, op ${alle.length} woorden. &lt;bos&gt; telt niet mee, want dat moet je nooit voorspellen.</p>${tabel(KOL.map(e), [KOL.map(c => `${alle.filter(x => x === c).length}/${alle.length}`)])}`);
     vragen(root, '2. Wat is het waarschijnlijkste volgende woord?', [['&lt;bos&gt; I know …', '<b>&lt;eos&gt;</b>, met kans 2/3. Enkel “know” telt. Emma krijgt 1/3.'], ['&lt;bos&gt; Emma do …', 'Gelijke stand: <b>I</b> en <b>know</b> hebben allebei kans 1/2.'], ['&lt;bos&gt; am I …', 'Gelijke stand: <b>am</b> en <b>know</b> hebben allebei kans 2/5. Het model weet niet meer dat er al “am” stond.']]);
   }
   function perplex(root) {
@@ -29,7 +29,7 @@ const ZELF = '<p class="zacht">Voor deze oefenzitting bestaat geen modeloplossin
     keuze(k, 'Zin', Z.map((x, i) => [i, `(${x[1]}) ${x[0]}`]), 0, v => { zin = +v; teken(); });
     add(k, '<div style="height:8px"></div>');
     keuze(k, 'Model', [['0', '3. Enkel bigrammen'], ['1', '5. Met smoothing']], '0', v => { glad = v; teken(); });
-    vragen(root, 'Wat telt mee in N?', [['Tel je &lt;bos&gt; en &lt;eos&gt; mee?', 'Hier tellen alle <b>voorspelde</b> woorden: &lt;eos&gt; dus wel, &lt;bos&gt; niet. N is dan het aantal factoren in het product. Neem je een andere N, dan veranderen de getallen. Vermeld dus altijd je keuze.']], '');
+    vragen(root, 'Wat telt mee in N?', [['Tel je &lt;bos&gt; en &lt;eos&gt; mee?', 'Hier tellen alle <b>voorspelde</b> woorden: &lt;eos&gt; dus wel, &lt;bos&gt; niet. N is dan het aantal factoren in het product. Neem je een andere N, dan veranderen de getallen.']], '');
   }
   registerOpgave({ id: 'oz11-bigrammen', zitting: 11, nr: '1', titel: 'Bigrammen', tabs: [{ id: 'tellen', titel: '1, 2, 4. Tellen', bouw: tellen }, { id: 'perplexity', titel: '3, 5. Perplexity', bouw: perplex }] });
 })();

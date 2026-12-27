@@ -3,7 +3,7 @@
   const Q = { A: 5, B: 3, C: 1 };
   function eps(root) {
     const k = vak(root, 'ε-greedy', '<p>In toestand s zijn er drie acties, met Q-waarden 5, 3 en 1. Met kans 1 − ε neemt de agent de beste actie (<b>benutten</b>). Met kans ε (epsilon) kiest hij willekeurig uit alle drie (<b>verkennen</b>). De beste actie zit daar ook bij.</p>'), z = add(root, '<section class="vak"></section>');
-    const toon = ({ e }) => { z.innerHTML = `<h2>Kans per actie</h2>${kansbalken([['A, Q = 5', 1 - e + e / 3, null, 'goed'], ['B, Q = 3', e / 3], ['C, Q = 1', e / 3]])}<p style="margin-top:12px">A: <code>${komma(1 - e)} + ${komma(e)}/3 = ${komma(1 - e + e / 3)}</code>. B en C: elk <code>${komma(e)}/3 = ${komma(e / 3)}</code>.</p><p>C krijgt evenveel kans als B, ook al lijkt C veel slechter. En zolang ε niet daalt, blijft dat zo.</p>`; };
+    const toon = ({ e }) => { z.innerHTML = `<h2>Kans per actie</h2>${kansbalken([['A, Q = 5', 1 - e + e / 3, null, 'goed'], ['B, Q = 3', e / 3], ['C, Q = 1', e / 3]])}<p style="margin-top:12px">A: <code>${komma(1 - e)} + ${komma(e)}/3 = ${komma(1 - e + e / 3)}</code>. B en C: elk <code>${komma(e)}/3 = ${komma(e / 3)}</code>.</p><p>C krijgt evenveel kans als B, ook al lijkt C veel slechter.</p>`; };
     toon(regelaars(k, [['e', 'ε', 0, 1, .05, .2]], toon).v);
   }
   function functie(root) {

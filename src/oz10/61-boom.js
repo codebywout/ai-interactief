@@ -15,7 +15,7 @@
     let rol = 0; const r1 = add(k, '<div class="rij" style="margin-bottom:8px"><span style="min-width:60px">Knoop</span></div>'), r2 = add(k, '<div class="rij"><span style="min-width:60px">Letter</span></div>');
     keuze(r1, 'Knoop', [['', 'Wortel'], ['C', 'Tak C'], ['T', 'Tak T']], '', v => { pad = v; toon(rol); });
     keuze(r2, 'Letter', NR.map((n, i) => [i, `${n} letter`]), 0, v => { rol = +v; toon(rol); });
-    vak(root, 'De boom', `<div class="takken"><div class="tak"><b class="letter">C</b><p>Voorspel <b>+</b></p><div class="rij">${W.filter(w => w[0][0] === 'C').map(w => woord(w, 0)).join('')}</div></div><div class="tak"><b class="letter">T</b><p>Voorspel <b>−</b></p><div class="rij">${W.filter(w => w[0][0] === 'T').map(w => woord(w, 0)).join('')}</div></div></div><p style="margin-top:10px">Vraag enkel de eerste letter. Dat geeft <b>4 van de 5</b> juist. De boom mocht twee niveaus diep zijn, maar het tweede niveau helpt niet.</p>`);
+    vak(root, 'De boom', `<div class="takken"><div class="tak"><b class="letter">C</b><p>Voorspel <b>+</b></p><div class="rij">${W.filter(w => w[0][0] === 'C').map(w => woord(w, 0)).join('')}</div></div><div class="tak"><b class="letter">T</b><p>Voorspel <b>−</b></p><div class="rij">${W.filter(w => w[0][0] === 'T').map(w => woord(w, 0)).join('')}</div></div></div><p style="margin-top:10px">Vraag enkel de eerste letter. Dat geeft <b>4 van de 5</b> juist. Een tweede niveau helpt niet.</p>`);
   }
   registerOpgave({ id: 'oz10-boom', zitting: 10, nr: '6', titel: 'Beslissingsboom', tabs: [{ id: 'splitsen', titel: 'Splitsen', bouw }] });
   registerOpgave({ id: 'oz10-netwerk', zitting: 10, nr: '7', titel: 'Neuraal netwerk', tabs: [{ id: 'speeltuin', titel: 'Speeltuin', bouw: speeltuin }] });
