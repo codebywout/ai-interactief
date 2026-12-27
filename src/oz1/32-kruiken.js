@@ -20,32 +20,54 @@
       st.push({ pad: [...pad], kind, lus }); pad.push(kind[0].s);
     }
   }
-  function kruiken(root) {
+  function kruiken(root, knoppen) {
     const kruik = (x, max, naam) => `<clipPath id="kr${naam}"><rect x="${x}" y="${190 - max * 38}" width="100" height="${max * 38}"/></clipPath><g clip-path="url(#kr${naam})"><rect class="kruikwater" data-w="${naam}" x="${x}" y="190" width="100" height="160"/></g>
-      ${Array.from({ length: max }, (_, i) => `<path d="M${x} ${190 - (i + 1) * 38}h14" stroke="var(--veld-sterk)" stroke-width="1.500"/><text class="grijs" x="${x + 24}" y="${190 - (i + 1) * 38 + 9}" style="font-size:11px">${i + 1}</text>`).join('')}
+      ${Array.from({ length: max }, (_, i) => `<path d="M${x} ${190 - (i + 1) * 38}h14" stroke="var(--veld-sterk)" stroke-width="1.500"/><text class="grijs" x="${x + 24}" y="${190 - (i + 1) * 38 + 9}" style="font-size:12px">${i + 1}</text>`).join('')}
       <path class="kruik" d="M${x} ${190 - max * 38 - 12}V190h100V${190 - max * 38 - 12}"/><text x="${x + 50}" y="210"><tspan style="font-weight:600">${naam}</tspan> · ${max} liter</text>`;
-    const svg = add(root, `<svg class="beeld" style="max-width:400px" viewBox="0 0 360 224" role="img">${kruik(50, 4, 'x')}${kruik(210, 3, 'y')}</svg>`);
+    const knop = (i, x, y, b, t) => `<g class="knopje" data-a="${i}" role="button" tabindex="0" aria-label="${ACTIES[i][0]}" transform="translate(${x},${y})"><rect x="${-b / 2}" y="-17" width="${b}" height="34" rx="4"/><text>${t}</text></g>`;
+    const [a, b] = knoppen ? [20, 240] : [50, 210];
+    const svg = add(root, `<svg class="beeld" style="max-width:${knoppen ? 440 : 400}px" viewBox="${knoppen ? '0 -34 360 298' : '0 0 360 224'}" role="${knoppen ? 'group' : 'img'}">${kruik(a, 4, 'x')}${kruik(b, 3, 'y')}${knoppen ? knop(0, 70, -14, 100, 'Vul x') + knop(1, 290, -14, 100, 'Vul y') + knop(5, 180, 98, 92, 'x → y') + knop(4, 180, 142, 92, 'y → x') + knop(2, 70, 244, 100, 'Leeg x') + knop(3, 290, 244, 100, 'Leeg y') : ''}</svg>`);
     return s => { ['x', 'y'].forEach((k, i) => { $(`[data-w=${k}]`, svg).style.transform = `translateY(${-38 * s[i]}px)`; }); svg.setAttribute('aria-label', `Kruik x bevat ${s[0]} liter, kruik y ${s[1]} liter`); };
   }
   function opgave(root) {
     add(root, `<section class="vak"><h2>Opgave</h2><p>Je hebt een kruik x van 4 liter en een kruik y van 3 liter. Je kan ze enkel vullen, leegmaken of in elkaar overgieten. Zorg dat er precies <b>2 liter in de kruik van 4 liter</b> zit. Zoek een goede heuristiek en doe <a href="#oz1-kruiken/klimmen">hill climbing</a>.</p></section>`);
-    const t = add(root, `<section class="vak spel"><h2 style="margin:0">Probeer het zelf</h2><div data-kr></div><div class="rij">${ACTIES.map(([n], i) => `<button type="button" data-a="${i}">${n}</button>`).join('')}</div><div class="bericht" role="status"></div><div class="rij"><button type="button" data-terug>Zet terugnemen</button><button type="button" data-opnieuw>Opnieuw</button></div></section>`);
-    const zet = kruiken($('[data-kr]', t));
-    let pad = [[0, 0]];
+    const t = add(root, `<section class="vak spel">${spelkop()}<div data-kr></div><div class="bericht" role="status"></div>${spelvoet()}</section>`);
+    const zet = kruiken($('[data-kr]', t), true);
+    let pad = [[0, 0]], timer = 0, speelt = false;
+    const stop = () => { clearTimeout(timer); speelt = false; };
     const teken = () => {
       const s = pad.at(-1), n = pad.length - 1, klaar = isDoel(s), lus = pad.slice(0, -1).some(p => zelfde(p, s));
+      if (klaar) stop();
       zet(s);
-      t.querySelectorAll('[data-a]').forEach((b, i) => { b.disabled = klaar || !ACTIES[i][1](s); });
-      $('[data-terug]', t).disabled = !n;
-      $('.bericht', t).className = `bericht${klaar ? ' goed' : ''}`;
-      $('.bericht', t).innerHTML = `<div>${klaar ? `Gelukt in ${n} stappen.${n === 6 ? ' Korter kan niet.' : ' Het kan in 6.'}` : lus ? 'Deze toestand had je al: een lus.' : 'Doel: 2 liter in x en niets in y.'}</div><div class="zacht">Toestand <code>${T(s)}</code> · h = ${F[s[0]]} + ${F[s[1]]} = ${h(s)} · pad <span class="mono" style="white-space:normal">${pad.map(T).join(' → ')}</span></div>`;
+      t.querySelectorAll('[data-a]').forEach(b => { const uit = klaar || !ACTIES[b.dataset.a][1](s); b.classList.toggle('uit', uit); b.setAttribute('aria-disabled', uit); });
+      $('[data-terug]', t).disabled = $('[data-opnieuw]', t).disabled = !n;
+      losKnop(t, speelt);
+      meld(t, klaar ? 'goed' : '', klaar ? `Gelukt.${n === 6 ? ' Korter kan niet.' : ' Het kan in 6 stappen.'}` : lus ? 'Deze toestand had je al: een lus.' : 'Doel: 2 liter in x en niets in y.', `<code>${T(s)}</code> · h = ${F[s[0]]} + ${F[s[1]]} = ${h(s)}`, aantal(n, 'stap', 'stappen'));
+    };
+    const doe = i => { const s = pad.at(-1), n = !isDoel(s) && ACTIES[i][1](s); if (n) { pad = [...pad, n]; teken(); } };
+    const klik = g => { stop(); doe(g.dataset.a); losKnop(t); };
+    const route = () => {
+      const rij = [[pad.at(-1), []]], gezien = new Set([T(pad.at(-1))]);
+      for (const [s, l] of rij) { if (isDoel(s)) return l; ACTIES.forEach(([, f], i) => { const n = f(s); if (n && !gezien.has(T(n))) { gezien.add(T(n)); rij.push([n, [...l, i]]); } }); }
     };
     t.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.a) pad = [...pad, ACTIES[b.dataset.a][1](pad.at(-1))]; else pad = b.hasAttribute('data-terug') ? pad.slice(0, -1) : [[0, 0]];
+      const g = e.target.closest('[data-a]'), b = e.target.closest('button');
+      if (g) return klik(g);
+      if (!b) return;
+      const speelde = speelt; stop();
+      if (b.hasAttribute('data-terug')) pad = pad.slice(0, -1);
+      else if (b.hasAttribute('data-opnieuw')) pad = [[0, 0]];
+      else if (!speelde) {
+        if (isDoel(pad.at(-1))) pad = [[0, 0]];
+        speelt = true;
+        const l = route(), stap = () => { doe(l.shift()); if (speelt) timer = setTimeout(stap, 900); };
+        timer = setTimeout(stap, 400);
+      }
       teken();
     });
+    opToets(t, '[data-a]', klik);
     teken();
+    return stop;
   }
   function voorstelling(root) {
     const r = (n, v, w) => `<tr><th scope="row">${n}</th><td>${v}</td><td><code>${w}</code></td></tr>`;

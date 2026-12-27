@@ -33,7 +33,7 @@
       }
     }
     add(root, '<section class="vak"><h2>Voorwaarts redeneren</h2><p>Vertrek van de feiten. Zijn alle voorwaarden van een regel bekend, voeg dan het gevolg toe. Loop de regels van boven naar onder af en begin opnieuw, tot je <b>ontbijt</b> hebt.</p></section>');
-    const balk = add(root, '<div></div>'), z = add(root, '<div class="twee"><section class="vak" data-n></section><section class="vak stapkaart"><div class="bericht" aria-live="polite"></div><div data-r></div><div class="bogen" data-f></div></section></div>');
+    const balk = add(root, '<div></div>'), z = add(root, '<div class="zoek beeldeerst"><section class="vak" data-n></section><section class="vak stapkaart"><div class="bericht" aria-live="polite"></div><div data-r></div><div class="bogen" data-f></div></section></div>');
     return speler(balk, st.length, i => {
       const s = st[i], eind = i === st.length - 1;
       $('[data-n]', z).innerHTML = net(n => s.r?.[0] === n ? (eind ? 'doel' : 'nu') : s.feit.includes(n) ? 'op' : '', s.r);
@@ -51,7 +51,7 @@
       st.push({ d, r, doel, ok, t: r ? `<b>${d}</b> is geen feit. Vervang het door de voorwaarden van zijn regel: ${lijst(r[1])}.` : `<b>${d}</b> is een feit: schrap het.${doel.length ? '' : ' Er blijft niets over, dus we hebben <code>false ←</code>. Dat is een tegenspraak. <b>Bewezen:</b> je kan een dessert maken.'}` });
     }
     add(root, `<section class="vak"><h2>Achterwaarts redeneren</h2><p>Vertrek van het doel en vraag je telkens af wat je daarvoor nodig hebt. Je hebt nu <b>taart, aardbeien, suiker en water</b>.</p></section>`);
-    const balk = add(root, '<div></div>'), z = add(root, '<div class="twee"><section class="vak" data-n></section><section class="vak stapkaart"><div class="bericht" style="min-height:100px" aria-live="polite"></div><ol class="afleiding"></ol></section></div>');
+    const balk = add(root, '<div></div>'), z = add(root, '<div class="zoek beeldeerst"><section class="vak" data-n></section><section class="vak stapkaart"><div class="bericht" style="min-height:100px" aria-live="polite"></div><ol class="afleiding"></ol></section></div>');
     $('.afleiding', z).style.minHeight = `${st.length * 28}px`;
     return speler(balk, st.length, i => {
       const s = st[i], eind = i === st.length - 1;

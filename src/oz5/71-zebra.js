@@ -23,17 +23,25 @@
   function puzzel(root) {
     const K = ['–', 'Rood', 'Wit', 'Blauw'], N = ['–', 'Spanjaard', 'Noor', 'Italiaan'], s = { k: [0, 0, 0], n: [0, 0, 0] };
     vak(root, 'Opgave', '<p>Drie huizen staan naast elkaar, elk met een andere kleur en een bewoner met een andere nationaliteit. <b>Wie woont in het witte huis?</b></p>');
-    const z = add(root, '<section class="vak spel"><p style="margin:0">Klik op de kleur of de bewoner om ze te wijzigen.</p><div class="deuren huizen"></div><div data-r></div><div class="bericht" role="status"></div></section>');
+    const huis = '<svg class="huisje" viewBox="0 0 64 50" aria-hidden="true"><path d="M4 23L32 3l28 20h-6v24H10V23z"/></svg>';
+    const z = add(root, `<section class="vak spel">${spelkop()}<div class="twee"><table class="rooster zebra"><tr><th></th>${H.map(h => `<th scope="col">${huis}Huis ${h}</th>`).join('')}</tr>${[...K.slice(1).map((t, i) => ['k', i + 1, t]), ...N.slice(1).map((t, i) => ['n', i + 1, t])].map(([g, v, t]) => `<tr><th scope="row">${t}</th>${H.map((h, i) => `<td><button type="button" data-q="${g}${v}${i}" aria-label="${t} in huis ${h}"></button></td>`).join('')}</tr>`).join('')}</table><div data-r></div></div><div class="bericht" role="status"></div>${spelvoet({ terug: false, los: false })}</section>`);
     const teken = () => {
-      const f = document.activeElement?.dataset?.q;
-      $('.huizen', z).innerHTML = H.map((h, i) => `<div class="huis k${s.k[i]}"><b>Huis ${h}</b><button type="button" data-q="k${i}">${K[s.k[i]]}</button><button type="button" data-q="n${i}">${N[s.n[i]]}</button></div>`).join('');
-      if (f) $(`[data-q="${f}"]`, z)?.focus();
+      z.querySelectorAll('[data-q]').forEach(b => { const [g, v, i] = b.dataset.q, aan = s[g][i] === +v; b.setAttribute('aria-pressed', aan); b.textContent = aan ? '✓' : ''; });
+      z.querySelectorAll('.huisje').forEach((h, i) => h.setAttribute('class', `huisje k${s.k[i]}`));
       const sp = s.n.indexOf(1), no = s.n.indexOf(2), vol = [...s.k, ...s.n].every(Boolean), an = l => new Set(l.filter(Boolean)).size === l.filter(Boolean).length;
       const r = [['Alle kleuren en bewoners zijn verschillend', an(s.k) && an(s.n) ? (vol ? 1 : 0) : -1], ['De Spanjaard woont net rechts van het rode huis', sp < 0 ? 0 : sp === 0 ? -1 : s.k[sp - 1] ? (s.k[sp - 1] === 1 ? 1 : -1) : 0], ['De Noor woont in het blauwe huis', no < 0 || !s.k[no] ? 0 : s.k[no] === 3 ? 1 : -1], ['De Italiaan woont in huis 2', s.n[1] ? (s.n[1] === 3 ? 1 : -1) : 0]];
       $('[data-r]', z).innerHTML = `<ul class="sleutel" style="display:grid;margin:0;font-size:var(--t)">${r.map(([t, o]) => `<li class="${['nee', 'zacht', 'ja'][o + 1]}">${['✗', '○', '✓'][o + 1]} ${t}</li>`).join('')}</ul>`;
-      const goed = r.every(x => x[1] === 1), b = $('.bericht', z); b.className = `bericht ${goed ? 'goed' : r.some(x => x[1] < 0) ? 'laat' : ''}`; b.innerHTML = `<div>${goed ? '<b>Opgelost.</b> De Spanjaard woont in het witte huis.' : r.some(x => x[1] < 0) ? 'Er is een regel geschonden.' : 'Nog niet alles is ingevuld.'}</div>`;
+      const goed = r.every(x => x[1] === 1), mis = r.some(x => x[1] < 0), n = [...s.k, ...s.n].filter(Boolean).length;
+      meld(z, goed ? 'goed' : mis ? 'laat' : '', goed ? '<b>Opgelost.</b> De Spanjaard woont in het witte huis.' : mis ? 'Er is een regel geschonden.' : n ? 'Tot nu toe klopt alles.' : 'Kies voor elke kleur en elke bewoner een huis.', '', `${n} van 6`);
+      $('[data-opnieuw]', z).disabled = !n;
     };
-    z.addEventListener('click', e => { const q = e.target.closest('[data-q]')?.dataset.q; if (q) { s[q[0]][q[1]] = (s[q[0]][q[1]] + 1) % 4; teken(); } }); teken();
+    z.addEventListener('click', e => {
+      const q = e.target.closest('[data-q]')?.dataset.q;
+      if (q) { const l = s[q[0]], v = +q[1], i = +q[2], aan = l[i] === v; if (l.includes(v)) l[l.indexOf(v)] = 0; if (!aan) l[i] = v; }
+      else if (e.target.closest('[data-opnieuw]')) { s.k.fill(0); s.n.fill(0); } else return;
+      teken();
+    });
+    teken();
   }
   function clauses(root) {
     vak(root, 'Van zinnen naar clauses', `<p><code>L(h, n)</code>: in huis h woont nationaliteit n. <code>C(h, c)</code>: huis h heeft kleur c. Er zijn 3 huizen, 3 kleuren en 3 nationaliteiten: 9 + 9 = <b>18 letters</b>. We korten af: <code>L1S</code> is L(1, S), de Spanjaard in huis 1.</p>${tabel(['Regel', 'In logica', 'Clauses'], G.map(([z, l, c]) => [z, `<code>${l}</code>`, `<div class="clauses">${c.map(x => `<span>${x.join(' ∨ ')}</span>`).join('')}</div>`]))}`);
@@ -41,8 +49,8 @@
   }
   function walksat(root) {
     let m = lees(T.T2), wie = '', nr = 'T2';
-    const k = vak(root, 'WalkSAT', '<p>WalkSAT begint met willekeurige waarden en klapt telkens één letter om:</p><ol><li>Kies willekeurig een clause die onwaar is.</li><li>Met kans 0,5: klap een willekeurige letter uit die clause om.</li><li>Anders: klap de letter om die de meeste clauses waar maakt.</li></ol><div class="rij"><button type="button" data-a="T1">Begin met T1</button><button type="button" data-a="T2">Begin met T2</button><button type="button" class="p" data-a="stap">Eén stap</button></div>');
-    const z = add(root, '<div class="blad"><section class="vak spel"><div class="bericht" role="status"></div><p class="kopje" style="margin:0">Elke knop toont de waarde en de kans dat WalkSAT die letter nu omklapt. Klik om zelf om te klappen.</p><div class="keuzes props"></div></section><section class="vak"><h2>Clauses</h2><div class="clauses"></div></section></div>');
+    vak(root, 'WalkSAT', '<p>WalkSAT begint met willekeurige waarden en klapt telkens één letter om:</p><ol><li>Kies willekeurig een clause die onwaar is.</li><li>Met kans 0,5: klap een willekeurige letter uit die clause om.</li><li>Anders: klap de letter om die de meeste clauses waar maakt.</li></ol>');
+    const z = add(root, '<div class="blad"><section class="vak spel"><div class="bericht" role="status"></div><p class="kopje" style="margin:0">Elke knop toont de waarde en de kans dat WalkSAT die letter nu omklapt. Klik om zelf om te klappen.</p><div class="keuzes props"></div><div class="rij spelvoet"><button type="button" class="p" data-a="stap">Eén stap</button><button type="button" class="eind" data-a="T1">Begin met T1</button><button type="button" data-a="T2">Begin met T2</button></div></section><section class="vak"><h2>Clauses</h2><div class="clauses"></div></section></div>');
     const teken = () => {
       const f = onwaar(m), q = kansen(m), foc = document.activeElement?.dataset?.p;
       const b = $('.bericht', z), kans1 = PR.filter(p => !onwaar(klap(m, p)).length).reduce((s, p) => s + (q[p] || 0), 0);
@@ -51,11 +59,12 @@
       b.innerHTML = `<div>${wie}${f.length ? `<b>${f.length} clause${f.length > 1 ? 's zijn' : ' is'} onwaar.</b> ${nr === 'T1' ? 'WalkSAT kiest er één van de 16. C1B zit in twee ervan, telkens samen met een letter die even goed is: 2/16 · 1/2 = <b>1/16</b>.' : nr === 'T2' ? `Die clause wordt dus zeker gekozen. Alleen C3W maakt alles waar. De kans daarop is 0,5 · 1/3 (willekeurig) + 0,5 · 1 (beste letter) = <b>${alsBreuk(kans1)}</b>.` : kans1 ? `De kans om in deze stap klaar te zijn is ${komma(kans1)}.` : ''}` : `<b>Alle clauses zijn waar.</b> ${wo ? `De ${{ S: 'Spanjaard', N: 'Noor', I: 'Italiaan' }[wo]} woont in het witte huis.${m.L1S ? ' Maar de Spanjaard woont in huis 1, en daar staat geen huis links van. Hier zie je waarom <code>¬L1S</code> nodig is.' : ''}` : ''}`}</div>`;
       $('.props', z).innerHTML = PR.map(p => `<button type="button" data-p="${p}" class="${m[p] ? 'juist' : ''}" aria-label="${p} is ${m[p] ? 'waar' : 'onwaar'}">${p} = ${+m[p]}<small>${q[p] ? alsBreuk(q[p], 48) : ''}</small></button>`).join('');
       if (foc) $(`[data-p="${foc}"]`, z)?.focus();
+      $('[data-a=stap]', z).disabled = !f.length;
       $('.clauses', z).innerHTML = CL.map(c => `<span class="${f.includes(c) ? 'mis' : 'ok'}">${c.map(l => waar(m, l) ? `<b>${l}</b>` : l).join(' ∨ ')}</span>`).join('');
     };
     const doe = (p, t) => { m = klap(m, p); wie = t; nr = ''; teken(); };
     z.addEventListener('click', e => { const p = e.target.closest('[data-p]')?.dataset.p; if (p) doe(p, `Je klapte ${p} om. `); });
-    k.addEventListener('click', e => {
+    z.addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
       if (a !== 'stap') { m = lees(T[a]); nr = a; wie = ''; return teken(); }
       const f = onwaar(m); if (!f.length) return;

@@ -94,9 +94,9 @@
   }
 
   function zelf(root) {
-    const t = add(root, `<section class="vak spel"><h2 style="margin:0">Welke bladeren worden gesnoeid?</h2><p style="margin:0">Reken depth-first van links naar rechts, en snoei zodra α ≥ β. Klik op elk blad dat je niet hoeft te bekijken en controleer.</p><div data-b></div><div class="bericht" role="status"></div><div class="rij"><button type="button" class="p" data-a="check">Controleer</button><button type="button" data-a="leeg">Wissen</button><button type="button" data-a="opg">Boom van de opgave</button><button type="button" data-a="nieuw">Nieuwe boom</button></div></section>`);
-    let N, pl, weg, keus, na;
-    const laad = T => { ({ N, pl } = vlak(T)); const r = alfabeta(N); weg = new Set(bladeren(N).filter(b => r.weg.has(b))); keus = new Set(); na = false; };
+    const t = add(root, `<section class="vak spel">${spelkop('Welke bladeren worden gesnoeid?')}<p style="margin:0">Reken depth-first van links naar rechts, en snoei zodra α ≥ β. Welke bladeren hoef je niet te bekijken?</p><div data-b></div><div class="bericht" role="status"></div><div class="rij spelvoet"><button type="button" class="p" data-a="check">Controleer</button><button type="button" data-a="leeg">Wissen</button><button type="button" class="eind" data-a="opg">Boom van de opgave</button><button type="button" data-a="nieuw">Andere boom</button></div></section>`);
+    let N, pl, weg, keus, na, eigen;
+    const laad = T => { eigen = T === OPG; ({ N, pl } = vlak(T)); const r = alfabeta(N); weg = new Set(bladeren(N).filter(b => r.weg.has(b))); keus = new Set(); na = false; };
     const teken = () => {
       const focus = document.activeElement?.closest?.('[data-q]')?.dataset.q, kn = new Map();
       for (const [id, n] of N) {
@@ -108,8 +108,8 @@
       $('.schuif', t).scrollLeft = oud;
       if (focus) $(`[data-q="${focus}"]`, t)?.focus({ preventScroll: true });
       const goed = [...keus].filter(b => weg.has(b)).length, te = keus.size - goed, mist = weg.size - goed, ok = !te && !mist;
-      $('.bericht', t).className = `bericht${na ? (ok ? ' goed' : ' laat') : ''}`;
-      $('.bericht', t).innerHTML = `<div>${!na ? `${keus.size} aangeduid.` : ok ? `<b>Helemaal juist:</b> ${weg.size} van de ${bladeren(N).length} bladeren vallen weg.` : `${goed} juist (groen)${mist ? `, ${mist} gemist (groene stippellijn)` : ''}${te ? `, ${te} te veel (rood)` : ''}.`}</div>`;
+      $('[data-a=check]', t).disabled = na || !keus.size; $('[data-a=leeg]', t).disabled = !keus.size; $('[data-a=opg]', t).disabled = eigen;
+      meld(t, na ? (ok ? 'goed' : 'laat') : '', `${!na ? 'Klik op de bladeren die wegvallen.' : ok ? `<b>Helemaal juist:</b> ${weg.size} van de ${bladeren(N).length} bladeren vallen weg.` : `${goed} juist (groen)${mist ? `, ${mist} gemist (groene stippellijn)` : ''}${te ? `, ${te} te veel (rood)` : ''}.`}`, '', `${keus.size} aangeduid`);
     };
     const klik = e => { const g = e.target.closest('[data-q]'); if (!g) return; const q = g.dataset.q; g.focus(); if (keus.has(q)) keus.delete(q); else keus.add(q); na = false; teken(); };
     t.addEventListener('click', e => {
@@ -118,7 +118,7 @@
       else { const wil = T => Array.isArray(T) ? T.map(wil) : Math.floor(Math.random() * 10); do laad(wil(OPG)); while (weg.size < 5); }
       teken();
     });
-    t.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-q]')) { e.preventDefault(); klik(e); } });
+    opToets(t, '[data-q]', g => klik({ target: g }));
     laad(OPG); teken();
   }
   registerOpgave({ id: 'oz3-minimax', zitting: 3, nr: '2.1', titel: 'Minimax en pruning', tabs: [{ id: 'minimax', titel: 'Minimax', bouw: minimax }, { id: 'pruning', titel: 'Alfa-bèta-pruning', bouw: pruning }, { id: 'zelf', titel: 'Zelf proberen', bouw: zelf }] });

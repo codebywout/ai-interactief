@@ -92,6 +92,14 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1
 .beeld .wit{fill:var(--wit);font-weight:600}.beeld .grijs{fill:var(--zacht)}.beeld .klik{cursor:pointer}
 .beeld .hout{fill:var(--veld)}.beeld .vlakje{fill:var(--merk)}
 .ja{color:var(--goed);font-weight:600}.nee{color:var(--laat);font-weight:600}
+/* bouwstenen van een spel */
+.spel .bericht{min-height:62px;gap:2px}.stand{justify-content:space-between;gap:0 12px;font-variant-numeric:tabular-nums}.stand span:last-child{margin-left:auto}
+.rivier:has(.veld){max-width:760px;margin:0 auto}.rivier .veld{fill:transparent;stroke:transparent;stroke-width:1.5}.rivier [data-w]{transition:transform .35s var(--vlot),opacity var(--snel)}.rivier .kan{cursor:pointer}.rivier .kan .veld{fill:color-mix(in srgb,var(--vlak) 55%,transparent);stroke:var(--goed);stroke-dasharray:4 3}.rivier .kan:hover .veld{fill:var(--vlak)}.rivier .nee-{opacity:.5}.rivier g:focus{outline:0}.rivier g:focus-visible .veld{stroke:var(--focus);stroke-width:2.5;stroke-dasharray:none}
+.knopje{cursor:pointer}.knopje rect{fill:var(--vlak);stroke:var(--veld)}.knopje:hover rect{fill:var(--druk)}.knopje.uit{opacity:.4;cursor:default}.knopje.uit rect{fill:var(--vul)}
+.koek.klik{outline:0}.koek.mee rect{stroke:var(--stam);stroke-width:3}
+button.afgeleid{border-color:var(--stam)}button.nee-{opacity:.5}.spelvoet .eind{margin-left:auto}.keuzes.vier{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rooster.staand th[scope=col]{vertical-align:bottom;padding-inline:0}.rooster.staand th[scope=col]>span{writing-mode:vertical-rl;rotate:180deg;white-space:nowrap}
+.zebra :is(td,th){padding-inline:8px}.zebra button{width:52px}.zebra tr:nth-child(4)>*{border-bottom-color:var(--veld)}.huisje{display:block;width:52px;margin:0 auto 4px;fill:var(--vul);stroke:var(--veld-sterk);stroke-width:1.5}.huisje.k1{fill:#c50f1f}.huisje.k2{fill:#fff}.huisje.k3{fill:var(--merk)}
 /* Hanoi */
 .spelkop h2{margin:0 auto 0 0;font-size:var(--t-kop)}.spelvoet [data-los]{margin-left:auto}.hanoi .pinvak{cursor:pointer}.hanoi .veld{fill:var(--vul);stroke:transparent;stroke-width:2;transition:fill var(--snel) var(--vlot)}.hanoi .pinvak:hover .veld{fill:var(--druk)}.hanoi .van .veld{fill:var(--stam-l);stroke:var(--stam)}.hanoi .kan .veld{fill:var(--goed-l);stroke:var(--goed);stroke-dasharray:6 4}.hanoi .nee- :is(.hout,text){opacity:.45}.hanoi .pinvak:focus{outline:0}.hanoi .pinvak:focus-visible .veld{stroke:var(--focus);stroke-dasharray:none}.hanoi .hout{fill:color-mix(in srgb,var(--veld-sterk) 45%,var(--vlak))}.hanoi .schijf{fill:var(--merk);stroke:var(--vlak);stroke-width:1.5}.hanoi .gekozen .schijf{fill:var(--merk-diep);stroke:var(--stam)}
 .graaf line{stroke:var(--veld);stroke-width:1}.graaf circle{fill:var(--veld-sterk)}.graaf .spoor{fill:none;stroke:var(--stam);stroke-width:3;stroke-linejoin:round}.graaf .hier{fill:var(--merk);stroke:var(--vlak);stroke-width:2}.graaf .eind{fill:var(--vast-groen)}
@@ -130,7 +138,7 @@ table.smal :is(th,td){padding:5px 10px}tr.hier>*{background:var(--stam-l);font-w
 .boom .deel{font-weight:700;text-decoration:underline}.boom .afgekeurd.doel text{fill:var(--wit)}
 .beeld .links{text-anchor:start}.waarde.botst rect{fill:var(--let-l);stroke:var(--let)}.waarde.botst path{stroke:var(--let)}.sleutel .botst{background:var(--let-l);border-color:var(--let)}.sleutel .uit{background:var(--vul);opacity:.5}
 .boog{fill:none;stroke:var(--veld-sterk);stroke-width:1.5}.boog.dik{stroke:var(--stam);stroke-width:3}.pijl{fill:var(--veld-sterk)}.pijl.dik{fill:var(--stam)}
-.rooster{width:auto}.rooster :is(th,td){padding:4px 6px;text-align:center}.rooster th[scope=row]{text-align:left}.rooster button{min-width:36px;padding:0;width:36px;height:32px}.rooster button[aria-pressed=true]{background:var(--vast-groen);border-color:var(--vast-groen);color:var(--wit)}
+.rooster{width:auto}.rooster :is(th,td){padding:4px 6px;text-align:center}.rooster th[scope=row]{text-align:left;vertical-align:middle}.rooster button{min-width:36px;padding:0;width:36px;height:32px}.rooster button[aria-pressed=true]{background:var(--vast-groen);border-color:var(--vast-groen);color:var(--wit)}
 /* ---- oefenzitting 4: logica ---- */
 .tabelwaar{width:auto}.tabelwaar :is(th,td){text-align:center}.tabelwaar th{white-space:nowrap}.tv{font-weight:600}.tv.waar{background:var(--goed-l);color:var(--goed)}.tv.onwaar{background:var(--laat-l);color:var(--laat)}.tabelwaar .hier>.tv:first-child{box-shadow:inset 4px 0 var(--stam)}
 .keuzes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.keuzes button{font-family:var(--letter-code);font-size:var(--t-klein);padding:0 6px}.keuzes.lijn{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.keuzes.lijn button{justify-content:flex-start;padding:0 10px}
@@ -161,7 +169,6 @@ td.getal,th.getal{text-align:right;font-variant-numeric:tabular-nums}td.ok{backg
 .eqs{display:grid;gap:6px}.eqs div{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;padding:8px 12px;border:1px solid var(--veld);border-radius:var(--hoek-s);font-size:var(--t-kop)}.eqs code{overflow-x:auto}.eqs code:first-child{text-align:right}.eqs .nu{background:var(--stam-l);border-color:var(--stam)}.eqs .mis{background:var(--laat-l);border-color:var(--laat)}.gevallen{font-family:var(--letter)}
 .afleiding code{white-space:normal}
 .punt.uur0 rect{fill:var(--stam-l);stroke:var(--stam)}.punt.uur1 rect{fill:var(--goed-l);stroke:var(--goed)}.punt.uur2 rect{fill:var(--let-l);stroke:var(--let)}
-.huis{display:grid;gap:8px;padding:12px;border:2px solid var(--veld);border-radius:var(--hoek-m);background:var(--vul);text-align:center}.deuren .huis button{min-height:var(--knop);padding:0 4px;border-width:1px;border-radius:var(--hoek-s);justify-content:center;font-size:var(--t-klein)}.huis.k1{border-color:#c50f1f}.huis.k2{background:#fff;color:#242424}.huis.k3{border-color:var(--merk)}
 .props{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.props button{flex-direction:column;gap:0;height:46px}.props small{font-weight:400;min-height:1.2em}
 /* oefenzitting 6 */
 .onzicht{visibility:hidden}.afleid{display:grid;gap:4px}.afleid .som{padding:6px 10px;border-radius:var(--hoek-s)}.afleid .nu{background:var(--stam-l)}.sleutel b{color:var(--inkt)}
@@ -187,3 +194,4 @@ td.getal,th.getal{text-align:right;font-variant-numeric:tabular-nums}td.ok{backg
 .stapelbalk{display:flex;height:72px;border-radius:var(--hoek-s);overflow:hidden}.stapelbalk span{display:grid;place-content:center;text-align:center;min-width:0;background:var(--vul);font-size:var(--t-klein);border-right:2px solid var(--vlak)}.stapelbalk .k1{background:color-mix(in srgb,var(--merk) 35%,var(--vlak))}.stapelbalk .k2{background:color-mix(in srgb,#d07a00 35%,var(--vlak))}
 .stippen{display:flex;flex-wrap:wrap;gap:5px}.stippen i{width:11px;height:11px;border-radius:50%;background:var(--merk)}.stippen .ziek{background:#d13438}
 @media(max-width:480px){.beeld.bi text{font-size:24px}}
+@media(max-width:480px){.keuzes.vier{grid-template-columns:1fr 1fr}.rooster.staand :is(th,td){padding-inline:3px}}

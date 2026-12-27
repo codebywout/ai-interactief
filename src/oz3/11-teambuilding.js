@@ -16,19 +16,22 @@
   const RIJ = [...'KDFJNBM'];
 
   function opgave(root) {
-    add(root, `<section class="vak"><h2>Opgave</h2><p>Zeven collega’s kiezen elk één activiteit. Meerdere mensen mogen hetzelfde doen, en een activiteit mag leeg blijven. De activiteiten zijn genummerd volgens hun beginuur.</p>
-      <ul>${[...Object.values(UN), ...BIN.map(b => b[4])].map(t => `<li>${t}.</li>`).join('')}</ul>
+    const w = add(root, '<div class="twee"></div>');
+    add(w, `<section class="vak"><h2>Opgave</h2><p>Zeven collega’s kiezen elk één activiteit. Meerdere mensen mogen hetzelfde doen, en een activiteit mag leeg blijven. De activiteiten zijn genummerd volgens hun beginuur.</p>
+      <ul>${[...Object.values(UN), ...BIN.map(b => b[4])].map(t => `<li data-wens>${t}.</li>`).join('')}</ul>
       <p>Teken de <a href="#oz3-teambuilding/graaf">constraintgraaf</a> met de domeinen. Los daarna op met het <a href="#oz3-teambuilding/algoritme">algoritme voor boomvormige CSP’s</a>, met K als wortel.</p></section>`);
-    const t = add(root, `<section class="vak spel"><h2 style="margin:0">Probeer het zelf</h2><p style="margin:0">Kies in elke rij een activiteit.</p><div class="schuif"><table class="rooster"><tr><th></th>${ACT.map((a, i) => `<th scope="col">${a}<br><span class="zacht">${UUR[i]}</span></th>`).join('')}</tr>${Object.keys(NAAM).map(v => `<tr><th scope="row">${NAAM[v]}</th>${ACT.map((a, i) => `<td><button type="button" data-p="${v}" data-w="${i + 1}" aria-pressed="false" aria-label="${NAAM[v]}: ${a}">${i + 1}</button></td>`).join('')}</tr>`).join('')}</table></div><div class="bericht" role="status"></div><div class="rij"><button type="button" data-leeg>Wissen</button></div></section>`);
+    const t = add(w, `<section class="vak spel">${spelkop()}<div class="schuif"><table class="rooster staand"><tr><th></th>${ACT.map((a, i) => `<th scope="col"><span>${a} <span class="zacht">${UUR[i]}</span></span></th>`).join('')}</tr>${Object.keys(NAAM).map(v => `<tr><th scope="row">${NAAM[v]}</th>${ACT.map((a, i) => `<td><button type="button" data-p="${v}" data-w="${i + 1}" aria-pressed="false" aria-label="${NAAM[v]}: ${a}">${i + 1}</button></td>`).join('')}</tr>`).join('')}</table></div><div class="bericht" role="status"></div>${spelvoet({ terug: false, los: false })}</section>`);
     let toe = {};
+    const wensen = [...root.querySelectorAll('[data-wens]')];
     const teken = () => {
       t.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', toe[b.dataset.p] === +b.dataset.w));
-      const n = Object.keys(toe).length, fout = [...Object.keys(UN).filter(v => toe[v] && !DOM[v].includes(toe[v])).map(v => UN[v]), ...BIN.filter(([x, y, f]) => toe[x] && toe[y] && !f(toe[x], toe[y])).map(b => b[4])], klaar = n === 7 && !fout.length;
-      $('.bericht', t).className = `bericht${fout.length ? ' laat' : klaar ? ' goed' : ''}`;
-      $('.bericht', t).innerHTML = `<div>${fout.length ? `Klopt niet met: ${fout.join('; ')}.` : klaar ? '<b>Opgelost.</b> Alle wensen zijn vervuld.' : n ? `Tot nu toe klopt alles. Nog ${7 - n} te kiezen.` : 'Nog niets gekozen.'}</div>`;
+      const n = Object.keys(toe).length, staat = [...Object.keys(UN).map(v => toe[v] ? DOM[v].includes(toe[v]) : null), ...BIN.map(([x, y, f]) => toe[x] && toe[y] ? f(toe[x], toe[y]) : null)], fout = staat.filter(x => x === false).length, klaar = n === 7 && !fout;
+      wensen.forEach((li, i) => { li.className = staat[i] === null ? '' : staat[i] ? 'ja' : 'nee'; });
+      meld(t, fout ? 'laat' : klaar ? 'goed' : '', fout ? `${aantal(fout, 'wens is', 'wensen zijn')} geschonden, rood in de lijst.` : klaar ? '<b>Opgelost.</b> Alle wensen zijn vervuld.' : n ? 'Tot nu toe klopt alles.' : 'Kies in elke rij een activiteit.', '', `${n} van 7`);
+      $('[data-opnieuw]', t).disabled = !n;
     };
     t.addEventListener('click', e => {
-      if (e.target.closest('[data-leeg]')) toe = {};
+      if (e.target.closest('[data-opnieuw]')) toe = {};
       else { const b = e.target.closest('[data-p]'); if (!b) return; const { p, w } = b.dataset; if (toe[p] === +w) delete toe[p]; else toe[p] = +w; }
       teken();
     });

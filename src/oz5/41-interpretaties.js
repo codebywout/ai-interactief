@@ -10,7 +10,9 @@
       for (const a of A) for (const b of A) { for (const c of A) if (!f2 && heeft(a, b) && heeft(b, c) && !heeft(a, c)) f2 = [a, b, c]; if (!f3 && a !== b && !heeft(a, b) && !heeft(b, a)) f3 = [a, b]; }
       return [f1 && `Neem x = ${d(f1)}. Het paar ${paar(f1, f1)} zit in P, en dat mag niet.`, f2 && `Neem x = ${d(f2[0])}, y = ${d(f2[1])}, z = ${d(f2[2])}. ${paar(f2[0], f2[1])} en ${paar(f2[1], f2[2])} zitten in P, maar ${paar(f2[0], f2[2])} niet.`, f3 && `Neem x = ${d(f3[0])}, y = ${d(f3[1])}. Ze zijn verschillend, en noch ${paar(...f3)} noch ${paar(f3[1], f3[0])} zit in P.`];
     };
+    const VB = { leeg1: [], vol1: ['11'], gelijk: ['11', '22', '33', '44'], orde: ['12', '13', '14', '23', '24', '34'] };
     const teken = () => {
+      z.querySelectorAll('[data-v]').forEach(b => { const v = b.dataset.v, l = VB[v]; b.className = (v.endsWith('1') ? 1 : 4) === n && l.length === P.size && l.every(q => P.has(q)) ? 'gekozen' : ''; });
       const A = D(), f = fouten(), ok = !f.some(Boolean);
       $('[data-g]', z).innerHTML = `<table class="rooster"><tr><th></th>${A.map(b => `<th scope="col">${d(b)}</th>`).join('')}</tr>${A.map(a => `<tr><th scope="row">${d(a)}</th>${A.map(b => `<td><button type="button" data-c="${a}${b}" aria-pressed="${heeft(a, b)}" aria-label="${paar(a, b)}">${heeft(a, b) ? '✓' : ''}</button></td>`).join('')}</tr>`).join('')}</table>`;
       $('[data-p]', z).textContent = `P = {${[...P].sort().map(q => paar(+q[0], +q[1])).join(', ')}}`;
@@ -20,7 +22,7 @@
     z.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.c) { P.has(b.dataset.c) ? P.delete(b.dataset.c) : P.add(b.dataset.c); teken(); return $(`[data-c="${b.dataset.c}"]`, z).focus(); }
-      n = b.dataset.v.endsWith('1') ? 1 : 4; P = new Set({ leeg1: [], vol1: ['11'], gelijk: ['11', '22', '33', '44'], orde: ['12', '13', '14', '23', '24', '34'] }[b.dataset.v]); teken();
+      n = b.dataset.v.endsWith('1') ? 1 : 4; P = new Set(VB[b.dataset.v]); teken();
     });
     P = new Set(['11', '22', '33', '44']); teken();
   }

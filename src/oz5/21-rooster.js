@@ -1,6 +1,6 @@
 /* Opgave 2 · Lessen inplannen met SAT: een graaf kleuren */
 (() => {
-  const L = { AI: ['AI', '01234 02345 11111', 210, 40], CR: ['Cryptography', '02345 33333 00099', 350, 120], OS: ['Operating Systems', '33333 00099', 500, 40], GA: ['Genetic Algorithms', '01234 02345', 210, 200], CY: ['Cybernetics', '01234', 70, 120], MC: ['Complex Systems', '33333 98765 00099', 500, 200], NN: ['Neural Networks', '55555', 70, 215] };
+  const L = { AI: ['AI', '01234 02345 11111', 230, 40], CR: ['Cryptography', '02345 33333 00099', 372, 128], OS: ['Operating Systems', '33333 00099', 540, 40], GA: ['Genetic Algorithms', '01234 02345', 230, 216], CY: ['Cybernetics', '01234', 76, 128], MC: ['Complex Systems', '33333 98765 00099', 540, 216], NN: ['Neural Networks', '55555', 76, 216] };
   const K = Object.keys(L), U = ['08:00', '13:00', '16:00'];
   const samen = (a, b) => L[a][1].split(' ').filter(s => L[b][1].includes(s));
   const E = K.flatMap((a, i) => K.slice(i + 1).filter(b => samen(a, b).length).map(b => [a, b]));
@@ -10,17 +10,33 @@
   }
   function plannen(root) {
     const uur = {};
-    vak(root, 'Van rooster naar graaf', '<p>Elk vak is een knoop. Een lijn betekent: deze twee vakken delen een student. Elk lesuur is een kleur. Klik op een vak om het uur te wijzigen. Buren mogen niet hetzelfde uur hebben.</p>');
-    const z = add(root, '<section class="vak spel"><div data-g></div><div class="bericht" role="status"></div><div class="rij"><button type="button" data-a="los">Toon een oplossing</button><button type="button" data-a="leeg">Begin opnieuw</button></div></section>');
+    vak(root, 'Van rooster naar graaf', '<p>Elk vak is een knoop. Een lijn betekent: deze twee vakken delen een student. Elk lesuur is een kleur. Buren mogen niet hetzelfde uur hebben.</p>');
+    const z = add(root, `<section class="vak spel">${spelkop()}<div data-g></div><div class="bericht" role="status"></div>${spelvoet({ terug: false })}</section>`);
+    /* op een smal scherm twee kolommen, zodat alles past */
+    const SMAL = { CY: [78, 40], AI: [242, 40], GA: [78, 140], CR: [242, 140], OS: [78, 240], MC: [242, 240], NN: [78, 340] }, BREED = Object.fromEntries(K.map(k => [k, L[k].slice(2)])), klein = matchMedia('(max-width:600px)');
     const teken = () => {
+      const smal = klein.matches, P = smal ? SMAL : BREED;
       const fout = E.filter(([a, b]) => uur[a] !== undefined && uur[a] === uur[b]), n = K.filter(k => uur[k] !== undefined).length;
-      $('[data-g]', z).innerHTML = `<div class="schuif"><svg class="beeld" style="max-width:760px;min-width:520px" viewBox="0 10 590 250" role="img" aria-label="Graaf van vakken">${E.map(([a, b]) => `<line class="rand ${fout.some(f => f[0] === a && f[1] === b) ? 'fout' : uur[a] !== undefined && uur[b] !== undefined ? 'ok' : ''}" x1="${L[a][2]}" y1="${L[a][3]}" x2="${L[b][2]}" y2="${L[b][3]}"/>`).join('')}${K.map(k => `<g class="punt klik uur${uur[k] ?? ''}" role="button" tabindex="0" data-x="${k}" aria-label="${L[k][0]}, ${uur[k] === undefined ? 'nog geen uur' : U[uur[k]]}" transform="translate(${L[k][2]},${L[k][3]})"><rect x="-68" y="-21" width="136" height="42" rx="6"/><text y="-7" style="font-size:12.5px">${L[k][0]}</text><text y="10" style="font-weight:400;font-size:12.5px">${uur[k] === undefined ? '–' : U[uur[k]]}</text></g>`).join('')}</svg></div>`;
-      const b = $('.bericht', z); b.className = `bericht ${fout.length ? 'laat' : n === 7 ? 'goed' : ''}`;
-      b.innerHTML = `<div>${fout.length ? `<b>Botsing:</b> ${fout.map(([p, q]) => `${L[p][0]} en ${L[q][0]} (student s${samen(p, q)[0]})`).join('; ')}.` : n === 7 ? '<b>Dit rooster werkt.</b> Geen enkele student zit in twee lessen tegelijk.' : `${n} van de 7 vakken ingepland, zonder botsing.`}</div>`;
+      $('[data-g]', z).innerHTML = `<svg class="beeld" style="max-width:${smal ? 400 : 760}px" viewBox="${smal ? '0 6 320 368' : '0 6 616 244'}" role="group" aria-label="Graaf van vakken">${E.map(([a, b]) => `<line class="rand ${fout.some(f => f[0] === a && f[1] === b) ? 'fout' : uur[a] !== undefined && uur[b] !== undefined ? 'ok' : ''}" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join('')}${K.map(k => `<g transform="translate(${P[k][0]},${P[k][1]})"><g class="punt uur${uur[k] ?? ''}"><rect x="-73" y="-31" width="146" height="62" rx="6"/><text y="-16" style="font-size:13px">${L[k][0]}</text></g>${U.map((u, i) => `<g class="waarde klik ${uur[k] === i ? 'kies' : ''}" role="button" tabindex="0" data-x="${k}${i}" aria-pressed="${uur[k] === i}" aria-label="${L[k][0]} om ${u}" transform="translate(${(i - 1) * 46},11)"><rect x="-21" y="-14" width="42" height="28" rx="4"/><text>${u}</text></g>`).join('')}</g>`).join('')}</svg>`;
+      meld(z, fout.length ? 'laat' : n === 7 ? 'goed' : '', fout.length ? `<b>Botsing:</b> ${fout.map(([p, q]) => `${L[p][0]} en ${L[q][0]} (student s${samen(p, q)[0]})`).join('; ')}.` : n === 7 ? '<b>Dit rooster werkt.</b> Geen enkele student zit in twee lessen tegelijk.' : n ? 'Tot nu toe geen botsing.' : 'Kies bij elk vak een uur.', '', `${n} van 7`);
+      $('[data-opnieuw]', z).disabled = !n;
     };
-    opKnoop(z, x => { uur[x] = uur[x] === undefined ? 0 : uur[x] === 2 ? undefined : uur[x] + 1; teken(); });
-    z.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; K.forEach(k => { delete uur[k]; }); if (a === 'los') { const ga = i => i === 7 || [0, 1, 2].some(u => { if (E.some(([p, q]) => (p === K[i] && uur[q] === u) || (q === K[i] && uur[p] === u))) return false; uur[K[i]] = u; if (ga(i + 1)) return true; delete uur[K[i]]; return false; }); ga(0); } teken(); });
+    const leeg = () => K.forEach(k => { delete uur[k]; });
+    opKnoop(z, x => { const k = x.slice(0, 2), i = +x[2]; if (uur[k] === i) delete uur[k]; else uur[k] = i; teken(); });
+    z.addEventListener('click', e => {
+      const b = e.target.closest('.spelvoet button'); if (!b) return;
+      leeg();
+      if (b.hasAttribute('data-los')) {
+        const mag = (k, u) => !E.some(([p, q]) => (p === k && uur[q] === u) || (q === k && uur[p] === u));
+        const ga = i => i === 7 || [0, 1, 2].some(u => { if (!mag(K[i], u)) return false; uur[K[i]] = u; if (ga(i + 1)) return true; delete uur[K[i]]; return false; });
+        ga(0);
+      }
+      teken();
+    });
+    losKnop(z);
     teken();
+    klein.addEventListener('change', teken);
+    return () => klein.removeEventListener('change', teken);
   }
   function logica(root) {
     vak(root, 'De drie regels in logica', `<p><code>uur(v, c)</code> betekent: vak v krijgt lesuur c. <code>samen(v, w)</code> betekent: v en w delen een student.</p>${tabel(['Regel', 'Formule', 'Na het invullen'], [['Elk vak krijgt een uur', '<code>∀v ∃c: uur(v, c)</code>', '7 clauses, één per vak'], ['Geen vak krijgt twee uren', '<code>¬∃v ∃c₁ ∃c₂: uur(v, c₁) ∧ uur(v, c₂) ∧ c₁ ≠ c₂</code>', '7 · 3 = 21 clauses, één per paar uren'], ['Buren krijgen een ander uur', '<code>¬∃v ∃w ∃c: uur(v, c) ∧ uur(w, c) ∧ samen(v, w)</code>', `${E.length} · 3 = ${E.length * 3} clauses, één per lijn en per uur`]])}`);

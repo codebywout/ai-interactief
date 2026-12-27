@@ -8,16 +8,16 @@
   ];
   const kies = (root, maak) => { const vak = add(root, '<div class="blad"></div>'), w = wissel(vak); keuze($('[data-k]', root), 'Formule', F.map((x, i) => [i, x.f]), 0, i => w.zet(v => maak(v, F[i]))); return w.stop; };
   function zelf(root) {
-    add(root, '<section class="vak"><h2>Zoek de modellen</h2><p>Een <b>model</b> van een formule is een keuze van waar (T) of onwaar (F) voor elke letter die de formule waar maakt. Met A, B, C en D zijn er 2⁴ = 16 keuzes.</p><p>Duid alle modellen aan en controleer.</p><div data-k></div></section>');
+    add(root, '<section class="vak"><h2>Zoek de modellen</h2><p>Een <b>model</b> van een formule is een keuze van waar (T) of onwaar (F) voor elke letter die de formule waar maakt. Met A, B, C en D zijn er 2⁴ = 16 keuzes.</p><div data-k></div></section>');
     return kies(root, (v, x) => {
-      const f = lees(x.f), W = werelden(V), t = add(v, '<section class="vak spel"><div class="keuzes"></div><div class="bericht" role="status"></div><div class="rij"><button type="button" class="p" data-a="check">Controleer</button><button type="button" data-a="leeg">Wissen</button></div></section>');
+      const f = lees(x.f), W = werelden(V), t = add(v, '<section class="vak spel"><div class="keuzes vier"></div><div class="bericht" role="status"></div><div class="rij spelvoet"><button type="button" class="p" data-a="check">Controleer</button><button type="button" data-a="leeg">Wissen</button></div></section>');
       let keus = new Set(), na = false;
       $('.keuzes', t).innerHTML = W.map((m, i) => `<button type="button" data-i="${i}">${alsModel(V, m)}</button>`).join('');
       const teken = () => {
         t.querySelectorAll('[data-i]').forEach(b => { const i = +b.dataset.i, k = keus.has(i), g = f.v(W[i]); b.setAttribute('aria-pressed', k); b.className = na ? (k ? (g ? 'juist' : 'fout') : g ? 'gemist' : '') : k ? 'gekozen' : ''; });
         const goed = W.filter((m, i) => f.v(m) && keus.has(i)).length, tot = W.filter(m => f.v(m)).length, te = keus.size - goed, ok = goed === tot && !te;
-        $('.bericht', t).className = `bericht${na ? (ok ? ' goed' : ' laat') : ''}`;
-        $('.bericht', t).innerHTML = `<div>${!na ? `${keus.size} aangeduid.${x === F[2] ? ' Niets aanduiden mag ook.' : ''}` : ok ? `<b>Juist.</b> ${tot ? `De formule heeft ${tot} modellen.` : 'De formule heeft geen enkel model.'}` : `${goed} juist (groen)${tot > goed ? `, ${tot - goed} gemist (stippellijn)` : ''}${te ? `, ${te} te veel (rood)` : ''}.`}</div>`;
+        $('[data-a=check]', t).disabled = na; $('[data-a=leeg]', t).disabled = !keus.size;
+        meld(t, na ? (ok ? 'goed' : 'laat') : '', `${!na ? `Klik op elk model.${x === F[2] ? ' Niets aanduiden mag ook.' : ''}` : ok ? `<b>Juist.</b> ${tot ? `De formule heeft ${tot} modellen.` : 'De formule heeft geen enkel model.'}` : `${goed} juist (groen)${tot > goed ? `, ${tot - goed} gemist (stippellijn)` : ''}${te ? `, ${te} te veel (rood)` : ''}.`}`, '', `${keus.size} aangeduid`);
       };
       t.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;

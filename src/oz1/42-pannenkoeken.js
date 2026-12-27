@@ -10,10 +10,19 @@
 
   function stapel(root, klik) {
     const Y = i => 150 - i * 32;
-    const svg = add(root, `<svg class="beeld" style="max-width:460px" viewBox="0 0 420 194" role="img"><g data-br></g><rect class="hout" x="70" y="168" width="220" height="8" rx="4"/><text class="grijs" x="180" y="186" style="font-size:11px">bord (0)</text>
-      ${[1, 2, 3, 4].map(p => { const b = 210 - p * 36; return `<g class="koek schuift${klik ? ' klik' : ''}" data-p="${p}"><rect x="${-b / 2}" y="-13" width="${b}" height="26" rx="13"/><text>${p}</text></g>`; }).join('')}</svg>`);
+    const svg = add(root, `<svg class="beeld" style="max-width:460px" viewBox="${klik ? '56 28 318 164' : '0 0 420 194'}" role="${klik ? 'group' : 'img'}"><g data-br></g><rect class="hout" x="70" y="168" width="220" height="8" rx="4"/><text class="grijs" x="180" y="186" style="font-size:11px">bord (0)</text>
+      ${[1, 2, 3, 4].map(p => { const b = 210 - p * 36; return `<g class="koek schuift${klik ? ' klik' : ''}" data-p="${p}"${klik ? ` role="button" tabindex="0" aria-label="Keer pannenkoek ${p} en alles erboven om"` : ''}><rect x="${-b / 2}" y="-13" width="${b}" height="26" rx="13"/><text>${p}</text></g>`; }).join('')}</svg>`);
     let nu;
-    if (klik) svg.addEventListener('click', e => { const g = e.target.closest('[data-p]'); if (g) klik(nu.length - nu.indexOf(+g.dataset.p)); });
+    const rang = g => nu.length - nu.indexOf(+g.dataset.p);
+    /* alles boven de spatel licht op */
+    const wijs = g => { const n = g ? rang(g) : 0; svg.querySelectorAll('[data-p]').forEach(k => k.classList.toggle('mee', n > 1 && rang(k) <= n)); };
+    if (klik) {
+      svg.addEventListener('click', e => { const g = e.target.closest('[data-p]'); if (g) { klik(rang(g)); wijs(null); } });
+      opToets(svg, '[data-p]', g => { klik(rang(g)); wijs(g); });
+      svg.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') wijs(e.target.closest('[data-p]')); });
+      svg.addEventListener('pointerleave', () => wijs(null));
+      svg.addEventListener('focusin', e => wijs(e.target.closest('[data-p]'))); svg.addEventListener('focusout', () => wijs(null));
+    }
     return s => {
       nu = s; svg.setAttribute('aria-label', `Stapel van onder naar boven: ${s.join(', ')}`);
       s.forEach((p, i) => { $(`[data-p="${p}"]`, svg).style.transform = `translate(180px,${Y(i)}px)`; });
@@ -22,26 +31,36 @@
   }
   function opgave(root) {
     add(root, `<section class="vak"><h2>Opgave</h2><p>Vier pannenkoeken van verschillende grootte liggen op een stapel. Steek een spatel ergens tussen en keer alles erboven om. Elke keer omkeren kost 1. Sorteer de stapel, met de grootste onderaan. Zoek een heuristiek en ga na of ze toelaatbaar is.</p></section>`);
-    const t = add(root, `<section class="vak spel"><h2 style="margin:0">Probeer het zelf</h2><div data-s></div><div class="rij"><span class="zacht">Keer om</span>${[2, 3, 4].map(n => `<button type="button" data-n="${n}">bovenste ${n}</button>`).join('')}</div>
-      <div class="bericht" role="status"></div><div class="rij"><button type="button" data-opnieuw>Opnieuw</button><button type="button" data-ander>Andere stapel</button><button type="button" class="p" data-los>Speel de kortste oplossing af</button></div></section>`);
-    let begin = [1, 3, 2, 4], s = begin, n = 0, timer = 0;
-    const doe = k => { if (k < 2) return; s = keer(s, k); n++; teken(); };
-    const zet = stapel($('[data-s]', t), k => { clearTimeout(timer); doe(k); });
-    const teken = () => {
-      zet(s); const klaar = s.join() === DOEL;
-      $('.bericht', t).className = `bericht${klaar ? ' goed' : ''}`;
-      $('.bericht', t).innerHTML = `<div>${klaar ? (n ? `Gesorteerd na ${n} keer omkeren.${n === D[begin] ? ' Korter kan niet.' : ` Het kan in ${D[begin]}.`}` : 'Deze stapel is al gesorteerd.') : 'Klik op een pannenkoek om die en alles erboven om te keren. Een rode streep staat tussen twee buren die in het doel geen buren zijn.'}</div><div class="zacht">Toestand <code>${T(s)}</code> · h = ${h(s)} · echte kost ${D[s]} · ${n} keer omgekeerd</div>`;
+    const t = add(root, `<section class="vak spel">${spelkop('Probeer het zelf', '<button type="button" data-ander>Andere stapel</button>')}<div data-s></div>
+      <div class="bericht" role="status"></div>${spelvoet()}</section>`);
+    let begin = [1, 3, 2, 4], spoor = [begin], timer = 0, speelt = false;
+    const nu = () => spoor.at(-1), stop = () => { clearTimeout(timer); speelt = false; };
+    const doe = k => { spoor.push(keer(nu(), k)); teken(); };
+    const zet = stapel($('[data-s]', t), k => { stop(); if (k < 2) teken('Eén pannenkoek omkeren verandert de volgorde niet.', 'laat'); else doe(k); });
+    const teken = (extra, soort = '') => {
+      const s = nu(), n = spoor.length - 1, klaar = s.join() === DOEL;
+      if (klaar) stop();
+      zet(s); losKnop(t, speelt);
+      $('[data-terug]', t).disabled = $('[data-opnieuw]', t).disabled = !n;
+      if (!extra) { extra = klaar ? `Gesorteerd.${n === D[begin] ? ' Korter kan niet.' : ` Het kan in ${D[begin]} keer.`}` : n ? 'Een rode streep: deze twee buren horen niet naast elkaar.' : 'Klik op een pannenkoek om die en alles erboven om te keren.'; soort = klaar ? 'goed' : ''; }
+      meld(t, soort, extra, `<code>${T(s)}</code> · h = ${h(s)} · echte kost ${D[s]}`, `${n} keer`);
     };
-    const opnieuw = () => { clearTimeout(timer); s = begin; n = 0; teken(); };
     t.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return; clearTimeout(timer);
-      if (b.dataset.n) doe(+b.dataset.n);
-      else if (b.hasAttribute('data-opnieuw')) opnieuw();
-      else if (b.hasAttribute('data-ander')) { const alle = Object.keys(D).filter(k => D[k] > 1 && k !== begin.join()); begin = alle[Math.floor(Math.random() * alle.length)].split(',').map(Number); opnieuw(); }
-      else { if (s.join() === DOEL) opnieuw(); const stap = () => { const k = beste(s); if (k) { doe(k); timer = setTimeout(stap, 1100); } }; timer = setTimeout(stap, 400); }
+      const b = e.target.closest('button'); if (!b) return;
+      const speelde = speelt; stop();
+      if (b.hasAttribute('data-terug')) spoor.pop();
+      else if (b.hasAttribute('data-opnieuw')) spoor = [begin];
+      else if (b.hasAttribute('data-ander')) { const alle = Object.keys(D).filter(k => D[k] > 1 && k !== begin.join()); begin = alle[Math.floor(Math.random() * alle.length)].split(',').map(Number); spoor = [begin]; }
+      else if (!speelde) {
+        if (nu().join() === DOEL) spoor = [begin];
+        speelt = true;
+        const stap = () => { doe(beste(nu())); if (speelt) timer = setTimeout(stap, 1100); };
+        timer = setTimeout(stap, 400);
+      }
+      teken();
     });
     teken();
-    return () => clearTimeout(timer);
+    return stop;
   }
   function heuristiek(root) {
     const vb = add(root, `<div class="twee"><section class="vak"><h2>Voorstelling</h2><p>Schrijf de stapel op van onder naar boven, met 1 voor de grootste. Doel: <code>(1,2,3,4)</code>.</p><p>Omkeren boven positie i draait de staart om:</p><p><code>(a<sub>1</sub>…a<sub>i</sub>, a<sub>i+1</sub>…a<sub>n</sub>) → (a<sub>1</sub>…a<sub>i</sub>, a<sub>n</sub>…a<sub>i+1</sub>)</code></p><p>Voorbeeld: <code>(1,2,3,4) → (1,2,4,3)</code>.</p></section>

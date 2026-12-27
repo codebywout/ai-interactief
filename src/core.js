@@ -47,6 +47,16 @@ function speler(root, aantal, toon, tempo = 2600) {
 }
 
 /* Keuzeknoppen naast elkaar. opties: [[waarde, tekst], …] */
+/* Bouwstenen voor een spel: kop, voet met Terug / Opnieuw / Toon oplossing, melding met statusregel, en toetsenbord. */
+const spelkop = (titel = 'Probeer het zelf', rechts = '') => `<div class="rij spelkop"><h2>${titel}</h2>${rechts}</div>`;
+const spelvoet = ({ terug = true, los = true, extra = '' } = {}) => `<div class="rij spelvoet">${terug ? '<button type="button" data-terug>Terug</button>' : ''}<button type="button" data-opnieuw>Opnieuw</button>${extra}${los ? '<button type="button" data-los></button>' : ''}</div>`;
+const losKnop = (el, speelt = false) => { $('[data-los]', el).innerHTML = speelt ? `${ico('pauze')}Stop` : `${ico('speel')}Toon oplossing`; };
+const meld = (el, soort, tekst, links = '', rechts = '') => {
+  const b = $('.bericht', el); b.className = `bericht ${soort}`;
+  b.innerHTML = `<div>${tekst}</div>${links || rechts ? `<div class="rij zacht stand"><span>${links}</span><span>${rechts}</span></div>` : ''}`;
+};
+const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
+const opToets = (el, kiezer, f) => el.addEventListener('keydown', e => { const g = e.target.closest?.(kiezer); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); f(g); } });
 function keuze(root, label, opties, begin, kies) {
   const el = add(root, `<div class="seg" role="group" aria-label="${label}">${opties.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`);
   const zet = v => { el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); kies(v); };
