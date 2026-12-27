@@ -25,3 +25,5 @@ const kader = (naam, html, soort = '') => `<div class="kader ${soort}"><b>${naam
 const demo = (root, titel, html = '') => add(root, `<section class="vak"><h2>${titel}</h2>${html}</section>`);
 /* Eén controlevraag. opties: [[tekst, uitleg]] */
 const check = (root, v, opties, juist) => quiz(root, 'Even controleren', [{ v, opties, juist }]);
+/* Tabel met volledig, optimaal, tijd en geheugen: [[naam, waarde, uitleg]] */
+const oordeel = (root, rijen) => add(root, `<section class="vak"><h2>Eigenschappen</h2>${tabel(null, rijen.map(([a, k, t]) => [`<b>${a}</b>`, `<span class="${k === 'Ja' ? 'ja' : k === 'Nee' ? 'nee' : ''}">${k}</span>`, t]))}</section>`);

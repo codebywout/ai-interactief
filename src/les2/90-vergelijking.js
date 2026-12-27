@@ -24,7 +24,7 @@ deel(2, 12, 'vergelijking', 'Alles naast elkaar', {
     const r = regelaars(z, [['b', 'b (vertakking)', 2, 10, 1, 10], ['s', 's (diepte oplossing)', 1, 6, 1, 5], ['m', 'm (diepte boom)', 1, 10, 1, 7]], toon, 0); toon(r.v); z.append(u);
     const v = (vraag, juist, uitleg) => ({ v: vraag, juist, opties: STRATEGIE.map(t => [t]), uitleg });
     quiz(root, 'Welke strategie kies je?', [
-      v('De wegen hebben een verschillende lengte. Je zoekt de kortste route in kilometer.', 3, 'Uniform cost kijkt naar de kost, niet naar het aantal stappen.'),
+      v('De wegen hebben een verschillende lengte. Je zoekt de kortste route in mijl.', 3, 'Uniform cost kijkt naar de kost, niet naar het aantal stappen.'),
       v('Alle stappen kosten evenveel. Je weet niet hoe diep de oplossing ligt en je hebt weinig geheugen.', 2, 'Iterative deepening vindt de ondiepste oplossing en onthoudt weinig.'),
       v('Er zijn veel oplossingen, allemaal diep. Eender welke is goed en je hebt weinig geheugen.', 0, 'Depth-first gaat meteen de diepte in en onthoudt weinig.'),
       v('Je zoekt de oplossing met de minste stappen. Geheugen is geen probleem en je wil geen werk herhalen.', 1, 'Breadth-first vindt de ondiepste oplossing in één keer.'),
@@ -48,7 +48,7 @@ deel(2, 13, 'begrip', 'Begrip toetsen', {
     ]);
     vragen(root, 'Leg uit in eigen woorden', [
       ['Wat is het verschil tussen een toestand en een knoop?', 'Een toestand is een situatie, zoals “in Sibiu”. Een knoop is een pad ernaartoe. Eén toestand kan in veel knopen voorkomen.'],
-      ['Waarom heeft uniform cost late stopping nodig?', 'Een duur pad naar het doel kan al in de frontier zitten terwijl er nog een goedkoper komt. In het voorbeeld: 310 km via Fagaras, later 278 km via Pitesti.'],
+      ['Waarom heeft uniform cost late stopping nodig?', 'Een duur pad naar het doel kan al in de frontier zitten terwijl er nog een goedkoper komt. In het voorbeeld: 310 mijl via Fagaras, later 278 mijl via Pitesti.'],
       ['Waarom is iterative deepening bijna even snel als breadth-first?', 'Het meeste werk zit in de onderste laag, en die wordt maar één keer gemaakt.'],
       ['Wanneer is uniform cost hetzelfde als breadth-first?', 'Als alle stappen evenveel kosten, is de volgorde op kost dezelfde als die op diepte. Uniform cost werkt wel wat meer uit, omdat het laat stopt.'],
     ]);

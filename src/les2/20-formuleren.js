@@ -9,7 +9,7 @@ deel(2, 2, 'formuleren', 'Een zoekprobleem formuleren', {
       ['<b>Acties</b>', 'Wat je in een toestand kan doen, en welke toestand daarop volgt', 'Naar een buurstad rijden'],
       ['<b>Begintoestand</b>', 'Waar je start', 'Arad'],
       ['<b>Doeltest</b>', 'Is deze toestand een doel? Er mogen meerdere doelen zijn.', 'Is het Boekarest?'],
-      ['<b>Kosten</b> (optioneel)', 'Wat elke actie kost', 'De afstand in km']])}</section>`);
+      ['<b>Kosten</b> (optioneel)', 'Wat elke actie kost', 'De afstand in mijl']])}</section>`);
     tekst(root, `<p>Het boek noemt “welke toestand volgt op deze actie” apart: het <b>transitiemodel</b>.</p>
       <p>Alle toestanden samen vormen de <b>toestandsruimte</b>. Je kan ze tekenen als een graaf: toestanden zijn punten, acties zijn pijlen.</p>
       ${kader('Pad, oplossing, optimaal', '<p>Een <b>pad</b> is een reeks acties. De kost van een pad is de som van de kosten van zijn acties. Een <b>oplossing</b> is een pad van de begintoestand naar een doel. Een <b>optimale</b> oplossing heeft de laagste kost van allemaal.</p>')}
@@ -31,10 +31,10 @@ deel(2, 2, 'formuleren', 'Een zoekprobleem formuleren', {
       <p>De toestanden zijn getallen, en daar is geen grens aan. Een klein probleem kan dus een oneindige toestandsruimte hebben.</p>
       <h2>In het echt</h2>
       <p>Routes plannen, een rondreis langs alle klanten, chips ontwerpen, een robotarm sturen, een toestel in elkaar zetten: het zijn allemaal zoekproblemen.</p>`);
-    check(root, 'Je zoekt een route met zo weinig mogelijk overstappen. Wat verandert er tegenover de kortste route in km?', [
+    check(root, 'Je zoekt een route met zo weinig mogelijk overstappen. Wat verandert er tegenover de kortste route in mijl?', [
       ['De toestanden', 'De plaatsen blijven dezelfde.'],
       ['De doeltest', 'Je wil nog altijd op dezelfde plaats aankomen.'],
-      ['De kosten', 'Een actie kost dan 1 per overstap in plaats van het aantal km.'],
+      ['De kosten', 'Een actie kost dan 1 per overstap in plaats van het aantal mijl.'],
     ], 2);
     return stop;
   },

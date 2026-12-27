@@ -5,7 +5,7 @@ deel(2, 5, 'lussen', 'Lussen en overbodige paden', {
   bouw(root) {
     tekst(root, `<h2>Twee soorten verspilling</h2>
       <p>Een <b>lus</b> is een pad dat terugkeert naar een toestand die er al op ligt: Arad → Sibiu → Arad. Door lussen wordt de zoekboom oneindig, ook al zijn er maar 20 steden.</p>
-      <p>Een <b>overbodig pad</b> is een slechtere weg naar een toestand die je al beter kent. Naar Sibiu kan je rechtstreeks, in 140 km. Via Zerind en Oradea is het 75 + 71 + 151 = 297 km. Dat tweede pad mag weg.</p>
+      <p>Een <b>overbodig pad</b> is een slechtere weg naar een toestand die je al beter kent. Naar Sibiu kan je rechtstreeks, in 140 mijl. Via Zerind en Oradea is het 75 + 71 + 151 = 297 mijl. Dat tweede pad mag weg.</p>
       <h2>Hoe erg is het?</h2>
       <p>Neem een groot rooster waarin je elke stap naar 4 kanten kan. Na d stappen telt de zoekboom 4<sup>d</sup> paden. Maar er zijn veel minder verschillende vakjes.</p>`);
     const z = demo(root, 'Paden tegenover vakjes'), fig = add(z, '<div class="twee" style="margin-top:12px"><div data-r></div><div data-t></div></div>');
@@ -24,7 +24,7 @@ deel(2, 5, 'lussen', 'Lussen en overbodige paden', {
     quiz(root, 'Wat gebeurt er met dit pad?', [
       { v: 'Arad → Zerind → Arad, met enkel lusdetectie', juist: 0, uitleg: 'Arad ligt al op het pad.', opties: [['Het valt weg'], ['Het blijft']] },
       { v: 'Arad → Zerind → Oradea → Sibiu, met enkel lusdetectie, terwijl Arad → Sibiu al bekend is', juist: 1, uitleg: 'Sibiu ligt nog niet op dit pad, dus het is geen lus.', opties: [['Het valt weg'], ['Het blijft']] },
-      { v: 'Hetzelfde pad, maar nu met graph search', juist: 0, uitleg: 'Sibiu is al bereikt in 140 km, en 297 km is slechter.', opties: [['Het valt weg'], ['Het blijft']] },
+      { v: 'Hetzelfde pad, maar nu met graph search', juist: 0, uitleg: 'Sibiu is al bereikt in 140 mijl, en 297 mijl is slechter.', opties: [['Het valt weg'], ['Het blijft']] },
     ]);
   },
 });

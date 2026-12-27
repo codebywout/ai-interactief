@@ -1,0 +1,72 @@
+/* Gedeeld door de lessen over zoeken: gerichte grafen, de kaart van Roemenië en de 8-puzzel. */
+const GRAAF = {
+  punten: { S: [40, 150], a: [170, 28], b: [90, 70], c: [270, 60], d: [160, 105], e: [330, 125], h: [270, 180], p: [120, 215], q: [220, 235], r: [420, 205], f: [450, 110], G: [450, 30] },
+  bogen: { S: 'd3 e9 p1', a: '', b: 'a2', c: 'a2', d: 'b1 c8 e2', e: 'h8 r2', h: 'p4 q4', p: 'q15', q: '', r: 'f1', f: 'c3 G2', G: '' },
+};
+/* Klein voorbeeld waarin early stopping het duurdere pad geeft */
+const KLEIN = { punten: { S: [40, 110], A: [170, 34], G: [300, 110] }, bogen: { S: 'G5 A1', A: 'G3', G: '' } };
+const uitgaand = (g, x) => g.bogen[x].split(' ').filter(Boolean).map(t => [t[0], +t.slice(1)]);
+const padKost = (g, p) => [...p].slice(1).reduce((s, x, i) => s + uitgaand(g, p[i]).find(b => b[0] === x)[1], 0);
+const pijlPad = p => [...p].join(' → ');
+
+/* o.punt(x) geeft een klasse, o.pad een pad dat dik getekend wordt, o.klik maakt knopen aanklikbaar */
+function gerichteGraaf(g, { punt = () => '', pad = '', klik, h } = {}) {
+  const P = g.punten, b = Math.max(...Object.values(P).map(p => p[0])) + (h ? 40 : 24), hoog = Math.max(...Object.values(P).map(p => p[1])) + (h ? 40 : 22), laag = Math.max(...Object.values(P).map(p => p[1])); // h staat boven de knoop, en onder de knopen op de laagste rij
+  let l = '', w = '';
+  for (const x in P) for (const [y, k] of uitgaand(g, x)) {
+    const [ax, ay] = P[x], [cx, cy] = P[y], d = Math.hypot(cx - ax, cy - ay), ux = (cx - ax) / d, uy = (cy - ay) / d, px = cx - ux * 18, py = cy - uy * 18, q = pad.includes(x + y) ? 'dik' : '';
+    l += `<path class="boog ${q}" d="M${ax + ux * 17} ${ay + uy * 17}L${px - ux * 7} ${py - uy * 7}"/><path class="pijl ${q}" d="M${px} ${py}L${px - ux * 10 - uy * 5} ${py - uy * 10 + ux * 5}L${px - ux * 10 + uy * 5} ${py - uy * 10 - ux * 5}Z"/>`;
+    w += `<text class="gewicht" x="${(ax + cx) / 2}" y="${(ay + cy) / 2}">${k}</text>`;
+  }
+  const k = Object.keys(P).map(x => `<g class="punt ${punt(x)}${klik ? ' klik' : ''}" ${klik ? `role="button" tabindex="0" data-x="${x}" aria-label="Toestand ${x}"` : ''} transform="translate(${P[x]})"><circle r="16"/><text>${x}</text>${h ? `<text class="hw" y="${P[x][1] === laag ? 28 : -26}">h = ${h[x]}</text>` : ''}</g>`).join('');
+  return `<svg class="beeld" style="max-width:${b}px" viewBox="0 0 ${b} ${hoog}" role="${klik ? 'group' : 'img'}" aria-label="Gerichte graaf met kosten">${l}${w}${k}</svg>`;
+}
+/* Alle paden vanuit S, als vaste plaatsen voor de zoekboom */
+function volledigeBoom(g) {
+  const ouders = new Map(), ga = (p, o) => { ouders.set(p, o); uitgaand(g, p.at(-1)).forEach(([x]) => ga(p + x, p)); };
+  ga('S', null);
+  return plan(ouders, 42, 10, 58);
+}
+
+/* Les 2 · De wegenkaart van Roemenië uit het boek, met eigen plaatsing. Elke stad heeft als sleutel haar eerste letter. */
+const STAD = { A: 'Arad', B: 'Boekarest', C: 'Craiova', D: 'Drobeta', E: 'Eforie', F: 'Fagaras', G: 'Giurgiu', H: 'Hirsova', I: 'Iasi', L: 'Lugoj', M: 'Mehadia', N: 'Neamt', O: 'Oradea', P: 'Pitesti', R: 'Rimnicu Vilcea', S: 'Sibiu', T: 'Timisoara', U: 'Urziceni', V: 'Vaslui', Z: 'Zerind' };
+const ROEMENIE = {
+  punten: { O: [120, 30], Z: [84, 88], A: [50, 150], T: [56, 262], L: [150, 306], M: [156, 362], D: [150, 418], S: [218, 190], F: [350, 200], R: [254, 254], C: [282, 430], P: [382, 318], B: [500, 366], G: [462, 434], U: [586, 336], H: [690, 336], E: [728, 410], V: [662, 224], I: [612, 140], N: [516, 100] },
+  randen: ['OZ71', 'ZA75', 'OS151', 'AS140', 'AT118', 'TL111', 'LM70', 'MD75', 'DC120', 'SF99', 'SR80', 'RP97', 'RC146', 'CP138', 'PB101', 'FB211', 'BG90', 'BU85', 'UH98', 'HE86', 'UV142', 'VI92', 'IN87'],
+};
+/* Plaats van de naam bij elke stad, zodat hij geen weg of afstand bedekt: [dx, dy, uitlijning] */
+const LI = [-14, 0, 'end'], RE = [14, 0, 'start'], ONDER = [0, 23, 'middle'], BOVEN = [0, -21, 'middle'];
+ROEMENIE.naam = { O: LI, Z: LI, A: LI, T: LI, L: RE, M: RE, D: LI, S: [6, -20, 'start'], F: BOVEN, R: LI, C: ONDER, P: [2, -20, 'start'], B: [4, 23, 'start'], G: ONDER, U: ONDER, H: BOVEN, E: ONDER, V: RE, I: RE, N: BOVEN };
+/* Afstand in vogelvlucht naar Boekarest */
+ROEMENIE.h = { A: 366, B: 0, C: 160, D: 242, E: 161, F: 176, G: 77, H: 151, I: 226, L: 244, M: 241, N: 234, O: 380, P: 100, R: 193, S: 253, T: 329, U: 80, V: 199, Z: 374 };
+/* Het stukje Sibiu – Boekarest */
+const SIBIU = { punten: { S: [60, 50], F: [230, 60], R: [110, 140], P: [250, 210], B: [400, 262] }, randen: ['SF99', 'SR80', 'RP97', 'PB101', 'FB211'], naam: { S: LI, F: BOVEN, R: LI, P: [-4, 23, 'end'], B: ONDER } };
+/* punt(x) geeft een klasse, pad wordt dik getekend, bij(x) geeft een getal achter de naam, klik maakt steden aanklikbaar */
+function kaartSvg(g, { punt = () => '', pad = '', bij = () => '', klik } = {}) {
+  const P = g.punten, b = Math.max(...Object.values(P).map(p => p[0])) + 56, h = Math.max(...Object.values(P).map(p => p[1])) + 40, x0 = -46, dik = opPad(pad);
+  const l = randen(g).map(([x, y, c]) => `<line class="rand ${dik(x + y)}" x1="${P[x][0]}" y1="${P[x][1]}" x2="${P[y][0]}" y2="${P[y][1]}"/><text class="gewicht" x="${(P[x][0] + P[y][0]) / 2}" y="${(P[x][1] + P[y][1]) / 2}">${c}</text>`).join('');
+  const k = Object.keys(P).map(x => `<g class="punt stad ${punt(x)}${klik ? ' klik' : ''}" ${klik ? `role="button" tabindex="0" data-x="${x}" aria-label="${STAD[x]}"` : ''} transform="translate(${P[x]})"><circle class="raak" r="24"/><circle r="9"/><text class="stadnaam" x="${g.naam[x][0]}" y="${g.naam[x][1]}" style="text-anchor:${g.naam[x][2]}">${STAD[x]}${bij(x) !== '' ? ` <tspan>${bij(x)}</tspan>` : ''}</text></g>`).join('');
+  return `<div class="schuif"><svg class="beeld gewogen wegen" style="max-width:${(b - x0) * 1.15}px;min-width:${Math.round((b - x0) * .74)}px" viewBox="${x0} 0 ${b - x0} ${h}" role="${klik ? 'group' : 'img'}" aria-label="Wegenkaart met afstanden in mijl">${l}${k}</svg></div>`;
+}
+const groep = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
+const som = (b, d) => Array.from({ length: d + 1 }, (_, i) => b ** i).reduce((x, y) => x + y);
+/* Grote getallen leesbaar: 12 345 of 1,2 · 10¹³ */
+const groot = v => { if (v < 1e7) return groep(Math.round(v)); const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return `${m < 1.05 ? '' : `${komma(m, 1)} · `}10<sup>${e}</sup>`; };
+
+/* bord = tekst van 9 cijfers, rij per rij; 0 is het lege vakje */
+const PUZZELS = { kort: ['283164705', '123804765'], lang: ['724506831', '012345678'] };
+const naastElkaar = (i, j) => Math.abs((i / 3 | 0) - (j / 3 | 0)) + Math.abs(i % 3 - j % 3) === 1;
+const schuif = (b, i) => { const l = b.indexOf('0'), t = [...b]; if (!naastElkaar(i, l)) return null; t[l] = t[i]; t[i] = '0'; return t.join(''); };
+/* Kortste oplossing met A* en de Manhattan-afstand: de reeks borden na het huidige */
+function losOp(van, doel) {
+  const h = b => [...b].reduce((s, t, i) => { if (t === '0') return s; const j = doel.indexOf(t); return s + Math.abs((i / 3 | 0) - (j / 3 | 0)) + Math.abs(i % 3 - j % 3); }, 0);
+  const emmers = [], g = new Map([[van, 0]]), uit = new Map(), klaar = new Set(), erbij = b => (emmers[g.get(b) + h(b)] ??= []).push(b);
+  erbij(van);
+  for (let f = 0; f < emmers.length; f++) while (emmers[f]?.length) {
+    const b = emmers[f].pop(); if (klaar.has(b)) continue; klaar.add(b);
+    if (b === doel) { const r = []; for (let x = b; x !== van; x = uit.get(x)) r.unshift(x); return r; }
+    for (let i = 0; i < 9; i++) { const n = schuif(b, i); if (n && !(g.get(n) <= g.get(b) + 1)) { g.set(n, g.get(b) + 1); uit.set(n, b); erbij(n); } }
+  }
+  return [];
+}
+const MINI = b => `<div class="puzzel mini" role="img" aria-label="Doel: ${[...b].map(t => t === '0' ? 'leeg' : t).join(' ')}">${[...b].map((t, i) => t === '0' ? '' : `<span style="translate:${i % 3 * 100}% ${(i / 3 | 0) * 100}%">${t}</span>`).join('')}</div>`;

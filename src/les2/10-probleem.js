@@ -12,7 +12,7 @@ deel(2, 1, 'probleem', 'Problemen oplossen door te zoeken', {
       const klaar = pad.at(-1) === 'B', k = kost(ROEMENIE, pad), b = kost(ROEMENIE, BEST), buur = buren(ROEMENIE, pad.at(-1)).map(x => x[0]);
       toonBoom($('[data-g]', el), kaartSvg(ROEMENIE, { klik: 1, pad, punt: x => x === pad.at(-1) ? (klaar ? 'doel nu' : 'nu') : pad.includes(x) ? 'op' : x === 'B' ? 'eind' : !klaar && buur.includes(x) ? 'kan' : '' }));
       $('[data-terug]', el).disabled = $('[data-opnieuw]', el).disabled = pad.length < 2; $('[data-los]', el).disabled = klaar && k === b; losKnop(el);
-      meld(el, klaar ? 'goed' : soort, klaar ? (k === b ? 'Aangekomen, langs de kortste weg.' : `Aangekomen. Er is een kortere weg, van ${b} km.`) : t || `Je bent in ${STAD[pad.at(-1)]}. Klik op een buurstad.`, [...pad].map(x => STAD[x]).join(' → '), `${k} km`);
+      meld(el, klaar ? 'goed' : soort, klaar ? (k === b ? 'Aangekomen, langs de kortste weg.' : `Aangekomen. Er is een kortere weg, van ${b} mijl.`) : t || `Je bent in ${STAD[pad.at(-1)]}. Klik op een buurstad.`, [...pad].map(x => STAD[x]).join(' → '), `${k} mijl`);
     };
     opKnoop($('[data-g]', el), x => {
       if (pad.at(-1) === 'B') return;

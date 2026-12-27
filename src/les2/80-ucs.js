@@ -29,7 +29,7 @@ deel(2, 10, 'ucs', 'Uniform cost search', {
       <p>Er zijn twee wegen. Via Fagaras zijn het 2 stappen, via Rimnicu Vilcea en Pitesti zijn het er 3. Het getal naast een stad is de beste kost tot nu toe.</p>`);
     const st = ucsKaart(SIBIU, 'S', 'B').map(s => ({ ...s, fig: kaartSvg(SIBIU, { pad: s.nu || '', bij: x => s.beste[x] ?? '', punt: x => x === s.nu?.at(-1) ? (s.soort ? 'doel nu' : 'nu') : s.klaar.includes(x) ? 'op' : s.frontier.some(p => p.at(-1) === x) ? 'kan' : '' }), rest: `<h3 class="kopje">Frontier</h3><div class="bogen">${s.frontier.map(p => `<span>${STAD[p.at(-1)]} ${kost(SIBIU, p)}</span>`).join('') || '<span>leeg</span>'}</div>` }));
     const stop = stapblad(root, st, { min: 100 });
-    tekst(root, `<p>Na Fagaras kennen we al een weg van 310 km. Toch zoeken we verder, want Pitesti staat op 177. Zo vinden we de weg van 278 km. Met early stopping was het 310 geworden.</p>
+    tekst(root, `<p>Na Fagaras kennen we al een weg van 310 mijl. Toch zoeken we verder, want Pitesti staat op 177. Zo vinden we de weg van 278 mijl. Met early stopping was het 310 geworden.</p>
       ${kader('Waarom is het goedkoopste pad gevonden?', '<p>Staat het doel vooraan, dan zijn alle andere paden in de frontier minstens even duur. Langer worden ze nooit goedkoper. Er kan dus niets beters meer komen.</p>')}
       <h2>Op de graaf uit de les</h2>
       <p>Probeer ook de kleine graaf, waar early stopping misgaat.</p>`);

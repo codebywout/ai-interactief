@@ -225,3 +225,5 @@ td.getal,th.getal{text-align:right;font-variant-numeric:tabular-nums}td.ok{backg
 .raster rect{fill:var(--vul)}.raster .in{fill:color-mix(in srgb,var(--merk) 45%,var(--vlak))}.raster .nu{fill:var(--merk)}
 .cirkels .ring{fill:var(--stam-l);stroke:var(--stam);stroke-width:1.5}.cirkels .twee-{fill:var(--goed-l);stroke:var(--goed)}.cirkels .stip{fill:var(--inkt)}
 @media(max-width:700px){.soort{grid-template-columns:minmax(0,1fr)}.blader{gap:8px}.blader a{padding:10px 12px}}
+.doolhof{max-width:760px!important;touch-action:none;cursor:crosshair;outline:0}.doolhof:focus-visible{outline:2px solid var(--focus);outline-offset:3px}.doolhof rect{fill:var(--vul)}.doolhof .in{fill:color-mix(in srgb,var(--merk) 28%,var(--vlak))}.doolhof .pad{fill:var(--merk)}.doolhof .muur{fill:var(--veld-sterk)}.doolhof .start{fill:var(--merk)}.doolhof .eind{fill:var(--vast-groen)}.doolhof .plek{stroke:var(--focus);stroke-width:3}.doolhof text{fill:var(--wit);font-size:13px;font-weight:600;pointer-events:none}.sleutel .muur{background:var(--veld-sterk)}
+.bewijs .driehoek{fill:var(--vul);stroke:var(--veld)}
