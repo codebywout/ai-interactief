@@ -37,18 +37,19 @@ const opvolgers = n => [null, 'Fo', 'Go', 'Gr'].map(l => vaar(LINKS[n], l))
   .sort((a, b) => VOLGORDE.indexOf(a) - VOLGORDE.indexOf(b));
 
 /* Zoeken met paden en lusdetectie.
-   soort 'dfs': nieuwe paden vooraan, late stopping. soort 'bfs': nieuwe paden achteraan, early stopping.
+   soort 'dfs': nieuwe paden vooraan. soort 'bfs': nieuwe paden achteraan.
+   laat: stop pas als het doel vooraan staat (late), anders zodra het kandidaat is (early). Standaard zoals in de opgave.
    Elke stap: de frontier aan het begin, het pad dat eruit gaat en zijn kandidaten. */
-function zoek(soort) {
+function zoek(soort, laat = soort === 'dfs') {
   let frontier = [[1]];
   const stappen = [];
   while (frontier.length) {
     const [pad, ...rest] = frontier, laatste = pad.at(-1);
-    if (soort === 'dfs' && laatste === DOEL) { stappen.push({ frontier, pad, kandidaten: [], klaar: pad }); break; }
+    if (laat && laatste === DOEL) { stappen.push({ frontier, pad, kandidaten: [], klaar: pad }); break; }
     // de lus terug naar de vorige toestand eerst, zoals in de modeloplossing
     const kandidaten = opvolgers(laatste).map(n => ({ pad: [...pad, n], lus: pad.includes(n) })).sort((a, b) => b.lus - a.lus);
     const nieuw = kandidaten.filter(k => !k.lus).map(k => k.pad);
-    const klaar = soort === 'bfs' && nieuw.find(p => p.at(-1) === DOEL);
+    const klaar = !laat && nieuw.find(p => p.at(-1) === DOEL);
     stappen.push({ frontier, pad, kandidaten, klaar });
     if (klaar) break;
     frontier = soort === 'dfs' ? [...nieuw, ...rest] : [...rest, ...nieuw];
