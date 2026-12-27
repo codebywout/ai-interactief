@@ -72,21 +72,20 @@ function keuze(root, label, opties, begin, kies) {
 /* Speler met keuze tussen early en late stopping, in de kaart kop. opgave: 'vroeg' of 'laat', de keuze van de opgave.
    maak(laat) berekent de stappen en geeft hun aantal, toon(i) tekent stap i. Geeft een stopfunctie terug. */
 function stopSpeler(kop, balk, opgave, maak, toon, tempo, merk = ' (opgave)') {
-  const vak = add(kop, '<div></div>'), tekst = add(kop, '<p style="margin-top:8px" aria-live="polite"></p>');
+  const rij = add(kop, '<div class="rij"></div>'), vak = add(rij, '<div></div>'), tekst = add(rij, '<span class="zacht" aria-live="polite"></span>');
   const opties = [['vroeg', 'Early stopping'], ['laat', 'Late stopping']].map(([v, t]) => [v, t + (v === opgave ? merk : '')]);
   let nu = 0, vorige, stop;
   keuze(vak, 'Wanneer stoppen', opties, opgave, v => {
     if (v === vorige) return;
     vorige = v;
     const i = nu, aantal = maak(v === 'laat'); // blijf bij dezelfde stap: zo zie je wat de andere keuze verandert
-    tekst.innerHTML = v === 'laat' ? 'Stopt pas als het doel <b>vooraan</b> in de frontier staat.' : 'Stopt zodra het doel als <b>kandidaat</b> verschijnt.';
+    tekst.innerHTML = v === 'laat' ? 'Test een pad pas als het <b>aan de beurt</b> is.' : 'Test een pad zodra je het <b>maakt</b>.';
     stop?.(); balk.innerHTML = '';
     stop = speler(balk, aantal, k => { nu = k; toon(k); }, tempo);
     stop.naar(i);
   });
   return () => stop();
 }
-const SLEUTEL = '<ul class="sleutel"><li><i class="nu"></i>nu aan de beurt</li><li><i class="nieuw"></i>nieuw</li><li><i class="wacht"></i>wacht in de frontier</li><li><i></i>uitgewerkt</li></ul>';
 
 const App = {
   init() {

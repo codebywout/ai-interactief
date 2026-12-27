@@ -49,14 +49,16 @@
         <p>Je kent iterative deepening uit les 2: depth-first met een dieptegrens, en telkens een grotere grens. IDA* doet hetzelfde, maar met een grens op <b>f</b>.</p>
         <ol><li>Begin met als grens de f van de start.</li><li>Zoek depth-first, enkel langs knopen met f ≤ grens.</li><li>Onthoud de <b>kleinste f die je afwees</b>. Dat is de volgende grens.</li><li>Geen oplossing? Begin helemaal opnieuw met de nieuwe grens.</li></ol>
         <p>Elke ronde bekijkt zo één contour meer.</p>`);
-      const st = ida(), pl = plan(ouders, 56, 16, 66), balk = add(root, '<div></div>'), z = add(root, '<div class="zoek"><section class="vak"><h2 data-h></h2><ul class="sleutel"><li><i class="nu"></i>nu aan de beurt</li><li><i class="wacht"></i>f ≤ grens</li><li><i class="streep"></i>afgewezen</li><li><i></i>uitgewerkt</li></ul><div data-b></div></section><section class="vak stapkaart"><div class="bericht" aria-live="polite" style="min-height:100px"></div><div data-t></div></section></div>');
-      const stop = speler(balk, st.length, i => {
-        const s = st[i], kn = new Map(['S', 'A', 'B', 'C', 'D', 'G', 'E', 'F'].filter(x => s.gezien[x]).map(x => [x, { cls: x === s.x ? (s.klaar ? 'doel' : 'nu') : s.gezien[x], tekst: [x, BOOM[x][0]], lijn: s.gezien[x] === 'streep' ? 'stippel' : '' }]));
-        $('[data-h]', z).textContent = `Ronde ${s.ronde}: grens = ${s.grens}`;
-        toonBoom($('[data-b]', z), boomSvg(pl, kn, { schaal: 1.2 }));
-        $('[data-t]', z).innerHTML = tabel(null, [['Grens', `<b>${s.grens}</b>`], ['Kleinste afgewezen f', `<b>${s.nieuw === Infinity ? '∞' : s.nieuw}</b>`]]);
-        const b = $('.bericht', z); b.className = `bericht ${s.klaar ? 'goed' : ''}`;
-        b.innerHTML = `<div>${s.klaar ? `<b>G</b> is aan de beurt: gevonden, met kost ${s.grens}.` : `Werk <b>${s.x}</b> uit. ${s.ja.length ? `Binnen de grens: ${knopen(s.ja)}. ` : ''}${s.nee.length ? `Afgewezen: ${knopen(s.nee)}. ` : ''}${s.ja.length + s.nee.length ? '' : 'Geen successors. '}${s.einde ? `De ronde is klaar. De nieuwe grens is <b>${s.nieuw}</b>.` : ''}`}</div>`;
+      const st = ida(), pl = plan(ouders, 56, 16, 66), b = zoekblad(root, { boom: '' }, { vorm: 'naast' }), blok = (y, cls) => [`${y} ${BOOM[y][0]}`, cls];
+      const rijen = i => {
+        const s = st[i], grens = ['Grens', [], `<b>${s.grens}</b> (ronde ${s.ronde})`];
+        if (s.klaar) return [grens, ['Nu', [blok(s.x, 'doel')], `het doel: stop, met kost ${s.grens}`]];
+        return [grens, ['Nu', [blok(s.x, 'nu')]], ['Mag', s.ja.map(y => blok(y)), s.ja.length ? 'f ≤ grens' : 'niets'], ['Te duur', s.nee.map(y => blok(y, 'weg')), s.nee.length ? '' : 'niets'], ['Volgende grens', [], `${s.nieuw === Infinity ? 'nog niet gekend' : `<b>${s.nieuw}</b>, de kleinste f die te duur was`}${s.einde ? '. De ronde is klaar' : ''}`]];
+      };
+      b.meet(st.length, rijen);
+      const stop = speler(b.balk, st.length, i => {
+        const s = st[i], kn = new Map(['S', 'A', 'B', 'C', 'D', 'G', 'E', 'F'].filter(x => s.gezien[x]).map(x => [x, { cls: x === s.x ? (s.klaar ? 'doel' : 'nu') : s.gezien[x] === 'streep' ? 'weg' : s.gezien[x], tekst: [x, BOOM[x][0]], lijn: s.gezien[x] === 'streep' ? 'stippel' : '' }]));
+        toonBoom(b.beeld('boom'), boomSvg(pl, kn, { schaal: 1.2 })); b.zet(rijen(i));
       }, 2200);
       oordeel(root, [['Complete?', 'Ja', 'Onder dezelfde voorwaarden als A*.'], ['Optimal?', 'Ja', 'Als h admissible is.'], ['Tijd', 'hangt af van h', 'Vooral van het aantal rondes.'], ['Geheugen', 'O(b · C*/ε)', 'Enkel het huidige pad met zijn broers. Een pad heeft hoogstens C*/ε stappen.']]);
       tekst(root, `<p>C* is de kost van de beste oplossing en ε de kleinste kost van een stap, zoals in les 2.</p>

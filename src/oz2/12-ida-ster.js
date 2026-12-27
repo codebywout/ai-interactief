@@ -36,28 +36,22 @@
     st.forEach(s => s.kids.forEach(k => ouders.set(k.p, s.p)));
     const pl = plan(ouders, 66, 14, 66, (a, b) => a < b ? -1 : 1);
     add(root, `<section class="vak"><h2>IDA* stap voor stap</h2><p>Zoek depth-first, maar enkel langs paden met <b>f ≤ grens</b>. Onthoud de kleinste f die je afwijst: dat is <b>f-nieuw</b>, de grens van de volgende ronde. Daarna begin je helemaal opnieuw vanaf S.</p></section>`);
-    const balk = add(root, '<div></div>');
-    const z = add(root, `<div class="zoek"><section class="vak"><h2 data-h></h2><ul class="sleutel"><li><i class="nu"></i>nu aan de beurt</li><li><i class="wacht"></i>f ≤ grens</li><li><i class="streep"></i>afgewezen</li><li><i></i>uitgewerkt</li></ul><div data-b></div></section>
-      <section class="vak stapkaart"><div data-g></div><div class="bericht" style="min-height:100px" aria-live="polite"></div><div class="schuif"><table class="smal"><tr><th scope="col">Ronde</th><th scope="col">Grens</th><th scope="col">f-nieuw</th></tr>${its.map((_, n) => `<tr data-n="${n}"></tr>`).join('')}</table></div></section></div>`);
-    return speler(balk, st.length, i => {
+    const b = zoekblad(root, { graaf: 'Graaf', boom: 'Search tree' }), f = p => kost(OPG, p) + OPG.h[p.at(-1)], blok = (p, cls) => [`${p} ${f(p)}`, cls];
+    const rijen = i => {
+      const s = st[i], ja = s.kids.filter(k => k.ok), nee = s.kids.filter(k => !k.ok), grens = ['Grens', [], `<b>${s.it.grens}</b> (ronde ${s.n + 1})`];
+      if (s.it.klaar === s.p) return [grens, ['Nu', [blok(s.p, 'doel')], 'eindigt in G: stop'], ['Klaar', [], `kost <b>${kost(OPG, s.p)}</b>. De grenzen waren ${lijst(its.map(t => t.grens))}`]];
+      return [grens, ['Nu', [blok(s.p, 'nu')]], ['Mag', ja.map(k => blok(k.p)), ja.length ? 'f ≤ grens' : 'niets'], ['Te duur', nee.map(k => blok(k.p, 'weg')), nee.length ? '' : 'niets'],
+        ['f-nieuw', [], `<b>${oneindig(s.nieuw)}</b>${s.laatste ? '. De ronde is klaar: dit wordt de volgende grens' : ''}`]];
+    };
+    b.meet(st.length, rijen);
+    return speler(b.balk, st.length, i => {
       const s = st[i], kn = new Map([['S', { cls: 'klaar' }]]), klaar = s.it.klaar === s.p;
-      s.it.stappen.slice(0, s.k + 1).forEach(t => { kn.get(t.p).cls = 'klaar'; t.kids.forEach(k => kn.set(k.p, { cls: k.ok ? 'wacht' : 'streep', lijn: k.ok ? '' : 'stippel' })); });
+      s.it.stappen.slice(0, s.k + 1).forEach(t => { kn.get(t.p).cls = 'klaar'; t.kids.forEach(k => kn.set(k.p, { cls: k.ok ? 'wacht' : 'weg', lijn: k.ok ? '' : 'stippel' })); });
       kn.get(s.p).cls = klaar ? 'doel' : 'nu';
       for (const [p, n] of kn) { const a = kost(OPG, p), h = OPG.h[p.at(-1)]; n.tekst = [p.at(-1), `${a}+${h}=${a + h}`]; if (s.p.startsWith(p)) n.lijn = 'pad'; }
-      $('[data-h]', z).textContent = `Ronde ${s.n + 1}: grens = ${s.it.grens}`;
-      toonBoom($('[data-b]', z), boomSvg(pl, kn, { schaal: 1.25 }));
-      $('[data-g]', z).innerHTML = graafSvg(OPG, { rand: opPad(s.p), punt: x => x === s.p.at(-1) ? (klaar ? 'doel' : 'nu') : s.p.includes(x) ? 'op' : '' });
-      its.forEach((it, n) => { const r = $(`[data-n="${n}"]`, z); r.className = n === s.n ? 'hier' : ''; r.innerHTML = n > s.n ? `<td>${n + 1}</td><td></td><td></td>` : `<td>${n + 1}</td><td>${it.grens}</td><td>${n < s.n ? it.nieuw : oneindig(s.nieuw)}</td>`; });
-      const ja = s.kids.filter(k => k.ok), nee = s.kids.filter(k => !k.ok);
-      let t = s.k ? `Werk <code>${s.p}</code> uit. ` : `Begin ronde ${s.n + 1} vanaf S met grens ${s.it.grens}. `;
-      if (klaar) t = `<code>${s.p}</code> is aan de beurt en eindigt in G: <b>klaar</b>, met kost ${kost(OPG, s.p)}.`;
-      else {
-        if (!s.kids.length) t += 'Er zijn geen kinderen zonder lus. ';
-        if (ja.length) t += `Binnen de grens: ${lijst(ja.map(k => `${k.p.at(-1)} (${k.f})`))}. `;
-        if (nee.length) t += `Afgewezen: ${lijst(nee.map(k => `${k.p.at(-1)} (${k.f})`))}. `;
-        if (s.laatste) t += `De ronde is klaar. De volgende grens is <b>${s.it.nieuw}</b>.`;
-      }
-      $('.bericht', z).className = `bericht${klaar ? ' goed' : ''}`; $('.bericht', z).innerHTML = `<div>${t}</div>`;
+      toonBoom(b.beeld('boom'), boomSvg(pl, kn, { schaal: 1.25 }));
+      b.beeld('graaf').innerHTML = graafSvg(OPG, { rand: opPad(s.p), punt: x => x === s.p.at(-1) ? (klaar ? 'doel' : 'nu') : s.p.includes(x) ? 'op' : '' });
+      b.zet(rijen(i));
     }, 2200);
   }
 

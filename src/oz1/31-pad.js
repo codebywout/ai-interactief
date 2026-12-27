@@ -50,27 +50,23 @@
     const kop = add(root, `<section class="vak"><h2>${gretig ? 'Greedy search' : 'Depth-first search'}</h2><p>${gretig
       ? 'Na elke stap wordt de hele frontier <b>gesorteerd op h</b>. Het pad met de kleinste h staat vooraan. Bij gelijke h gaat het nieuwste pad eerst. De kleine getallen zijn de waarden van h.'
       : 'Nieuwe paden komen <b>vooraan</b> in de frontier, in de volgorde omhoog, links, rechts, omlaag.'} Het getal in een vakje zegt als hoeveelste het is uitgewerkt.</p></section>`);
-    const balk = add(root, '<div></div>');
-    const z = add(root, `<div class="zoek beeldeerst"><section class="vak">${SLEUTEL}<div data-r></div></section><section class="vak stapkaart"><div class="bericht" style="min-height:100px" aria-live="polite"></div><div class="lijsten lang"><div><h3>Frontier</h3><ol data-f></ol></div><div><h3>Kandidaten</h3><ol data-k></ol></div></div></section></div>`);
-    $('.lijsten', z).style.minHeight = '242px';
-    return stopSpeler(kop, balk, 'vroeg', laat => (st = zoek(gretig, laat)).length, i => {
-      const s = st[i], soort = {}, nrs = {}, nu = s.pad.c.at(-1);
+    const b = zoekblad(root, { rooster: '' }, { vorm: 'naast', max: 6 }), hh = p => gretig ? ` h=${h(p.c.at(-1))}` : '';
+    const rijen = i => {
+      const s = st[i], nu = s.pad.c.at(-1), nieuw = s.kand.filter(k => !k.mis), mis = s.kand.filter(k => k.mis), eind = s.klaar || s.pad, rest = s.frontier.slice(1);
+      const klaar = ['Klaar', [], `een pad van <b>${eind.c.length - 1} stappen</b>`], eerder = st.slice(1, i).flatMap((t, k) => t.pad.c.at(-1) === nu ? [k + 1] : []);
+      if (s.klaar === s.pad) return [['Nu', [[naam(s.pad) + hh(s.pad), 'doel']], 'eindigt in G: stop'], klaar];
+      const na = [...nieuw, ...rest]; if (gretig) na.sort((a, b) => h(a.c.at(-1)) - h(b.c.at(-1)));
+      return [['Nu', [[naam(s.pad) + hh(s.pad), 'nu']], `${i ? `vakje ${i}` : 'de start'}${eerder.length ? `, ook al uitgewerkt als ${eerder.join(' en ')}, via een ander pad` : ''}`],
+        ['Nieuw', nieuw.map(k => [`${k.pijl} ${k.naam}${hh(k)}`, k === s.klaar ? 'doel' : 'nieuw']), s.klaar ? 'G bereikt: stop' : !nieuw.length ? 'niets, dit pad loopt dood' : nieuw.some(k => k.c.at(-1) === G) ? 'G is erbij, maar nog niet aan de beurt' : ''],
+        ['Kan niet', [], mis.map(k => `${k.naam}: ${k.mis}`).join(', ') || 'niets'],
+        s.klaar ? klaar : ['Frontier', na.map(p => [naam(p) + hh(p), nieuw.includes(p) ? 'nieuw' : ''])]];
+    };
+    return stopSpeler(kop, b.balk, 'vroeg', laat => { st = zoek(gretig, laat); b.meet(st.length, rijen); return st.length; }, i => {
+      const s = st[i], soort = {}, nrs = {};
       st.slice(0, i + 1).forEach((t, k) => { const c = t.pad.c.at(-1); soort[c] = 'klaar'; if (k) (nrs[c] ??= []).push(k); });
       s.frontier.slice(1).forEach(p => { soort[p.c.at(-1)] = 'wacht'; });
-      const nieuw = s.kand.filter(k => !k.mis);
-      nieuw.forEach(k => { soort[k.c.at(-1)] = 'nieuw'; }); soort[nu] = 'nu'; if (s.klaar) soort[G] = 'doel';
-      $('[data-r]', z).innerHTML = rooster({ soort, nrs, route: (s.klaar || s.pad).c, metH: gretig });
-      const hh = p => gretig ? `<small>h=${h(p.c.at(-1))}</small>` : '';
-      $('[data-f]', z).innerHTML = s.frontier.map((p, k) => `<li class="${k ? 'wacht' : s.klaar === p ? 'doel' : 'nu'}">${hh(p)}${naam(p)}</li>`).join('');
-      $('[data-k]', z).innerHTML = s.kand.map(k => `<li class="${k.mis ? 'lus' : k === s.klaar ? 'doel' : 'nieuw'}">${k.mis ? `<s>${k.pijl} ${k.naam}</s> ${k.mis}` : `${hh(k)}${k.pijl} ${k.naam}`}</li>`).join('') || '<li class="lus">geen</li>';
-      const eerder = nrs[nu]?.length > 1;
-      let t = i ? `Vakje <b>${i}</b> is aan de beurt${gretig ? `: h = ${h(nu)} is de kleinste in de frontier` : ''}. ` : 'Begin in S. ';
-      if (eerder) t += `Dit vakje was al uitgewerkt als ${nrs[nu].slice(0, -1).join(' en ')}, maar via een ander pad. Dat is geen lus. `;
-      if (s.klaar === s.pad) t = `Het pad vooraan eindigt in G${gretig ? ', met h = 0' : ''}. <b>Late stopping</b>: het algoritme stopt pas nu, met een pad van ${s.pad.c.length - 1} stappen.`;
-      else if (s.klaar) t += `De stap ${s.klaar.naam} bereikt G. <b>Early stopping</b>: klaar, met een pad van ${s.klaar.c.length - 1} stappen.`;
-      else if (!nieuw.length) t += `Alle richtingen vallen weg: <b>doodlopend</b>. Ga verder met het volgende pad in de frontier.`;
-      else t += `${nieuw.length === 1 ? 'Eén nieuw pad' : `${nieuw.length} nieuwe paden`}: ${nieuw.map(k => k.naam).join(', ')}.${nieuw.some(k => k.c.at(-1) === G) ? ' G is bereikt, maar <b>late stopping</b> stopt pas als dat pad vooraan staat.' : ''}`;
-      $('.bericht', z).className = `bericht${s.klaar ? ' goed' : ''}`; $('.bericht', z).innerHTML = `<div>${t}</div>`;
+      s.kand.filter(k => !k.mis).forEach(k => { soort[k.c.at(-1)] = 'nieuw'; }); soort[s.pad.c.at(-1)] = 'nu'; if (s.klaar) soort[G] = 'doel';
+      b.beeld('rooster').innerHTML = rooster({ soort, nrs, route: (s.klaar || s.pad).c, metH: gretig }); b.zet(rijen(i));
     }, 1500);
   };
   function vergelijk(root) {

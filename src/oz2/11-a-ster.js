@@ -31,33 +31,29 @@
   const som = (g, p) => { const a = kost(g, p), h = g.h[p.at(-1)]; return `${a}+${h}=${a + h}`; };
 
   function bouw(root) {
-    add(root, `<section class="vak"><h2>A* met path deletion</h2><p>Haal telkens het pad met de kleinste <b>f = g + h</b> uit de frontier: g is de kost tot nu toe, h de geschatte rest. Staat er een goedkoper pad naar een punt X in de frontier, verwijder dan elk pad dat X duurder bereikt. De goal test komt pas als een pad uit de frontier gehaald wordt.</p><div data-k></div></section>`);
+    add(root, `<section class="vak"><h2>A* met path deletion</h2><p>Haal telkens het pad met de kleinste <b>f = g + h</b> uit de frontier: g is de kost tot nu toe, h de geschatte rest. In de boom staat g + h = f. Staat er een goedkoper pad naar een punt X in de frontier, verwijder dan elk pad dat X duurder bereikt. De goal test komt pas als een pad uit de frontier gehaald wordt.</p><div data-k></div></section>`);
     const vak = add(root, '<div class="blad"></div>'), w = wissel(vak);
     keuze($('[data-k]', root), 'Graaf', [['o', 'Opgave'], ['v', 'Voorbeeld uit de les']], 'o', k => w.zet(v => {
       const g = k === 'o' ? OPG : VB, st = aSter(g), ouders = new Map([['S', null]]);
       st.forEach(s => s.nieuw.forEach(p => ouders.set(p, p.slice(0, -1))));
-      const pl = plan(ouders, 62, 8, 62, (a, b) => a < b ? -1 : 1), balk = add(v, '<div></div>');
-      const z = add(v, `<div class="zoek breed"><section class="vak"><h2>Search tree</h2><ul class="sleutel"><li><i class="nu"></i>nu aan de beurt</li><li><i class="nieuw"></i>nieuw</li><li><i class="wacht"></i>in de frontier</li><li><i></i>uitgewerkt</li><li><i class="weg"></i>verwijderd</li></ul><div data-b></div><p class="zacht" style="margin-top:8px">Onder elke letter: g + h = f.</p></section>
-        <section class="vak stapkaart"><div data-g></div><div class="bericht" style="min-height:122px" aria-live="polite"></div><div class="lijsten"><div><h3>Frontier</h3><ol data-f></ol></div><div><h3>Frontier na de stap</h3><ol data-n></ol></div></div></section></div>`);
-      $('.lijsten', z).style.minHeight = `${26 + 32 * Math.max(...st.map(s => s.na.length))}px`;
-      return speler(balk, st.length, i => {
+      const pl = plan(ouders, 62, 8, 62, (a, b) => a < b ? -1 : 1), b = zoekblad(v, { graaf: 'Graaf', boom: 'Search tree' });
+      const f = p => som(g, p).split('=')[1], blok = (p, cls) => [`${p} ${f(p)}`, cls];
+      const rijen = i => {
+        const s = st[i]; if (s.klaar) return [['Nu', [blok(s.pad, 'doel')], 'eindigt in G: stop'], ['Klaar', [], `kost <b>${kost(g, s.pad)}</b>`]];
+        return [['Nu', [blok(s.pad, 'nu')], `kleinste f: ${som(g, s.pad)}`], ['Nieuw', s.nieuw.map(p => blok(p, 'nieuw')), s.nieuw.length ? '' : 'niets'],
+          ...s.weg.map(({ p, q }) => { const x = q.at(-1), d = p.slice(0, p.indexOf(x) + 1); return ['Weg', [blok(p, 'weg')], `bereikt ${x} met g = ${kost(g, d)}, en ${q} met ${kost(g, q)}`]; }),
+          ['Frontier', s.na.filter(p => !s.weg.some(x => x.p === p)).map(p => blok(p, s.nieuw.includes(p) ? 'nieuw' : ''))]];
+      };
+      b.meet(st.length, rijen);
+      return speler(b.balk, st.length, i => {
         const s = st[i], kn = new Map([['S', { cls: 'klaar' }]]);
         st.slice(0, i).forEach(t => { kn.get(t.pad).cls = 'klaar'; t.nieuw.forEach(p => kn.set(p, { cls: 'wacht' })); t.weg.forEach(x => { kn.get(x.p).cls = 'weg'; }); });
         s.nieuw.forEach(p => kn.set(p, { cls: 'nieuw' })); s.weg.forEach(x => { kn.get(x.p).cls = 'weg'; });
         kn.get(s.pad).cls = s.klaar ? 'doel' : 'nu';
         for (const [p, n] of kn) { n.tekst = [p.at(-1), som(g, p)]; n.lijn = s.pad.startsWith(p) ? 'pad' : ''; }
-        toonBoom($('[data-b]', z), boomSvg(pl, kn));
-        $('[data-g]', z).innerHTML = graafSvg(g, { rand: opPad(s.pad), punt: x => x === s.pad.at(-1) ? (s.klaar ? 'doel' : 'nu') : s.pad.includes(x) ? 'op' : '' });
-        const li = (p, cls) => `<li class="${cls}"><small>${som(g, p).split('=')[1]}</small>${cls === 'lus' ? `<s>${p}</s>` : p}</li>`;
-        $('[data-f]', z).innerHTML = s.frontier.map((p, j) => li(p, j ? 'wacht' : s.klaar ? 'doel' : 'nu')).join('');
-        $('[data-n]', z).innerHTML = s.na.map(p => li(p, s.weg.some(x => x.p === p) ? 'lus' : s.nieuw.includes(p) ? 'nieuw' : 'wacht')).join('');
-        let t = `<code>${s.pad}</code> heeft de kleinste f. `;
-        if (s.klaar) t += `Het eindigt in het doel: <b>klaar</b>, met kost ${kost(g, s.pad)}.`;
-        else {
-          t += `${s.nieuw.length > 1 ? 'Nieuwe paden' : 'Nieuw pad'}: ${lijst(s.nieuw.map(p => `<code>${p}</code>`))}. `;
-          t += s.weg.map(({ p, q }) => { const x = q.at(-1), d = p.slice(0, p.indexOf(x) + 1); return `<b>${p} valt weg</b>: het bereikt ${x} met g = ${kost(g, d)}, en <code>${q}</code> doet dat met ${kost(g, q)}.`; }).join(' ');
-        }
-        $('.bericht', z).className = `bericht${s.klaar ? ' goed' : ''}`; $('.bericht', z).innerHTML = `<div>${t}</div>`;
+        toonBoom(b.beeld('boom'), boomSvg(pl, kn));
+        b.beeld('graaf').innerHTML = graafSvg(g, { rand: opPad(s.pad), punt: x => x === s.pad.at(-1) ? (s.klaar ? 'doel' : 'nu') : s.pad.includes(x) ? 'op' : '' });
+        b.zet(rijen(i));
       });
     }));
     return w.stop;

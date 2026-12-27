@@ -32,7 +32,7 @@ deel(2, 10, 'ucs', 'Uniform cost search', {
     tekst(root, `<p>Na Fagaras kennen we al een weg van 310 mijl. Toch zoeken we verder, want Pitesti staat op 177. Zo vinden we de weg van 278 mijl. Met early stopping was het 310 geworden.</p>
       ${kader('Waarom is het goedkoopste pad gevonden?', '<p>Staat het doel vooraan, dan zijn alle andere paden in de frontier minstens even duur. Langer worden ze nooit goedkoper. Er kan dus niets beters meer komen.</p>')}
       <h2>Op de graaf uit de les</h2>
-      <p>Probeer ook de kleine graaf, waar early stopping misgaat.</p>`);
+      <p>Het getal bij elk pad is de kost. Het goedkoopste pad in de frontier is telkens als eerste aan de beurt.</p>`);
     const stop2 = zoekDemo(root, 'ucs');
     oordeel(root, [['Complete?', 'Ja', 'Als b eindig is en elke stap minstens ε kost, met ε &gt; 0.'], ['Optimal?', 'Ja', 'Met late stopping, onder dezelfde voorwaarde.'], ['Tijd', 'O(b<sup>1 + ⌊C*/ε⌋</sup>)', 'C* is de kost van de beste oplossing.'], ['Geheugen', 'O(b<sup>1 + ⌊C*/ε⌋</sup>)', 'De frontier houdt alle lagen bij.']]);
     tekst(root, `<h2>Die exponent, stap voor stap</h2>

@@ -39,40 +39,31 @@ const gevonden = (g, o) => zoekPaden(g, o).at(-1)?.klaar || '';
 const knoopTekst = (g, p, waarde) => waarde === 'f' ? `${kostVan(g, p)}+${g.h[p.at(-1)]}=${WAARDE.f(g, p)}` : `${WAARDE[waarde](g, p)}`;
 /* Speelbare zoekdemo. o: opties van zoekPaden. Geeft een stopfunctie terug. */
 function zoekVenster(root, g, o = {}) {
-  const { waarde = 'f', start = 'S', doel = 'G' } = o, kaart = opKaart(g), v = p => WAARDE[waarde](g, p), best = Math.min(echteKost(g, doel)[start]);
-  const balk = add(root, '<div></div>');
-  const uitleg = '<div class="bericht" aria-live="polite" style="min-height:76px"></div><div><h3 class="kopje">Frontier voor deze stap</h3><div class="bogen" data-f></div></div><div data-n><h3 class="kopje">Frontier erna</h3><div class="bogen"></div></div>';
-  const boomvak = `<h2>Search tree</h2>${SLEUTEL}<div data-b></div>`;
-  const z = add(root, kaart ? `<div class="blad"><section class="vak stapkaart">${uitleg}</section><section class="vak">${boomvak}</section><section class="vak"><div data-g></div></section></div>` : `<div class="zoek"><section class="vak">${boomvak}</section><section class="vak stapkaart">${uitleg}<div data-g></div></section></div>`);
-  let st, pl;
-  const reken = laat => {
-    st = zoekPaden(g, { ...o, laat });
-    const ouders = new Map([[start, null]]); st.forEach(s => s.kids.forEach(k => ouders.set(k, s.pad)));
-    pl = plan(ouders, kaart ? 82 : waarde === 'f' ? 58 : 44, kaart ? 5 : 10, 62); return st.length;
+  const { waarde = 'f', start = 'S', doel = 'G' } = o, kaart = opKaart(g), v = p => WAARDE[waarde](g, p), best = echteKost(g, doel)[start], st = zoekPaden(g, o);
+  const ouders = new Map([[start, null]]); st.forEach(s => s.kids.forEach(k => ouders.set(k, s.pad)));
+  const pl = plan(ouders, kaart ? 82 : waarde === 'f' ? 58 : 44, kaart ? 5 : 10, 62);
+  const b = zoekblad(root, kaart ? { graaf: 'Kaart', boom: 'Search tree' } : { graaf: 'Graaf', boom: 'Search tree' }, { vorm: kaart ? 'stapel' : 'rij' });
+  const blok = (p, cls) => [`${kaart ? KORT[p.at(-1)] : p} ${v(p)}`, cls];
+  const rijen = i => {
+    const s = st[i], k = s.klaar && kostVan(g, s.klaar);
+    if (s.klaar) return [['Nu', [blok(s.pad, 'doel')], 'het doel staat vooraan: stop'], ['Klaar', [], `${kaart ? [...s.klaar].map(x => KORT[x]).join(' → ') : s.klaar}, kost <b>${k}</b>${k > best ? `. Het goedkoopste pad kost ${best}` : ', het goedkoopste pad'}`]];
+    if (s.dubbel) return [['Nu', [blok(s.pad, 'weg')], `${s.pad.at(-1)} staat al in closed: sla over`], ['Frontier', s.na.map(p => blok(p))]];
+    return [['Nu', [blok(s.pad, 'nu')], `laagste ${waarde}${waarde === 'f' ? `: ${knoopTekst(g, s.pad, waarde)}` : ''}`],
+      ['Nieuw', s.kids.map(p => blok(p, 'nieuw')), s.kids.length ? (s.kids.some(p => p.at(-1) === doel) ? 'het doel is erbij, maar nog niet aan de beurt' : '') : 'niets, geen successors'],
+      ...(s.weg.length ? [['Weg', s.weg.map(p => blok(p, 'weg')), 'er is een goedkopere weg']] : []),
+      ['Frontier', s.na.map(p => blok(p, s.kids.includes(p) ? 'nieuw' : '')), s.na.length ? '' : 'leeg']];
   };
-  const naam = p => kaart ? STAD[p.at(-1)] : `<code>${p}</code>`;
-  const toon = i => {
+  b.meet(st.length, rijen);
+  return speler(b.balk, st.length, i => {
     const s = st[i], nu = s.klaar || s.pad, kn = new Map();
     const zet = (p, cls) => kn.set(p, { cls, tekst: [naamVan(g, p.at(-1)), knoopTekst(g, p, waarde)], lijn: nu.startsWith(p) ? 'pad' : '' });
     st.slice(0, i).forEach(t => { if (!kn.has(t.pad)) zet(t.pad, 'klaar'); t.kids.forEach(p => zet(p, 'klaar')); });
     s.frontier.forEach(p => zet(p, 'wacht')); s.kids.forEach(p => zet(p, 'nieuw')); zet(s.pad, 'nu');
     st.slice(0, i + 1).forEach(t => t.weg.forEach(p => zet(p, t.dubbel && t === s ? 'nu weg' : 'weg')));
     if (s.klaar) zet(s.klaar, 'doel');
-    toonBoom($('[data-b]', z), boomSvg(pl, kn, { min: kaart ? Math.min(pl.breed, 700) : 0, schaal: 1.35 }));
+    toonBoom(b.beeld('boom'), boomSvg(pl, kn, { min: kaart ? Math.min(pl.breed, 700) : 0, schaal: 1.35 }));
     const punt = x => x === nu.at(-1) ? (s.klaar ? 'doel nu' : 'nu') : nu.includes(x) ? 'op' : '';
-    if (kaart) toonBoom($('[data-g]', z), kaartSvg(g, { pad: nu, punt, bij: x => waarde === 'g' ? '' : g.h[x] })); else $('[data-g]', z).innerHTML = gerichteGraaf(g, { pad: nu, punt, h: waarde === 'g' ? null : g.h });
-    $('[data-f]', z).innerHTML = s.frontier.map((p, k) => `<span class="${k ? '' : 'nu'}">${kaart ? KORT[p.at(-1)] : p} ${v(p)}</span>`).join('');
-    const na = $('[data-n]', z); na.style.visibility = s.na ? '' : 'hidden'; $('.bogen', na).innerHTML = (s.na || []).map(p => `<span class="${s.kids.includes(p) ? 'nieuw' : ''}">${kaart ? KORT[p.at(-1)] : p} ${v(p)}</span>`).join('') || '<span class="klaar">leeg</span>';
-    const k = s.klaar && kostVan(g, s.klaar);
-    let t;
-    if (s.klaar) t = `Het doel staat vooraan, dus we stoppen. Gevonden: ${kaart ? [...s.klaar].map(x => STAD[x]).join(' → ') : `<code>${s.klaar}</code>`}, met kost <b>${k}</b>.${k > best ? ` Het goedkoopste pad kost ${best}.` : ' Dat is het goedkoopste pad.'}`;
-    else if (s.dubbel) t = `${s.pad.at(-1)} is al uitgewerkt. Sla <code>${s.pad}</code> over.`;
-    else {
-      t = `${naam(s.pad)} heeft de laagste ${waarde}: ${knoopTekst(g, s.pad, waarde)}. ${s.kids.length ? `Nieuw: ${lijst(s.kids.map(p => `${naam(p)} (${v(p)})`))}.` : 'Er zijn geen successors.'}`;
-      if (s.weg.length) t += ` Er is nu een goedkopere weg. Verwijder ${lijst(s.weg.map(p => `<code>${p}</code>`))}.`;
-      if (s.kids.some(p => p.at(-1) === doel)) t += ' Het doel zit in de frontier. We stoppen pas als het vooraan staat.';
-    }
-    const b = $('.bericht', z); b.className = `bericht ${s.klaar ? (k > best ? 'laat' : 'goed') : ''}`; b.innerHTML = `<div>${t}</div>`;
-  };
-  return speler(balk, reken(true), toon, 2600);
+    if (kaart) toonBoom(b.beeld('graaf'), kaartSvg(g, { pad: nu, punt, bij: x => waarde === 'g' ? '' : g.h[x] })); else b.beeld('graaf').innerHTML = gerichteGraaf(g, { pad: nu, punt, h: waarde === 'g' ? null : g.h });
+    b.zet(rijen(i));
+  }, 2600);
 }

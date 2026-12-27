@@ -28,45 +28,31 @@ function iteratief(g) {
     }
   }
 }
-const INFO = {
-  dfs: ['Depth-first search', 'De frontier is een <b>stack</b> (LIFO): nieuwe paden komen <b>vooraan</b>. Je gaat dus eerst de diepte in, van links naar rechts.'],
-  bfs: ['Breadth-first search', 'De frontier is een <b>queue</b> (FIFO): nieuwe paden komen <b>achteraan</b>. Je werkt de boom laag per laag af.'],
-  ucs: ['Uniform cost search', 'De frontier is <b>gesorteerd op kost</b>: het goedkoopste pad gaat eerst. Het getal in elke knoop is de kost van het pad.'],
-  id: ['Iterative deepening', 'Doe depth-first met dieptegrens 1. Geen oplossing? Begin opnieuw met grens 2, dan 3, enzovoort.'],
-};
-/* Speelbare zoekdemo op de graaf uit de les. Geeft een stopfunctie terug. */
+/* Speelbare zoekdemo op de graaf uit de les. Geeft een stopfunctie terug. Breadth-first en depth-first stoppen early, de andere late. */
 function zoekDemo(root, soort) {
-  const kop = vak(root, INFO[soort][0], `<p>${INFO[soort][1]}</p>${soort === 'ucs' ? '<div data-graaf style="margin-bottom:8px"></div>' : ''}<div data-stop></div>`);
-  const w = wissel(add(root, '<div class="blad"></div>'));
-  const start = g => w.zet(v => {
-    const pl = volledigeBoom(g), balk = add(v, '<div></div>'), best = zoek(g, 'ucs', true).at(-1).klaar;
-    const z = add(v, `<div class="zoek"><section class="vak"><h2>Search tree</h2>${SLEUTEL}<div data-b></div></section><section class="vak stapkaart"><div class="bericht" style="min-height:100px" aria-live="polite"></div><div data-g></div><div><h3 class="kopje">Frontier voor deze stap</h3><div class="bogen" data-f></div></div><div data-n><h3 class="kopje">Frontier erna</h3><div class="bogen"></div></div></section></div>`);
-    let st, laat;
-    const eind = p => `<code>${p}</code>: ${aantal(p.length - 1, 'stap', 'stappen')}, kost ${padKost(g, p)}.${padKost(g, p) > padKost(g, best) ? ` Het goedkoopste pad is <code>${best}</code>, met kost ${padKost(g, best)}.` : ' Dat is het goedkoopste pad.'}`;
-    const toon = i => {
-      const s = st[i], kn = new Map(), actief = s.klaar || s.pad;
-      const zet = (p, cls) => kn.set(p, { cls, tekst: soort === 'ucs' ? [p.at(-1), padKost(g, p)] : [p.at(-1)], lijn: actief.startsWith(p) ? 'pad' : '' });
-      st.slice(0, i).filter(t => t.grens === s.grens).forEach(t => zet(t.pad, 'klaar'));
-      s.frontier.forEach(p => zet(p, 'wacht')); s.kids.forEach(p => zet(p, 'nieuw')); zet(s.pad, 'nu'); if (s.klaar) zet(s.klaar, 'doel');
-      toonBoom($('[data-b]', z), boomSvg(pl, kn, { hk: soort === 'ucs' ? 38 : 30, min: g === KLEIN ? 0 : 430, schaal: g === KLEIN ? 1.6 : 1 }));
-      $('[data-g]', z).innerHTML = gerichteGraaf(g, { pad: actief, punt: x => x === actief.at(-1) ? (s.klaar ? 'doel' : 'nu') : actief.includes(x) ? 'op' : '' });
-      $('[data-f]', z).innerHTML = s.frontier.map((p, k) => `<span class="${k ? '' : 'nu'}">${p}${soort === 'ucs' ? ` ${padKost(g, p)}` : ''}</span>`).join('');
-      const na = $('[data-n]', z); na.style.visibility = s.klaar ? 'hidden' : ''; $('.bogen', na).innerHTML = (s.na || []).map(p => `<span class="${s.kids.includes(p) ? 'nieuw' : ''}">${p}${soort === 'ucs' ? ` ${padKost(g, p)}` : ''}</span>`).join('') || '<span class="klaar">leeg</span>';
-      let t = s.grens ? `<b>Grens ${s.grens}.</b> ` : '';
-      if (s.klaar) t += laat ? `Het pad vooraan eindigt in G. Gevonden: ${eind(s.klaar)}` : `Haal <code>${s.pad}</code> vooraan uit de frontier. Het nieuwe pad <code>${s.klaar}</code> eindigt in G, dus <b>early stopping</b> stopt meteen. Gevonden: ${eind(s.klaar)}`;
-      else {
-        t += `Haal <code>${s.pad}</code> vooraan uit de frontier. `;
-        t += s.kids.length ? `${s.kids.length === 1 ? 'Nieuw pad' : 'Nieuwe paden'}: ${lijst(s.kids.map(p => `<code>${p}</code>`))}.` : s.grens && s.pad.length - 1 === s.grens && uitgaand(g, s.pad.at(-1)).length ? 'De grens is bereikt: ga niet dieper.' : 'Er zijn geen successors.';
-        if (s.einde) t += ` De frontier is leeg. Verhoog de grens naar ${s.grens + 1}.`;
-        else if (s.kids.some(p => p.at(-1) === 'G')) t += ' G is erbij, maar <b>late stopping</b> stopt pas als dat pad vooraan staat.';
-      }
-      $('.bericht', z).className = `bericht${s.klaar ? (padKost(g, s.klaar) > padKost(g, best) && soort === 'ucs' ? ' laat' : ' goed') : ''}`; $('.bericht', z).innerHTML = `<div>${t}</div>`;
-    };
-    if (soort === 'id') { laat = true; st = iteratief(g); const stop = speler(balk, st.length, toon, 1300), rij = add($('[data-stop]', kop), `<div class="rij"><span class="zacht">Spring naar:</span>${[...new Set(st.map(s => s.grens))].map(n => `<button type="button" data-n="${n}">grens ${n}</button>`).join('')}</div>`); rij.addEventListener('click', e => { const b = e.target.closest('button'); if (b) stop.naar(st.findIndex(s => s.grens === +b.dataset.n)); }); return stop; }
-    const stopvak = $('[data-stop]', kop); stopvak.innerHTML = '';
-    return stopSpeler(stopvak, balk, soort === 'ucs' ? 'laat' : 'vroeg', l => { laat = l; return (st = zoek(g, soort, l)).length; }, toon, 2000, '');
-  });
-  if (soort === 'ucs') keuze($('[data-graaf]', kop), 'Graaf', [['les', 'Graaf uit de les'], ['klein', 'Waar early stopping misgaat']], 'les', k => start(k === 'les' ? GRAAF : KLEIN));
-  else start(GRAAF);
-  return w.stop;
+  const g = GRAAF, ucs = soort === 'ucs', laat = ucs || soort === 'id', st = soort === 'id' ? iteratief(g) : zoek(g, soort, laat), best = zoek(g, 'ucs', true).at(-1).klaar, pl = volledigeBoom(g);
+  const b = zoekblad(root, { graaf: 'Graaf', boom: 'Search tree' }), blok = (p, cls) => [ucs ? `${p} ${padKost(g, p)}` : p, cls];
+  const rijen = i => {
+    const s = st[i], k = s.klaar && padKost(g, s.klaar);
+    const klaar = s.klaar && ['Klaar', [], `${s.klaar.length - 1} stappen, kost <b>${k}</b>${k > padKost(g, best) ? `. Het goedkoopste pad is ${best}, met kost ${padKost(g, best)}` : ', het goedkoopste pad'}`];
+    if (s.klaar && laat) return [['Nu', [blok(s.pad, 'doel')], 'eindigt in G: stop'], klaar];
+    const grens = s.grens && s.pad.length - 1 === s.grens && uitgaand(g, s.pad.at(-1)).length;
+    return [['Nu', [blok(s.pad, 'nu')], ucs ? 'het goedkoopste pad' : ''],
+      ['Nieuw', s.kids.map(p => blok(p, p === s.klaar ? 'doel' : 'nieuw')), s.klaar ? `${s.klaar} eindigt in G: stop` : s.kids.length ? (laat && s.kids.some(p => p.at(-1) === 'G') ? 'G is erbij, maar nog niet aan de beurt' : '') : grens ? 'niets, de grens is bereikt' : `niets, ${s.pad.at(-1)} heeft geen successors`],
+      klaar || ['Frontier', s.na.map(p => blok(p, s.kids.includes(p) ? 'nieuw' : '')), s.einde ? `leeg: begin opnieuw met grens ${s.grens + 1}` : '']];
+  };
+  if (soort === 'id') b.kop.innerHTML = `<div class="rij"><span class="zacht">Grens</span><div class="seg" role="group" aria-label="Spring naar een grens">${[...new Set(st.map(s => s.grens))].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}</div></div>`;
+  b.meet(st.length, rijen);
+  const stop = speler(b.balk, st.length, i => {
+    const s = st[i], kn = new Map(), actief = s.klaar || s.pad;
+    const zet = (p, cls) => kn.set(p, { cls, tekst: ucs ? [p.at(-1), padKost(g, p)] : [p.at(-1)], lijn: actief.startsWith(p) ? 'pad' : '' });
+    st.slice(0, i).filter(t => t.grens === s.grens).forEach(t => zet(t.pad, 'klaar'));
+    s.frontier.forEach(p => zet(p, 'wacht')); s.kids.forEach(p => zet(p, 'nieuw')); zet(s.pad, 'nu'); if (s.klaar) zet(s.klaar, 'doel');
+    toonBoom(b.beeld('boom'), boomSvg(pl, kn, { hk: ucs ? 38 : 30, min: 430 }));
+    b.beeld('graaf').innerHTML = gerichteGraaf(g, { pad: actief, punt: x => x === actief.at(-1) ? (s.klaar ? 'doel' : 'nu') : actief.includes(x) ? 'op' : '' });
+    b.kop.querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', +k.dataset.n === s.grens));
+    b.zet(rijen(i));
+  }, soort === 'id' ? 1300 : 2200);
+  b.kop.addEventListener('click', e => { const k = e.target.closest('button'); if (k) stop.naar(st.findIndex(s => s.grens === +k.dataset.n)); });
+  return stop;
 }
