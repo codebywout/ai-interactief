@@ -29,24 +29,26 @@ const zelfdeC = (a, b) => a.length === b.length && a.every(l => b.includes(l));
 const opkuis = S => S.map(c => [...new Set(c)]).filter(c => !altijdWaar(c)).filter((c, i, r) => r.findIndex(d => zelfdeC(c, d)) === i);
 /* Alle stappen naar CNF: [{ naam, uitleg, tekst }], plus de clauses */
 function naarCnf(tekst) {
-  let f = lees(tekst); const st = [{ naam: 'De formule', tekst: toonF(f), uitleg: 'Dit is waar we mee beginnen.' }];
+  let f = lees(tekst); const st = [{ naam: 'De formule', tekst: toonF(f), uitleg: 'Dit is de formule waarmee we beginnen.' }];
   const zet = (naam, uitleg, g) => { const t = toonF(g); st.push({ naam, uitleg, tekst: t, zelfde: t === st.at(-1).tekst }); f = g; };
   zet('1. Weg met ⇔', 'Schrijf <code>a ⇔ b</code> als <code>(a ⇒ b) ∧ (b ⇒ a)</code>.', zonderDubbel(f));
   zet('2. Weg met ⇒', 'Schrijf <code>a ⇒ b</code> als <code>¬a ∨ b</code>.', zonderPijl(f));
-  zet('3. Duw ¬ naar binnen', 'Gebruik De Morgan en schrap double negations, tot elke ¬ vlak voor een letter staat.', nietBinnen(f));
+  zet('3. Duw ¬ naar binnen', 'Gebruik De Morgan en schrap double negations, tot elke ¬ vlak voor een atom staat.', nietBinnen(f));
   zet('4. Verdeel ∨ over ∧', 'Schrijf <code>a ∨ (b ∧ c)</code> als <code>(a ∨ b) ∧ (a ∨ c)</code>.', verdeel(f));
   const S0 = alsClauses(f), S = opkuis(S0), t = S.length ? S.map(c => S.length > 1 && c.length > 1 ? `(${toonC(c)})` : toonC(c)).join(' ∧ ') : 'waar';
-  st.push({ naam: '5. Vereenvoudig', uitleg: 'Schrap dubbele literals, dubbele clauses en clauses met een letter én haar ontkenning.', tekst: t, zelfde: t === st.at(-1).tekst });
+  st.push({ naam: '5. Vereenvoudig', uitleg: 'Schrap dubbele literals, dubbele clauses en clauses waarin een atom én zijn negation staan, want zo’n clause is altijd waar.', tekst: t, zelfde: t === st.at(-1).tekst });
   return { st, S };
 }
 /* Tekstveld voor een formule, met knoppen voor de tekens. toon(f, tekst) mag een fout gooien. */
 function formuleVeld(root, id, begin, toon, max = 5, vb = []) {
   const el = add(root, `<div class="spel" style="margin-top:12px">${vb.length ? '<div class="rij" data-vb></div>' : ''}<label for="${id}">Formule</label><input type="text" id="${id}" class="mono" value="${begin}" autocomplete="off" spellcheck="false" maxlength="90"><div class="rij">${[...'¬∧∨⇒⇔()'].map(c => `<button type="button" data-c="${c}" aria-label="Voeg ${c} in">${c}</button>`).join('')}</div><div class="bericht laat onzicht" style="min-height:42px" role="status"></div><div data-uit></div></div>`), veld = $('input', el);
-  const teken = () => { const b = $('.bericht', el), uit = $('[data-uit]', el); try { const f = lees(veld.value); if (letters(f).length > max) throw Error(`Gebruik hoogstens ${max} verschillende letters.`); const h = toon(f, veld.value); b.classList.add('onzicht'); uit.innerHTML = h; } catch (e) { b.classList.remove('onzicht'); b.innerHTML = `<div>${e.message}</div>`; uit.innerHTML = ''; } el.querySelectorAll('[data-vb] button').forEach((k, i) => { k.className = vb[i][1] === veld.value ? 'gekozen' : ''; }); };
+  const teken = () => { const b = $('.bericht', el), uit = $('[data-uit]', el); try { const f = lees(veld.value); if (letters(f).length > max) throw Error(`Gebruik hoogstens ${max} verschillende atoms.`); const h = toon(f, veld.value); b.classList.add('onzicht'); uit.innerHTML = h; } catch (e) { b.classList.remove('onzicht'); b.innerHTML = `<div>${e.message}</div>`; uit.innerHTML = ''; } el.querySelectorAll('[data-vb] button').forEach((k, i) => { k.className = vb[i][1] === veld.value ? 'gekozen' : ''; }); };
   if (vb.length) $('[data-vb]', el).innerHTML = vb.map(([n], i) => `<button type="button" data-n="${i}">${n}</button>`).join('');
   veld.addEventListener('input', teken);
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.c) { veld.setRangeText(b.dataset.c, veld.selectionStart, veld.selectionEnd, 'end'); veld.focus(); } else if (b.dataset.n) veld.value = vb[b.dataset.n][1]; else return; teken(); });
-  teken(); return { teken, el };
+  teken();
+  if (vb.length) { let was; Vast.plan({ anker: veld, n: vb.length, doe: k => { was ??= veld.value; veld.value = vb[k][1]; teken(); }, herstel: () => { veld.value = was; was = null; teken(); } }); }
+  return { teken, el };
 }
 
 /* ---- Resolutie ---- */
@@ -112,9 +114,9 @@ function toonDpll(root, S0, o = {}) {
   const klaarTot = new Map(); r.st.forEach((s, i) => { if (o.tel && (s.uit || s.op)) klaarTot.set(s.id, i); });
   if (o.tel) for (const id of [...r.boom.keys()].reverse()) if (!klaarTot.has(id)) klaarTot.set(id, Math.max(...[...klaarTot].filter(([k]) => k.startsWith(`${id}/`)).map(q => q[1])));
   return stapblad(root, r.st.map((s, i) => {
-    const t0 = !s.stap ? (s.op ? '' : 'Begin met alle clauses.') : s.stap.hoe === 'unit' ? `<b>Unit propagation.</b> <code>${s.stap.lit}</code> staat alleen, dus ${s.stap.x} = ${s.stap.w}.` : s.stap.hoe === 'zuiver' ? `<b>Pure symbol.</b> Enkel <code>${s.stap.lit}</code> komt voor, nooit <code>${neg(s.stap.lit)}</code>. Neem ${s.stap.x} = ${s.stap.w}.` : s.stap.w ? `<b>Splits</b> op ${s.stap.x}. Probeer ${s.stap.x} = 1.` : `<b>Keer terug</b> naar ${s.stap.x} en probeer ${s.stap.x} = 0.`;
-    const t = s.op ? `<b>Tel op:</b> ${r.modellen[`${s.id}/${splitsOp(r, s.id)}1`]} + ${r.modellen[`${s.id}/${splitsOp(r, s.id)}0`]} = <b>${r.modellen[s.id]}</b>.` : `${t0}${s.uit === 'conflict' ? ` Van <code>${s.stap ? s.stap.w ? `¬${s.stap.x}` : s.stap.x : '□'}</code> blijft niets over, een empty clause: <b>conflict</b>${o.tel ? ', dus 0 modellen' : ''}.` : s.uit === 'model' ? ` Alle clauses zijn waar${s.vrij.length ? `. ${lijst(s.vrij)} ${s.vrij.length > 1 ? 'mogen' : 'mag'} nog 0 of 1 zijn` : ''}: <b>${o.tel ? `${2 ** s.vrij.length} ${s.vrij.length ? 'modellen' : 'model'}` : 'gelukt'}</b>.` : ''}`;
-    const slot = !o.tel && !r.sat && i === r.st.length - 1 ? ' Er is geen keuze meer over: de formule is <b>unsatisfiable</b>.' : '';
+    const t0 = !s.stap ? (s.op ? '' : 'Begin met alle clauses. Nog geen enkel atom heeft een waarde.') : s.stap.hoe === 'unit' ? `<b>Unit propagation.</b> <code>${s.stap.lit}</code> is de enige literal in een clause. Die clause kan enkel waar worden met ${s.stap.x} = ${s.stap.w}.` : s.stap.hoe === 'zuiver' ? `<b>Pure symbol.</b> Enkel <code>${s.stap.lit}</code> komt voor, nooit <code>${neg(s.stap.lit)}</code>. Neem ${s.stap.x} = ${s.stap.w}.` : s.stap.w ? `<b>Splits</b> op ${s.stap.x}. Probeer ${s.stap.x} = 1.` : `<b>Keer terug</b> naar ${s.stap.x} en probeer ${s.stap.x} = 0.`;
+    const t = s.op ? `<b>Tel op:</b> ${r.modellen[`${s.id}/${splitsOp(r, s.id)}1`]} + ${r.modellen[`${s.id}/${splitsOp(r, s.id)}0`]} = <b>${r.modellen[s.id]}</b>.` : `${t0}${s.uit === 'conflict' ? ` In de clause <code>${s.stap ? s.stap.w ? `¬${s.stap.x}` : s.stap.x : '□'}</code> blijft geen literal over. Dat is een empty clause, dus een <b>conflict</b>${o.tel ? ', dus 0 modellen' : ''}.` : s.uit === 'model' ? ` Alle clauses zijn waar${s.vrij.length ? `. ${lijst(s.vrij)} ${s.vrij.length > 1 ? 'mogen' : 'mag'} nog 0 of 1 zijn` : ''}: <b>${o.tel ? `${2 ** s.vrij.length} ${s.vrij.length ? 'modellen' : 'model'}` : 'gelukt'}</b>.` : ''}`;
+    const slot = !o.tel && !r.sat && i === r.st.length - 1 ? ' Alle keuzes zijn geprobeerd, dus de formule is <b>unsatisfiable</b>.' : '';
     return { ...s, t: t + slot, soort: s.uit === 'conflict' ? 'laat' : s.uit || (o.tel && s.op && s.id === 'r') ? 'goed' : '', rest: `${s.stap ? gevolg(s.stap) : ''}<p class="kopje">Wat overblijft</p>${inBlokken(s.S)}` };
   }), {
     min: 90, tempo: 2400, fig: (i, s) => {
