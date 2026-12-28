@@ -1,12 +1,13 @@
-/* Les 3 · deel 1: wat is een heuristiek? */
-deel(3, 1, 'heuristiek', 'Wat is een heuristic?', {
-  lead: 'Blind zoeken kijkt in alle richtingen, want het weet niet waar het doel ligt. Een heuristic geeft een tip: ongeveer hoe ver is het nog?',
+/* Les 3 · deel 2: wat is een heuristiek? */
+deel(3, 2, 'heuristiek', 'Wat is een heuristic?', {
+  lead: 'Een heuristic is een schatting: ongeveer hoeveel kost het nog van hier tot het doel?',
   bron: 'Russell &amp; Norvig §3.5 · Slides 03',
   bouw(root) {
-    tekst(root, `<h2>Een tip: straight-line distance</h2>
-      <p>Je rijdt weer van Arad naar Boekarest. Vanuit Arad kan je naar Zerind, Timisoara en Sibiu. Uniform cost begint met Zerind, want dat is het dichtst bij: 75 mijl. Maar Zerind ligt de verkeerde kant op.</p>
-      <p>Met een meetlat op de kaart zie je dat meteen. In <b>straight-line distance</b> is Sibiu 253 mijl van Boekarest, en Zerind 374. Sibiu lijkt dus een beter idee.</p>
-      ${kader('Heuristic h(n)', '<p>Een schatting van de laagste kost van de toestand in knoop n tot aan een doel. In het doel zelf is h = 0.</p>')}
+    tekst(root, `<h2>Een voorbeeld op de kaart</h2>
+      <p>Je rijdt van Arad naar Boekarest. Vanuit Arad kan je naar Zerind, Timisoara en Sibiu. Uniform cost begint met Zerind, want dat is het dichtst bij: ${kost(ROEMENIE, 'AZ')} mijl. Maar Zerind ligt de verkeerde kant op.</p>
+      <p>Met een meetlat op de kaart zie je dat meteen. In een rechte lijn is Sibiu nog ${ROEMENIE.h.S} mijl van Boekarest, en Zerind ${ROEMENIE.h.Z}. Sibiu lijkt dus een beter idee. Die afstand in rechte lijn heet de <b>straight-line distance</b>.</p>
+      ${kader('Heuristic h(n)', '<p>Een schatting van de laagste kost van n tot aan een doel. In het doel zelf is h = 0.</p>')}
+      <p>Het is maar een <b>schatting</b>. De echte weg heeft bochten en kan dus langer zijn.</p>
       <h2>Schatting tegenover werkelijkheid</h2>
       <p>Het getal naast elke stad is de straight-line distance naar Boekarest. Klik op een stad en vergelijk met de kortste weg.</p>`);
     const z = add(root, '<section class="vak spel"><div data-g></div><div class="bericht" role="status"></div></section>'), echt = echteKost(ROEMENIE, 'B'); let nu = 'A';
@@ -18,16 +19,16 @@ deel(3, 1, 'heuristiek', 'Wat is een heuristic?', {
     };
     opKnoop($('[data-g]', z), x => { nu = x; teken(); }); teken();
     const steden = Object.keys(ROEMENIE.punten); Vast.plan({ anker: z, n: steden.length, doe: k => { nu = steden[k]; teken(); }, herstel: () => { nu = 'A'; teken(); } });
-    tekst(root, `<p>De weg is nooit korter dan de straight-line distance. Die eigenschap wordt straks heel belangrijk.</p>
-      <h2>Waar komt h vandaan?</h2>
-      <p>Niet uit het zoekprobleem zelf. De vijf ingrediënten uit les 2 zeggen niets over straight-line distance. Je voegt <b>eigen kennis</b> over het probleem toe, en voor elk soort probleem is dat iets anders.</p>
-      <ul><li>Een route op de kaart: de <b>straight-line distance</b> (Euclidische afstand).</li><li>Een rooster waarin je enkel horizontaal en verticaal stapt: het aantal kolommen plus het aantal rijen verschil. Dat heet de <b>Manhattan distance</b>, naar de rechte straten daar.</li></ul>
-      ${kader('Informed search', '<p>Blind (uninformed) zoeken gebruikt enkel het pad dat je al hebt afgelegd. Informed search gebruikt ook een heuristic.</p>')}
-      <h2>Drie letters</h2>
-      <p>Deze les gebruikt telkens dezelfde drie getallen voor een knoop n:</p>`);
-    add(root, `<section class="vak">${tabel(['', 'Betekenis', 'Voor het pad Arad → Sibiu'], [['<b>g(n)</b>', 'Kost van de start tot n. Die ken je precies.', '140'], ['<b>h(n)</b>', 'Geschatte kost van n tot het doel.', '253'], ['<b>f(n)</b>', 'Het getal waarop je de frontier sorteert. De laagste gaat eerst.', 'hangt af van het algoritme']])}</section>`);
+    tekst(root, `<p>De weg is nooit korter dan de rechte lijn. Onthoud dat: in deel 5 wordt het belangrijk.</p>
+      <h2>g en h zijn niet hetzelfde</h2>
+      <p>Je rijdt van Arad naar Sibiu. Dan ken je twee getallen:</p>`);
+    add(root, `<section class="vak">${tabel(['', 'g', 'h'], [['<b>Kijkt</b>', 'achteruit: wat heb je al betaald?', 'vooruit: hoeveel denk je nog te betalen?'], ['<b>In Sibiu</b>', `${kost(ROEMENIE, 'AS')} mijl gereden`, `ongeveer ${ROEMENIE.h.S} mijl te gaan`], ['<b>Zeker?</b>', 'Ja, je hebt het al gereden', 'Nee, het is een schatting'], ['<b>Hangt af van</b>', 'het <b>pad</b>: via Zerind en Oradea is g hoger', 'enkel de <b>toestand</b>: in Sibiu altijd hetzelfde']])}</section>`);
+    tekst(root, `<h2>Waar haal je h vandaan?</h2>
+      <p>Niet uit het zoekprobleem zelf. Je voegt <b>eigen kennis</b> toe, en voor elk soort probleem is dat iets anders.</p>
+      <ul><li><b>Een kaart</b>: de straight-line distance (Euclidische afstand).</li><li><b>Een rooster</b> waarin je enkel horizontaal of verticaal stapt: het verschil in kolommen plus het verschil in rijen. Dat is de <b>Manhattan distance</b>. Van (1, 1) naar (4, 3) is dat 3 + 2 = 5.</li></ul>
+      ${kader('Informed search', '<p>Zoeken met een heuristic heet <b>informed search</b>. Zoeken zonder, zoals in les 2, heet uninformed search.</p>')}`);
     check(root, 'Een robot rijdt in een rooster van (2, 1) naar (5, 3). Hij stapt enkel horizontaal of verticaal, en elke stap kost 1. Wat is de Manhattan distance?', [
-      ['5', '3 kolommen en 2 rijen verschil.'], ['6', 'Je moet optellen, niet vermenigvuldigen.'], ['3,6', 'Dat is de straight-line distance: √(3² + 2²).'],
+      ['5', '3 kolommen en 2 rijen verschil: 3 + 2.'], ['6', 'Je moet optellen, niet vermenigvuldigen.'], ['3,6', 'Dat is de straight-line distance: √(3² + 2²).'],
     ], 0);
   },
 });

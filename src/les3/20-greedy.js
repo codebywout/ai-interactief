@@ -1,20 +1,27 @@
-/* Les 3 · deel 2 en 3: greedy en beam search */
-deel(3, 2, 'greedy', 'Greedy search', {
+/* Les 3 · deel 3 en 11: greedy en beam search */
+deel(3, 3, 'greedy', 'Greedy search', {
   lead: 'De eenvoudigste manier om een heuristic te gebruiken: ga altijd naar de plaats die het dichtst bij het doel lijkt.',
   bron: 'Russell &amp; Norvig §3.5.1 · Slides 03',
   bouw(root) {
     tekst(root, `<h2>Het idee</h2>
-      <p>Sorteer de frontier op <b>h(n)</b>. Hoe ver je al gereden hebt, telt niet mee. In het boek heet dit <i>greedy best-first search</i>. Greedy betekent gulzig.</p>
+      <p>Sorteer de frontier op <b>h</b> in plaats van op g. Neem dus telkens het pad waarvan het einde het dichtst bij het doel lijkt. Wat je al betaald hebt, telt niet mee.</p>
+      <p>Greedy betekent gulzig: je grijpt wat er nu het best uitziet. In het boek heet het <i>greedy best-first search</i>.</p>
+      <h2>Op de kleine graaf</h2>
+      <p>Dit is de graaf uit deel 1, nu met h bij elke knoop. Let op wat er na a gebeurt.</p>`);
+    const stop0 = zoekVenster(root, DRIE, { waarde: 'h' });
+    tekst(root, `<p>Greedy laat b en c links liggen: die hebben een hoge h. Dat is winst. Maar het kiest e, want h(e) = 1 is lager dan h(d) = 2. Dat de stap naar e <b>8</b> kost, ziet het niet. Het vindt <code>SaeG</code> met kost ${kostVan(DRIE, 'SaeG')}, terwijl <code>SadG</code> maar ${kostVan(DRIE, 'SadG')} kost.</p>
       <h2>Van Arad naar Boekarest</h2>
       <p>Bij elke stad staat h, de straight-line distance naar Boekarest.</p>`);
     const stop = zoekVenster(root, ROEMENIE, { waarde: 'h', start: 'A', doel: 'B' });
     const a = kostVan(ROEMENIE, 'ASFB'), b = kostVan(ROEMENIE, 'ASRPB');
-    tekst(root, `<p>Dat gaat snel: greedy werkt hier geen enkele stad uit die niet op het gevonden pad ligt. Maar de weg is ${a} mijl, en via Rimnicu Vilcea en Pitesti kan het in ${b}. Greedy koos Fagaras omdat 176 kleiner is dan 193. Dat Sibiu–Fagaras 99 mijl kost en Sibiu–Rimnicu Vilcea maar 80, zag het niet.</p>`);
-    oordeel(root, [['Complete?', 'Nee', 'Het kan blijven heen en weer lopen tussen twee toestanden met een lage h. Met controle op herhaalde toestanden wel, als er eindig veel toestanden zijn.'], ['Optimal?', 'Nee', 'Het kijkt niet naar de kost.'], ['Tijd', 'O(b<sup>m</sup>)', 'In het slechtste geval bekijkt het de hele boom. Met een goede h veel minder.'], ['Geheugen', 'O(b<sup>m</sup>)', 'Alle knopen blijven in de frontier.']]);
+    tekst(root, `<p>Dat gaat snel: greedy werkt geen enkele stad uit die niet op het gevonden pad ligt. Maar de weg is ${a} mijl, en via Rimnicu Vilcea en Pitesti kan het in ${b}. In Sibiu koos greedy voor Fagaras (h = ${ROEMENIE.h.F}) in plaats van Rimnicu Vilcea (h = ${ROEMENIE.h.R}). Dat Fagaras ${kost(ROEMENIE, 'SF')} mijl ver ligt en Rimnicu Vilcea maar ${kost(ROEMENIE, 'SR')}, telde niet mee.</p>
+      <h2>Het kan ook vastlopen</h2>
+      <p>Stel dat je van Iasi naar Fagaras wil. Neamt lijkt dichterbij dan Vaslui, dus greedy rijdt naar Neamt. Dat is een doodlopende weg: je kan enkel terug naar Iasi. Daar lijkt Neamt weer het best. Zonder controle op herhaalde toestanden rijdt greedy eeuwig heen en weer.</p>`);
+    oordeel(root, [['Complete?', 'Nee', 'Zie Iasi en Neamt. Met controle op herhaalde toestanden wel, als er eindig veel toestanden zijn.'], ['Optimal?', 'Nee', 'Het kijkt niet naar de kost.'], ['Tijd', 'O(b<sup>m</sup>)', 'In het slechtste geval bekijkt het de hele boom. Met een goede h veel minder.'], ['Geheugen', 'O(b<sup>m</sup>)', 'Alle knopen blijven in de frontier.']]);
     check(root, 'Vanuit de start kan je naar A (kost 1, h = 5) of naar B (kost 50, h = 4). Wat kiest greedy?', [
       ['A', 'A is veel goedkoper om te bereiken, maar daar kijkt greedy niet naar.'], ['B', 'Enkel h telt, en 4 is kleiner dan 5.'], ['Dat hangt van de rest van de graaf af', 'De keuze hangt enkel af van h in de frontier.'],
     ], 1);
-    return stop;
+    return [stop0, stop];
   },
 });
 
@@ -29,13 +36,14 @@ function beamLagen(g, k, start, doel) {
 }
 /* A lijkt dichter bij G dan B, maar loopt dood */
 const DOOD = { punten: { S: [40, 110], A: [170, 48], B: [170, 172], G: [300, 110] }, bogen: { S: 'A1 B1', A: '', B: 'G1', G: '' }, h: { S: 2, A: 1, B: 2, G: 0 } };
-deel(3, 3, 'beam', 'Beam search', {
-  lead: 'Greedy onthoudt elk pad dat het maakt. Beam search is strenger: na elke laag blijven enkel de beste paden over.',
+deel(3, 11, 'beam', 'Beam search', {
+  lead: 'A* en greedy bewaren elk pad dat ze maken. Bij grote problemen is het geheugen snel vol. De eerste oplossing is eenvoudig: gooi de slechtste paden weg.',
   bron: 'Russell &amp; Norvig §3.5.5 · Slides 03',
   bouw(root) {
     tekst(root, `<h2>Het idee</h2>
-      <p>Werk laag per laag, zoals breadth-first. Maar hou na elke laag enkel de <b>k</b> paden met de laagste h over. De rest gooi je definitief weg. Dat getal k heet de <b>breedte</b> van de beam.</p>
-      <p>Belangrijk: maak eerst de <b>hele</b> laag, en gooi dan pas weg.</p>`);
+      <p>Beam search werkt laag per laag, zoals breadth-first. Per laag doe je twee dingen:</p>
+      <ol><li><b>Maak</b> de hele volgende laag: verleng elk pad dat je nog hebt met elke mogelijke stap.</li><li><b>Hou</b> enkel de <b>k</b> paden met de laagste h over. De rest gooi je definitief weg.</li></ol>
+      <p>k heet de <b>breedte</b> van de beam. Hieronder zoek je weer van Arad naar Boekarest, met h de straight-line distance.</p>`);
     const kop = demo(root, 'Kies de breedte k'), w = wissel(add(root, '<div class="blad"></div>'));
     keuze(kop, 'k', [[1, 'k = 1'], [2, 'k = 2'], [3, 'k = 3']], 2, k => w.zet(v => {
       const L = beamLagen(ROEMENIE, +k, 'A', 'B'), st = [], ouders = new Map([['A', null]]);
@@ -51,7 +59,7 @@ deel(3, 3, 'beam', 'Beam search', {
       }, 2200);
     }));
     tekst(root, `<h2>Weg is weg</h2>
-      <p>In deze graaf lijkt A dichter bij G dan B. Maar A loopt dood. Met k = 1 gooi je B weg en vind je nooit iets, terwijl er wel een oplossing is.</p>`);
+      <p>Neem deze graaf met k = 1. Vanuit S maak je <code>SA</code> (h = 1) en <code>SB</code> (h = 2). Je houdt enkel <code>SA</code>. Maar A loopt dood, en <code>SB</code> is weg. Beam search vindt dus niets, terwijl <code>SBG</code> wel een oplossing is.</p>`);
     add(root, `<section class="vak">${gerichteGraaf(DOOD, { h: DOOD.h, punt: x => x === 'A' ? 'fout' : x === 'G' ? 'doel' : '' })}</section>`);
     oordeel(root, [['Complete?', 'Nee', 'De weg naar het doel kan weggegooid zijn.'], ['Optimal?', 'Nee', 'Om dezelfde reden.'], ['Tijd', 'O(k · b · s)', 'Per laag maak je hoogstens k · b paden. Zonder oplossing: O(k · b · m).'], ['Geheugen', 'O(k · b)', 'Je houdt er k over, maar je maakt er eerst k · b.']]);
     tekst(root, '<p>b is de branching factor, s de diepte van de oplossing en m de grootste diepte, zoals in les 2. Met k = 1 heet dit <b>hill climbing</b>: je volgt altijd de beste successor en kijkt nooit terug.</p>');

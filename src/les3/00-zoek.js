@@ -65,3 +65,18 @@ function zoekVenster(root, g, o = {}) {
     b.zet(rijen(i));
   }, 2600);
 }
+
+/* Kies h(x), voer A* uit en vergelijk alle waarden. kolommen: [[kop, (h, graaf, echt) => ja of nee, slecht]]; slecht = "ja" is hier het foute antwoord */
+function perH(root, { g, x, waarden, begin, opties = {}, titel, kop: over, kolommen, uitleg }) {
+  const echt = echteKost(g, 'G'), met = h => ({ ...g, h: { ...g.h, [x]: h } }), kl = (t, v) => [t, v ? 'ja' : 'nee'];
+  const vak = demo(root, titel), w = wissel(add(root, '<div class="blad"></div>')), tab = add(root, `<section class="vak"><h2>${over}</h2><div></div></section>`).lastElementChild;
+  const uit = waarden.map(h => { const q = met(h), p = gevonden(q, opties), k = kostVan(q, p); return [`<b>${h}</b>`, ...kolommen.map(([, f, slecht]) => { const j = f(h, q, echt); return kl(j ? 'ja' : 'nee', j !== !!slecht); }), `<code>${p}</code>`, kl(k === echt.S ? `${k}, het goedkoopste` : `${k}, maar ${echt.S} kan`, k === echt.S)]; });
+  const t = add(vak, '<p style="margin-top:10px" aria-live="polite"></p>');
+  keuze(vak, `Waarde van h(${x})`, waarden.map(h => [h, `h(${x}) = ${h}`]), begin, v => {
+    const h = +v; t.innerHTML = uitleg(h);
+    tab.innerHTML = tabel([`h(${x})`, ...kolommen.map(k => k[0]), 'Gevonden pad', 'Kost'], uit, { cls: 'smal', rij: i => waarden[i] === h ? 'hier' : '' });
+    w.zet(y => zoekVenster(y, met(h), { waarde: 'f', ...opties }));
+  });
+  vak.append(t);
+  return w.stop;
+}

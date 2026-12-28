@@ -1,11 +1,11 @@
-/* Les 3 · deel 12 en 13: overzicht en begrip toetsen */
-deel(3, 12, 'overzicht', 'Alles naast elkaar', {
+/* Les 3 · deel 14 en 15: overzicht en begrip toetsen */
+deel(3, 14, 'overzicht', 'Alles naast elkaar', {
   lead: 'Alle algoritmes uit les 2 en 3 bestaan uit dezelfde onderdelen. Ken je die, dan kan je de eigenschappen van elke combinatie zelf afleiden.',
   bron: 'Slides 03',
   bouw(root) {
-    tekst(root, '<h2>Vijf keuzes</h2>');
+    tekst(root, '<h2>Vijf keuzes</h2><p>Elk algoritme is een antwoord op deze vijf vragen. A* met closed sorteert bijvoorbeeld op g + h, stopt laat en slaat uitgewerkte toestanden over. Het gooit niets weg en heeft geen grens.</p>');
     add(root, `<section class="vak">${tabel(['Keuze', 'Mogelijkheden'], [['<b>Welk pad eerst?</b>', 'Nieuwste, oudste, of gesorteerd op g, h of g + h'], ['<b>Wanneer stoppen?</b>', 'Early of late'], ['<b>Dubbele paden?</b>', 'Niets, loop detection, closed, of paden verwijderen'], ['<b>Paden weggooien?</b>', 'Nee, of enkel de k beste houden'], ['<b>Een grens?</b>', 'Geen, op de diepte, of op f. En telkens verhogen?']])}</section>`);
-    tekst(root, '<h2>De informatie die je gebruikt</h2>');
+    tekst(root, '<h2>De algoritmes</h2>');
     add(root, `<section class="vak">${tabel(['', 'Sorteert op', 'Complete?', 'Optimal?', 'Geheugen'], [
       ['<b>Uniform cost</b>', 'g', 'Ja <sup>1</sup>', 'Ja <sup>1</sup>', 'Veel'],
       ['<b>Greedy</b>', 'h', 'Nee', 'Nee', 'Veel'],
@@ -36,7 +36,7 @@ deel(3, 12, 'overzicht', 'Alles naast elkaar', {
   },
 });
 
-deel(3, 13, 'begrip', 'Begrip toetsen', {
+deel(3, 15, 'begrip', 'Begrip toetsen', {
   lead: 'De les verwacht drie dingen: algoritmes met de hand uitvoeren, hun eigenschappen beredeneren, en zelf een heuristic bedenken.',
   bron: 'Les 3 herhaald',
   bouw(root) {

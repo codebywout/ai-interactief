@@ -1,4 +1,4 @@
-/* Les 3 · oefening in deel 12: welk algoritme kan welk pad teruggeven? */
+/* Les 3 · oefening in deel 14: welk algoritme kan welk pad teruggeven? */
 const WELKPAD = { punten: { S: [40, 110], A: [160, 62], B: [160, 180], C: [290, 30], G: [410, 110] }, bogen: { S: 'A1 B4', A: 'C2 G6', B: 'G5', C: 'G2', G: '' } };
 function welkPad(root) {
   const g = WELKPAD, paden = []; (function ga(p) { if (p.at(-1) === 'G') return paden.push(p); uitgaand(g, p.at(-1)).forEach(([y]) => ga(p + y)); })('S');

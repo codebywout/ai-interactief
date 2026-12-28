@@ -1,4 +1,4 @@
-/* Les 3 · deel 10: goede heuristieken bedenken, met de 8-puzzel */
+/* Les 3 · deel 6: goede heuristieken bedenken, met de 8-puzzel */
 (() => {
   const DOEL = '012345678';
   const manh = (b, t) => { const i = b.indexOf(t), j = DOEL.indexOf(t); return Math.abs((i / 3 | 0) - (j / 3 | 0)) + Math.abs(i % 3 - j % 3); };
@@ -33,26 +33,30 @@
       teken();
     });
   }
-  deel(3, 10, 'bedenken', 'Een goede heuristic bedenken', {
-    lead: 'Een admissible heuristic hoef je niet te raden. Er is een recept: maak het probleem makkelijker, en los dát op.',
+  deel(3, 6, 'bedenken', 'Een goede heuristic bedenken', {
+    lead: 'Hoe weet je dat een schatting nooit te hoog is? Er is een vast recept: maak het probleem makkelijker, en los dát op.',
     bron: 'Russell &amp; Norvig §3.6.1–3.6.2 · Slides 03',
     bouw(root) {
-      tekst(root, `<h2>Twee heuristics voor de 8-puzzel</h2>
-        <ul><li><b>h<sub>1</sub></b>: het aantal tegels dat fout ligt. Het lege vakje telt niet mee.</li><li><b>h<sub>2</sub></b>: de som van de Manhattan-afstanden van elke tegel tot zijn plaats.</li></ul>
-        <p>Beide zijn admissible. Elke foute tegel moet minstens één keer schuiven, dus h<sub>1</sub> is nooit te hoog. En elke zet brengt één tegel hoogstens één vakje dichter, dus h<sub>2</sub> ook niet.</p>`);
+      tekst(root, `<h2>Het recept</h2>
+        <p>Een robot rijdt in een gebouw van S naar G. Er staan muren in de weg. Hoe lang de kortste weg is, weet je niet zonder te zoeken.</p>
+        <p>Doe nu alsof er <b>geen muren</b> zijn. Dan is het antwoord makkelijk: de Manhattan distance. En met muren kan de weg enkel <b>even lang of langer</b> zijn. Je schatting is dus nooit te hoog: ze is admissible.</p>
+        ${kader('Relaxed problem', '<p>Hetzelfde probleem, maar met minder regels. De kost van zijn <b>beste oplossing</b> is een admissible heuristic voor het echte probleem.</p>')}
+        <p><b>Waarom werkt dat altijd?</b> Laat je regels weg, dan mag er meer. Elke echte oplossing blijft geldig, en misschien komt er een kortere bij. De beste oplossing wordt dus nooit duurder.</p>
+        <p>Straight-line distance is hetzelfde idee: doe alsof je niet op de weg moet blijven.</p>
+        <h2>Toegepast op de 8-puzzel</h2>
+        <p>De regel is: een tegel mag van vakje X naar vakje Y als X <b>naast</b> Y ligt én Y <b>leeg</b> is. Laat je voorwaarden weg, dan krijg je twee heuristics:</p>`);
+      add(root, `<section class="vak">${tabel(['Je laat weg', 'Dan mag een tegel', 'Aantal zetten = heuristic'], [['beide voorwaarden', 'naar elk vakje springen', '<b>h<sub>1</sub></b>: het aantal tegels dat fout ligt'], ['enkel “Y is leeg”', 'over andere tegels schuiven', '<b>h<sub>2</sub></b>: de som van de Manhattan distances van elke tegel tot zijn plaats']])}</section>`);
+      tekst(root, `<p>Het lege vakje telt nooit mee. Verschuif tegels en vergelijk beide schattingen met het echte aantal zetten.</p>`);
       bord(root);
-      tekst(root, `<h2>Het recept: maak het makkelijker</h2>
-        <p>De echte regel van de puzzel is: een tegel mag van vakje X naar vakje Y als X naast Y ligt <b>én</b> Y leeg is. Laat nu voorwaarden weg:</p>`);
-      add(root, `<section class="vak">${tabel(['Welke regel blijft over?', 'Hoeveel zetten kost dat?'], [['X ligt naast Y (tegels mogen over elkaar)', 'De Manhattan distance van elke tegel: <b>h<sub>2</sub></b>'], ['Geen enkele (tegels mogen springen)', 'Eén zet per foute tegel: <b>h<sub>1</sub></b>']])}</section>`);
-      tekst(root, `${kader('Relaxed problem', '<p>Hetzelfde probleem met minder beperkingen. De kost van zijn <b>beste oplossing</b> is een admissible heuristic voor het echte probleem. Ze is ook consistent.</p>')}
-        <p><b>Waarom admissible?</b> Er komen enkel acties bij. Elke oplossing van het echte probleem werkt dus ook in het makkelijke. De beste oplossing daar is even goed of beter, maar nooit slechter.</p>
-        <p>Straight-line distance is hetzelfde idee: doe alsof je niet aan de wegen gebonden bent.</p>
-        <p>Let wel op: het relaxed problem moet je snel kunnen oplossen, zonder zelf te zoeken. Je doet het voor elke knoop.</p>
+      tekst(root, `<p>Beide schattingen zijn nooit hoger dan het echte aantal.</p>
+        <p>Let op: je berekent h voor <b>elke</b> knoop. Het makkelijke probleem moet je dus snel kunnen oplossen, zonder zelf te zoeken.</p>
         <h2>Welke is de beste?</h2>
-        <p>Een foute tegel telt bij h<sub>1</sub> voor 1, en bij h<sub>2</sub> voor minstens 1. Dus is h<sub>2</sub>(n) ≥ h<sub>1</sub>(n) voor elke n. We zeggen: h<sub>2</sub> <b>domineert</b> h<sub>1</sub>. A* met h<sub>2</sub> werkt nooit meer knopen uit, op knopen met gelijke f na.</p>
-        <p>Een maat voor de kwaliteit is de <b>effective branching factor b*</b>. Stel dat A* N knopen maakt en de oplossing op diepte s vindt. Dan is b* de branching factor van een regelmatige boom die er even groot is:</p>
+        <p>De hoogste, zolang ze admissible blijft. Hoe dichter h bij de echte kost ligt, hoe beter de tip.</p>
+        <p>Een foute tegel telt bij h<sub>1</sub> voor 1, en bij h<sub>2</sub> voor minstens 1. Dus is h<sub>2</sub>(n) ≥ h<sub>1</sub>(n) voor elke n. We zeggen: h<sub>2</sub> <b>domineert</b> h<sub>1</sub>. A* met h<sub>2</sub> werkt dan nooit meer knopen uit, op knopen met gelijke f na.</p>
+        <h2>Hoe meet je het verschil?</h2>
+        <p>Tel hoeveel knopen A* maakt. Noem dat aantal N, en s de diepte van de oplossing. Om puzzels van verschillende lengte te vergelijken, reken je dat om naar de <b>effective branching factor b*</b>: hoeveel successors zou elke knoop hebben in een regelmatige boom van diepte s met evenveel knopen?</p>
         <p class="formule">N + 1 = 1 + b* + (b*)<sup>2</sup> + … + (b*)<sup>s</sup></p>
-        <p>Hoe dichter b* bij 1, hoe gerichter het zoeken.</p>`);
+        <p>Voorbeeld: een oplossing op diepte 5 met 52 knopen geeft b* = ${komma(effectief(52, 5), 2)}. Bij b* = 1 zou A* recht naar het doel gaan.</p>`);
       const z = demo(root, 'Tel de knopen', '<p>Je toestel lost de puzzel drie keer op. Bij h = 0 krijgt A* geen enkele tip.</p>'), u = document.createElement('div'); u.style.marginTop = '12px';
       keuze(z, 'Bord', BORDEN.map(b => b.slice(0, 2)), 'midden', k => {
         const van = BORDEN.find(b => b[0] === k)[2], uit = [['h = 0', () => 0], ['h₁', h1], ['h₂', h2]].map(([n, h]) => [n, tel(van, h)]);
@@ -62,7 +66,8 @@
       tekst(root, `<h2>Meerdere heuristics combineren</h2>
         <p>Heb je er twee, en is geen van beide altijd de beste? Neem dan telkens de hoogste:</p>
         <p class="formule">h(n) = max(h<sub>1</sub>(n), h<sub>2</sub>(n))</p>
-        <p>Zijn h<sub>1</sub> en h<sub>2</sub> admissible, dan is het maximum dat ook. En het domineert ze allebei. De <b>som</b> nemen mag niet zomaar: die kan te hoog zijn.</p>`);
+        <p>Zijn beide nooit te hoog, dan is de hoogste van de twee dat ook niet. En ze domineert ze allebei.</p>
+        <p>De <b>som</b> mag niet zomaar. Ligt er maar één tegel fout, op één zet van zijn plaats, dan is h<sub>1</sub> = 1 en h<sub>2</sub> = 1. De som is 2, maar er is maar 1 zet nodig.</p>`);
       check(root, 'Een ridder springt op een schaakbord naar een doel. Welke heuristic volgt uit een relaxed problem?', [
         ['Het aantal sprongen van de beste oplossing met minder verboden velden', 'Minder verboden velden betekent minder beperkingen. Die oplossing is nooit langer dan de echte.'],
         ['Het aantal sprongen van de beste oplossing met meer verboden velden', 'Dat maakt het moeilijker. De schatting kan dan te hoog zijn.'],
