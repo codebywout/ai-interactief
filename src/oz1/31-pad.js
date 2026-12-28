@@ -53,13 +53,12 @@
     const b = zoekblad(root, { rooster: '' }, { vorm: 'naast', max: 6 }), hh = p => gretig ? ` h=${h(p.c.at(-1))}` : '';
     const rijen = i => {
       const s = st[i], nu = s.pad.c.at(-1), nieuw = s.kand.filter(k => !k.mis), mis = s.kand.filter(k => k.mis), eind = s.klaar || s.pad, rest = s.frontier.slice(1);
-      const klaar = ['Klaar', [], `een pad van <b>${eind.c.length - 1} stappen</b>`], eerder = st.slice(1, i).flatMap((t, k) => t.pad.c.at(-1) === nu ? [k + 1] : []);
+      const klaar = ['Klaar', s.klaar && s.klaar !== s.pad ? [[naam(s.klaar) + hh(s.klaar), 'doel']] : [], `${s.klaar && s.klaar !== s.pad ? 'G bereikt: stop. Dit is ' : ''}een pad van <b>${eind.c.length - 1} stappen</b>`], eerder = st.slice(1, i).flatMap((t, k) => t.pad.c.at(-1) === nu ? [k + 1] : []);
       if (s.klaar === s.pad) return [['Nu', [[naam(s.pad) + hh(s.pad), 'doel']], 'eindigt in G: stop'], klaar];
       const na = [...nieuw, ...rest]; if (gretig) na.sort((a, b) => h(a.c.at(-1)) - h(b.c.at(-1)));
-      return [['Nu', [[naam(s.pad) + hh(s.pad), 'nu']], `${i ? `vakje ${i}` : 'de start'}${eerder.length ? `, ook al uitgewerkt als ${eerder.join(' en ')}, via een ander pad` : ''}`],
-        ['Nieuw', nieuw.map(k => [`${k.pijl} ${k.naam}${hh(k)}`, k === s.klaar ? 'doel' : 'nieuw']), s.klaar ? 'G bereikt: stop' : !nieuw.length ? 'niets, dit pad loopt dood' : nieuw.some(k => k.c.at(-1) === G) ? 'G is erbij, maar nog niet aan de beurt' : ''],
+      return [['Nu', [[naam(s.pad) + hh(s.pad), 'nu']], `${i ? `vakje ${i}` : 'de start'}${eerder.length ? `, ook al uitgewerkt als ${eerder.join(' en ')}, via een ander pad` : ''}${nieuw.length ? '' : ', dit pad loopt dood'}`],
         ['Kan niet', [], mis.map(k => `${k.naam}: ${k.mis}`).join(', ') || 'niets'],
-        s.klaar ? klaar : ['Frontier', na.map(p => [naam(p) + hh(p), nieuw.includes(p) ? 'nieuw' : ''])]];
+        s.klaar ? klaar : ['Frontier', na.map(p => [naam(p) + hh(p), nieuw.includes(p) ? 'nieuw' : '']), nieuw.some(k => k.c.at(-1) === G) ? 'G is erbij, maar nog niet aan de beurt' : '']];
     };
     return stopSpeler(kop, b.balk, 'vroeg', laat => { st = zoek(gretig, laat); b.meet(st.length, rijen); return st.length; }, i => {
       const s = st[i], soort = {}, nrs = {};

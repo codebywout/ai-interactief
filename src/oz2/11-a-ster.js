@@ -40,7 +40,7 @@
       const f = p => som(g, p).split('=')[1], blok = (p, cls) => [`${p} ${f(p)}`, cls];
       const rijen = i => {
         const s = st[i]; if (s.klaar) return [['Nu', [blok(s.pad, 'doel')], 'eindigt in G: stop'], ['Klaar', [], `kost <b>${kost(g, s.pad)}</b>`]];
-        return [['Nu', [blok(s.pad, 'nu')], `kleinste f: ${som(g, s.pad)}`], ['Nieuw', s.nieuw.map(p => blok(p, 'nieuw')), s.nieuw.length ? '' : 'niets'],
+        return [['Nu', [blok(s.pad, 'nu')], `kleinste f: ${som(g, s.pad)}${s.nieuw.length ? '' : ', geen nieuwe paden'}`],
           ...s.weg.map(({ p, q }) => { const x = q.at(-1), d = p.slice(0, p.indexOf(x) + 1); return ['Weg', [blok(p, 'weg')], `bereikt ${x} met g = ${kost(g, d)}, en ${q} met ${kost(g, q)}`]; }),
           ['Frontier', s.na.filter(p => !s.weg.some(x => x.p === p)).map(p => blok(p, s.nieuw.includes(p) ? 'nieuw' : ''))]];
       };

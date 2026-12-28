@@ -48,10 +48,9 @@ function zoekVenster(root, g, o = {}) {
     const s = st[i], k = s.klaar && kostVan(g, s.klaar);
     if (s.klaar) return [['Nu', [blok(s.pad, 'doel')], 'het doel staat vooraan: stop'], ['Klaar', [], `${kaart ? [...s.klaar].map(x => KORT[x]).join(' → ') : s.klaar}, kost <b>${k}</b>${k > best ? `. Het goedkoopste pad kost ${best}` : ', het goedkoopste pad'}`]];
     if (s.dubbel) return [['Nu', [blok(s.pad, 'weg')], `${s.pad.at(-1)} staat al in closed: sla over`], ['Frontier', s.na.map(p => blok(p))]];
-    return [['Nu', [blok(s.pad, 'nu')], `laagste ${waarde}${waarde === 'f' ? `: ${knoopTekst(g, s.pad, waarde)}` : ''}`],
-      ['Nieuw', s.kids.map(p => blok(p, 'nieuw')), s.kids.length ? (s.kids.some(p => p.at(-1) === doel) ? 'het doel is erbij, maar nog niet aan de beurt' : '') : 'niets, geen successors'],
+    return [['Nu', [blok(s.pad, 'nu')], `laagste ${waarde}${waarde === 'f' ? `: ${knoopTekst(g, s.pad, waarde)}` : ''}${s.kids.length ? '' : ', geen successors'}`],
       ...(s.weg.length ? [['Weg', s.weg.map(p => blok(p, 'weg')), 'er is een goedkopere weg']] : []),
-      ['Frontier', s.na.map(p => blok(p, s.kids.includes(p) ? 'nieuw' : '')), s.na.length ? '' : 'leeg']];
+      ['Frontier', s.na.map(p => blok(p, s.kids.includes(p) ? 'nieuw' : '')), !s.na.length ? 'leeg' : s.kids.some(p => p.at(-1) === doel) ? 'het doel is erbij, maar nog niet aan de beurt' : '']];
   };
   b.meet(st.length, rijen);
   return speler(b.balk, st.length, i => {

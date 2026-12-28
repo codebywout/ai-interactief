@@ -34,12 +34,11 @@ function zoekDemo(root, soort) {
   const b = zoekblad(root, { graaf: 'Graaf', boom: 'Search tree' }), blok = (p, cls) => [ucs ? `${p} ${padKost(g, p)}` : p, cls];
   const rijen = i => {
     const s = st[i], k = s.klaar && padKost(g, s.klaar);
-    const klaar = s.klaar && ['Klaar', [], `${s.klaar.length - 1} stappen, kost <b>${k}</b>${k > padKost(g, best) ? `. Het goedkoopste pad is ${best}, met kost ${padKost(g, best)}` : ', het goedkoopste pad'}`];
+    const klaar = s.klaar && ['Klaar', laat ? [] : [blok(s.klaar, 'doel')], `${laat ? '' : 'eindigt in G: stop. '}${s.klaar.length - 1} stappen, kost <b>${k}</b>${k > padKost(g, best) ? `. Het goedkoopste pad is ${best}, met kost ${padKost(g, best)}` : ', het goedkoopste pad'}`];
     if (s.klaar && laat) return [['Nu', [blok(s.pad, 'doel')], 'eindigt in G: stop'], klaar];
     const grens = s.grens && s.pad.length - 1 === s.grens && uitgaand(g, s.pad.at(-1)).length;
-    return [['Nu', [blok(s.pad, 'nu')], ucs ? 'het goedkoopste pad' : ''],
-      ['Nieuw', s.kids.map(p => blok(p, p === s.klaar ? 'doel' : 'nieuw')), s.klaar ? `${s.klaar} eindigt in G: stop` : s.kids.length ? (laat && s.kids.some(p => p.at(-1) === 'G') ? 'G is erbij, maar nog niet aan de beurt' : '') : grens ? 'niets, de grens is bereikt' : `niets, ${s.pad.at(-1)} heeft geen successors`],
-      klaar || ['Frontier', s.na.map(p => blok(p, s.kids.includes(p) ? 'nieuw' : '')), s.einde ? `leeg: begin opnieuw met grens ${s.grens + 1}` : '']];
+    return [['Nu', [blok(s.pad, 'nu')], [ucs && 'het goedkoopste pad', !s.kids.length && (grens ? 'de grens is bereikt' : `${s.pad.at(-1)} heeft geen successors`)].filter(Boolean).join(', ')],
+      klaar || ['Frontier', s.na.map(p => blok(p, s.kids.includes(p) ? 'nieuw' : '')), s.einde ? `leeg: begin opnieuw met grens ${s.grens + 1}` : !s.na.length ? 'leeg' : laat && s.kids.some(p => p.at(-1) === 'G') ? 'G is erbij, maar nog niet aan de beurt' : '']];
   };
   if (soort === 'id') b.kop.innerHTML = `<div class="rij"><span class="zacht">Grens</span><div class="seg" role="group" aria-label="Spring naar een grens">${[...new Set(st.map(s => s.grens))].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}</div></div>`;
   b.meet(st.length, rijen);

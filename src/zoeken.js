@@ -21,7 +21,7 @@ function gerichteGraaf(g, { punt = () => '', pad = '', klik, h } = {}) {
   const k = Object.keys(P).map(x => `<g class="punt ${punt(x)}${klik ? ' klik' : ''}" ${klik ? `role="button" tabindex="0" data-x="${x}" aria-label="Toestand ${x}"` : ''} transform="translate(${P[x]})"><circle r="16"/><text>${x}</text>${h ? `<text class="hw" y="${P[x][1] === laag ? 28 : -26}">h = ${h[x]}</text>` : ''}</g>`).join('');
   return `<svg class="beeld" style="max-width:${b}px" viewBox="0 0 ${b} ${hoog}" role="${klik ? 'group' : 'img'}" aria-label="Gerichte graaf met kosten">${l}${w}${k}</svg>`;
 }
-/* Eén rustige kaart voor elke zoekdemo: vaste regels (Nu, Nieuw, Frontier) boven de figuren.
+/* Eén rustige kaart voor elke zoekdemo: vaste regels (Nu, Frontier; nieuwe paden zijn groen) boven de figuren.
    Een regel is [naam, blokjes, tekst] en een blokje [tekst, klasse]: nu, nieuw, doel, weg, klaar of leeg (= wacht).
    Boom en regels delen die kleuren, dus er is geen legende nodig. */
 const standHtml = (rijen, max = 9) => rijen.map(([naam, blok = [], t = '']) => `<dt>${naam}</dt><dd>${blok.slice(0, max).map(([x, cls = '']) => `<span class="${cls}">${x}</span>`).join('')}${blok.length > max ? `<small>en nog ${blok.length - max}</small>` : ''}${t ? `<small>${t}</small>` : ''}</dd>`).join('');
@@ -45,8 +45,8 @@ function vergelijkStop(root, g) {
       if (laat && doel(pad)) { st.push({ pad, klaar: pad, rijen: [['Nu', [blok(pad, 'doel')], 'eindigt in G: stop']] }); break; }
       const kids = uitgaand(g, pad.at(-1)).map(([x]) => pad + x).sort((a, b) => f(a) - f(b)), raak = !laat && kids.find(doel);
       F = [...rest, ...kids].sort((a, b) => f(a) - f(b));
-      const rijen = [['Nu', [blok(pad, 'nu')], laat ? 'eindigt niet in G' : ''], ['Nieuw', kids.map(p => blok(p, p === raak ? 'doel' : 'nieuw')), raak ? `${raak} eindigt in G: stop` : laat && kids.some(doel) ? 'nog niet getest' : laat ? '' : 'niet in G']];
-      if (!raak) rijen.push(['Frontier', F.map(p => blok(p, kids.includes(p) ? 'nieuw' : ''))]);
+      const rijen = [['Nu', [blok(pad, 'nu')], [laat && 'eindigt niet in G', !kids.length && 'geen nieuwe paden'].filter(Boolean).join(', ')]];
+      if (!raak) rijen.push(['Frontier', F.map(p => blok(p, kids.includes(p) ? 'nieuw' : '')), !kids.length ? '' : !laat ? 'groen: getest, niet in G' : kids.some(doel) ? 'G is erbij, maar nog niet getest' : '']);
       st.push({ pad, klaar: raak, rijen }); if (raak) break;
     }
     return st;
@@ -56,7 +56,7 @@ function vergelijkStop(root, g) {
   return speler(balk, n, i => z.querySelectorAll('.spel').forEach((el, m) => {
     const st = S[m][2], s = st[Math.min(i, st.length - 1)], p = s.klaar || s.pad || 'S';
     $('[data-g]', el).innerHTML = gerichteGraaf(g, { pad: p, h: g.h, punt: x => x === p.at(-1) ? (s.klaar ? 'doel' : 'nu') : p.includes(x) ? 'op' : '' });
-    $('.stand', el).innerHTML = standHtml([...s.rijen, ...(s.klaar ? [['Klaar', [], `kost <b>${k(st)}</b>${k(st) > k(L) ? `, maar ${L.at(-1).klaar} kost ${k(L)}` : ', het goedkoopste pad'}`]] : [])]);
+    $('.stand', el).innerHTML = standHtml([...s.rijen, ...(s.klaar ? [['Klaar', s.klaar === s.pad ? [] : [blok(s.klaar, 'doel')], `${s.klaar === s.pad ? '' : 'eindigt in G: stop, '}kost <b>${k(st)}</b>${k(st) > k(L) ? `, maar ${L.at(-1).klaar} kost ${k(L)}` : ', het goedkoopste pad'}`]] : [])]);
   }), 3200);
 }
 /* Alle paden vanuit S, als vaste plaatsen voor de zoekboom */
