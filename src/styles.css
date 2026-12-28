@@ -354,3 +354,10 @@ code.lf,.handboek .bewijstabel code{white-space:normal}.zinnen.ruim6{grid-templa
 .uren7{table-layout:fixed;width:100%;max-width:560px}.uren7 th:first-child{width:76px;text-align:left}.uren7 :is(th,td){padding-inline:1px}@media(max-width:480px){.uren7{font-size:var(--t-klein)}.uren7 th:first-child{width:66px}}
 .handboek :is(sub,sup){line-height:0}.factoren code{font:inherit}
 .plaats7{min-height:68px;align-content:start}
+/* Les 8 */
+.pt8{fill:var(--stam);stroke:var(--vlak);stroke-width:1.5}.pt8.open{fill:var(--vlak);stroke:var(--laat);stroke-width:2.5}.nu8{stroke:var(--inkt);stroke-width:1.5;stroke-dasharray:4 4;fill:none}
+.sleutel .lijn8{height:4px;border:0}.sleutel .rood8{background:var(--laat)}.sleutel .groen8{background:var(--goed)}.midden8{text-align:center;margin-top:8px}.gelijk8{table-layout:fixed;width:100%}
+.som8{margin:6px 0;line-height:2.4;overflow-wrap:anywhere}.som8 .frac{vertical-align:middle;line-height:1.5}
+table.vol8{width:auto;margin-inline:auto}.vol8 .zelfde8 td{border-top-color:transparent}.em8 table{width:auto;margin-inline:auto}.vol8 td:last-child{font-variant-numeric:tabular-nums;text-align:right}
+.handboek sup{white-space:nowrap}.par8 th:first-child{width:30px}.par8 :is(th,td){padding-inline:4px!important}.par8 th:nth-child(2){width:36%}.par8 th:nth-child(3){width:34%}
+@media(max-width:480px){.leer.onder8{grid-template-columns:minmax(0,1fr)}.onder8 .data{margin-inline:auto}}
