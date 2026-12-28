@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = path.join(__dirname, 'src');
-const ZITTINGEN = ['les1', 'les2', 'les3', 'les4', 'games', 'les5', 'oz1', 'oz2', 'oz3', 'oz4', 'oz5', 'oz6', 'oz7', 'oz8', 'oz9', 'oz10', 'oz11', 'oz12', 'extra'].filter(z => fs.existsSync(path.join(SRC, z)));
+const ZITTINGEN = ['les1', 'les2', 'les3', 'les4', 'games', 'les5', 'les6', 'oz1', 'oz2', 'oz3', 'oz4', 'oz5', 'oz6', 'oz7', 'oz8', 'oz9', 'oz10', 'oz11', 'oz12', 'extra'].filter(z => fs.existsSync(path.join(SRC, z)));
 
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
 
@@ -17,7 +17,7 @@ function zittingScript(dir) {
   return `(() => {\n${files.map(f => `/* ---- ${dir}/${f} ---- */\n` + read(path.join(dir, f))).join('\n')}\n})();`;
 }
 
-const js = [read('iconen.js'), read('core.js'), read('vast.js'), read('bomen.js'), read('hulp.js'), read('les.js'), read('zoeken.js'), read('doolhof.js'), read('logica.js'), read('spelboom.js'), read('mcts.js'), read('elimineer.js'), read('nn.js'), read('zoekbalk.js'), ...ZITTINGEN.map(zittingScript), 'App.init();'].join('\n\n');
+const js = [read('iconen.js'), read('core.js'), read('vast.js'), read('bomen.js'), read('hulp.js'), read('les.js'), read('zoeken.js'), read('doolhof.js'), read('logica.js'), read('termen.js'), read('predicaten.js'), read('spelboom.js'), read('mcts.js'), read('elimineer.js'), read('nn.js'), read('zoekbalk.js'), ...ZITTINGEN.map(zittingScript), 'App.init();'].join('\n\n');
 if (js.includes('</script')) throw new Error('Een bronbestand bevat "</script": dat breekt de pagina.');
 
 const html = read('shell.html').replace('/*STYLES*/', () => read('ontwerp.css') + read('styles.css')).replace('/*SCRIPTS*/', () => js);

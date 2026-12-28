@@ -77,7 +77,7 @@ function bewijsTab({ inleiding, zinnen, basis, doel, stappen, slot }) {
   const { cl, uit } = bewijs(basis, stappen), n0 = basis.length;
   const kaart = (c, s, nr, k = '') => `<div class="clausekaart ${k}"><small>${nr}</small><code>${schrijfClause(c, s)}</code></div>`;
   return root => {
-    vak(root, 'De vertaling', `${inleiding ? `<p>${inleiding}</p>` : ''}${tabel(['Zin', 'In logica', 'Normal form'], zinnen.map(([z, l, n]) => [z, `<code>${l}</code>`, n.map(i => `<code>${i}. ${schrijfClause(cl[i - 1])}</code>`).join('<br>')]), { rij: i => i === zinnen.length - 1 ? 'hier' : '' })}`);
+    vak(root, 'De vertaling', `${inleiding ? `<p>${inleiding}</p>` : ''}${tabel(['Zin', 'In logica', 'Normal form'], zinnen.map(([z, l, n]) => [z, `<code>${l}</code>`, n.map(i => `<code>${i}. ${schrijfClause(cl[i - 1])}</code>`).join('<br>')]), { cls: 'bewijstabel', rij: i => i === zinnen.length - 1 ? 'hier' : '' })}`);
     const st = [{ t: `<b>Doel:</b> uit deze ${n0} zinnen <code>false ← true</code> afleiden. Dan is het omgekeerde van de vraag onmogelijk, en dus de vraag bewezen.`, fig: `<h2>Start</h2><div class="afl">${doel}</div>` }];
     uit.forEach((u, k) => {
       const nr = n0 + k + 1, eind = k === uit.length - 1, sub = u.m.length ? `<code>${schrijfMgu(u.m)}</code>` : 'niets te vervangen';

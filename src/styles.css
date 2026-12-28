@@ -340,3 +340,10 @@ td.getal,th.getal{text-align:right;font-variant-numeric:tabular-nums}td.ok{backg
 @media(max-width:360px){.spel.ruim3 .bericht{min-height:200px}.spel.ruim2 .bericht{min-height:180px}}
 .vast3{table-layout:fixed}
 .cijfers td{height:32px}
+
+/* Les 6 */
+.dingen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:520px;margin:0 auto}.dingen>*{display:grid;justify-items:center;gap:2px;height:auto;min-height:0;padding:8px 2px;border:1px solid transparent;border-radius:var(--hoek-s)}.dingen>button{border-color:var(--veld)}.dingen b{font-weight:600}.dingen small{color:var(--zacht);white-space:normal;text-align:center}.dingen svg{width:44px;height:44px}.dingen .rood{fill:var(--laat)}.dingen .blauw{fill:var(--stam)}.dingen>.nu{background:var(--stam-l);border-color:var(--stam)}
+.regelvak{padding:10px 12px;border:1px solid var(--veld);border-radius:var(--hoek-s);margin-top:8px}.regelvak code{white-space:normal;overflow-wrap:anywhere}.regelvak.nieuw{background:var(--stam-l);border-color:var(--stam)}.regelvak.klaar{background:var(--goed-l);border-color:var(--goed)}
+.groot6{font-size:var(--t-kop);line-height:2.2}.groot6 .var{display:inline-grid;place-items:center;line-height:1;width:32px;min-width:0;height:32px;min-height:0;padding:0;margin:0 1px;font-size:inherit;vertical-align:middle}
+code.lf,.handboek .bewijstabel code{white-space:normal}.zinnen.ruim6{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.zinnen.ruim6 code{white-space:normal;text-align:left}
+@media(max-width:480px){.handboek .bewijstabel :is(th,td){padding-inline:4px}}
