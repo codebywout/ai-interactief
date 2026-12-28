@@ -79,11 +79,11 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1
 .boom{display:block;width:100%;height:auto;margin:0 auto}
 .boom text{font:12px var(--letter-code);fill:var(--inkt);text-anchor:middle;dominant-baseline:central}
 .boom .lijn{fill:none;stroke:var(--veld);stroke-width:1.5}.boom .lijn.pad{stroke:var(--stam);stroke-width:2.5}
-.boom rect{fill:var(--vul);stroke:var(--veld)}.boom .nr{font-family:var(--letter);font-weight:600}
+.boom :is(rect,.vorm){fill:var(--vul);stroke:var(--veld)}.boom .nr{font-family:var(--letter);font-weight:600}
 .boom .klaar text{fill:var(--zacht)}
-.boom .wacht rect{fill:var(--stam-l);stroke:var(--stam)}
-.boom .nieuw rect{fill:var(--goed-l);stroke:var(--goed);stroke-dasharray:4 3}
-.boom .nu rect{fill:var(--merk);stroke:var(--merk)}.boom .doel rect{fill:var(--vast-groen);stroke:var(--vast-groen);stroke-dasharray:none}.boom :is(.nu,.doel) text{fill:var(--wit)}
+.boom .wacht :is(rect,.vorm){fill:var(--stam-l);stroke:var(--stam)}
+.boom .nieuw :is(rect,.vorm){fill:var(--goed-l);stroke:var(--goed);stroke-dasharray:4 3}
+.boom .nu :is(rect,.vorm){fill:var(--merk);stroke:var(--merk)}.boom .doel :is(rect,.vorm){fill:var(--vast-groen);stroke:var(--vast-groen);stroke-dasharray:none}.boom :is(.nu,.doel) text{fill:var(--wit)}
 .boom .bij{font:12px var(--letter);fill:var(--zacht)}
 .sleutel{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px;padding:0;list-style:none;font-size:var(--t-klein);color:var(--zacht)}.vak .sleutel{padding:0}
 .sleutel li{display:flex;align-items:center;gap:6px;margin:0}.sleutel i{width:14px;height:14px;border-radius:var(--hoek-s);border:1px solid var(--veld);background:var(--vul)}
@@ -145,7 +145,7 @@ button.afgeleid{border-color:var(--stam)}button.nee-{opacity:.5}.spelvoet .eind{
 .waarde.weg rect{fill:var(--laat-l);stroke:var(--laat)}.waarde.uit{opacity:.38}.waarde.klik:hover rect{stroke:var(--stam);stroke-width:2}.waarde:focus{outline:0}.waarde:focus-visible rect{stroke:var(--focus);stroke-width:2.5}
 .boom .groot{font-size:14px}.boom .klein{font-size:10.5px}.boom .kruis{stroke:var(--laat);stroke-width:1.5;opacity:.35}
 .boom .weg rect{fill:var(--laat-l);stroke:var(--laat)}.boom .weg text{fill:var(--zacht)}.boom .streep rect{fill:none;stroke-dasharray:4 3}.boom .lijn.stippel{stroke-dasharray:4 3}
-.boom .afgekeurd rect{fill:var(--laat-l);stroke:var(--laat)}.boom .afgekeurd text{fill:var(--laat)}.boom .nu.mis rect{fill:var(--laat);stroke:var(--laat)}.boom .nu.mis text{fill:var(--vlak)}
+.boom .afgekeurd :is(rect,.vorm){fill:var(--laat-l);stroke:var(--laat)}.boom .afgekeurd text{fill:var(--laat)}.boom .nu.mis :is(rect,.vorm){fill:var(--laat);stroke:var(--laat)}.boom .nu.mis text{fill:var(--vlak)}
 .sleutel .weg{background:var(--laat-l);border-color:var(--laat)}.sleutel .streep{background:none;border-style:dashed}.sleutel .doel{background:var(--vast-groen);border-color:var(--vast-groen)}
 table.smal :is(th,td){padding:5px 10px}table.vast{table-layout:fixed}.vast td{height:36px}.vast:not(.breed1) th:nth-child(2){width:48%}.vast:not(.breed1) :is(th,td){padding-inline:4px}.vast.breed1 th:first-child{width:68%}tr.hier>*{background:var(--stam-l)}
 .bogen{display:flex;flex-wrap:wrap;gap:4px}.bogen span{padding:2px 7px;border-radius:var(--hoek-s);background:var(--stam-l);color:var(--stam-d);font:var(--t-klein)/1.45 var(--letter-code)}.bogen .klaar{background:var(--vul);color:var(--zacht)}.bogen .nu{background:var(--merk);color:var(--wit)}.bogen .nieuw{background:var(--goed-l);color:var(--goed)}
@@ -327,3 +327,11 @@ td.getal,th.getal{text-align:right;font-variant-numeric:tabular-nums}td.ok{backg
 }
 @media(max-height:480px){#uitslag{max-height:calc(100dvh - 48px)}}
 .rooster button.geschrapt{border-color:var(--rand);background:linear-gradient(to top right,transparent calc(50% - 1px),var(--laat) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)) center/22px 22px no-repeat var(--vul);color:var(--zacht)}
+
+/* ---- games ---- */
+.boom .tak{font:600 12px var(--letter);fill:var(--zacht);stroke:var(--vlak);stroke-width:5px;paint-order:stroke}
+.vier{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}.vier .plank{fill:var(--vul);stroke:var(--veld)}.vier .gat{fill:var(--vlak);stroke:var(--veld)}.vier .blauw{fill:#0f6cbd}.vier .rood{fill:#c50f1f}
+.vier .laatst{fill:none;stroke:var(--wit);stroke-width:2.5}.vier .rij4{stroke:var(--inkt);stroke-width:3.5}.vier text{font:600 13px var(--letter);fill:var(--zacht);text-anchor:middle;font-variant-numeric:tabular-nums}.vier text.kies{fill:var(--stam-d);font-weight:700}
+.vier .kolom{fill:transparent}.vier .kan{cursor:pointer;outline:0}@media(hover:hover){.vier .kan:hover .kolom{fill:color-mix(in srgb,var(--stam) 14%,transparent)}}.vier .kan:focus-visible .kolom{stroke:var(--focus);stroke-width:2.5}
+.punt0{color:var(--stam-d);font-weight:600}.punt1{color:var(--laat);font-weight:600}table.meet td{font-variant-numeric:tabular-nums}
+.vast4{table-layout:fixed;width:100%}.vast4 td{height:38px}

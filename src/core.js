@@ -1,6 +1,6 @@
 /* Geraamte van de site: menu met lessen en oefenzittingen, tabbladen per opgave, navigatie op de hash (#oz1-boer/dfs). */
 const COURSE = [
-  [-19, 'Inleiding', 'Les 1'], [-18, 'Zoeken 1', 'Les 2'], [-17, 'Zoeken 2', 'Les 3'], [-16, 'Constraints', 'Les 4'], [-15, 'Propositional logic', 'Les 5'], // lessen hebben een negatief nummer en staan dus eerst
+  [-19, 'Inleiding', 'Les 1'], [-18, 'Zoeken 1', 'Les 2'], [-17, 'Zoeken 2', 'Les 3'], [-16, 'Constraints', 'Les 4'], [-15.5, 'Spelbomen en games', 'Zelfstudie'], [-15, 'Propositional logic', 'Les 5'], // lessen hebben een negatief nummer en staan dus eerst
   [1, 'Zoeken'], [2, 'Geavanceerd zoeken en CSP’s'], [3, 'CSP’s en spelen'], [4, 'Propositional logic en solvers'],
   [5, 'Solvers en first-order logic'], [6, 'Bayesian networks en HMM’s'], [7, 'Bayesian networks en learning'], [8, 'MDP’s'],
   [9, 'Reinforcement learning'], [10, 'Machine learning'], [11, 'Language models'], [12, 'Machine learning in de praktijk'], [13, 'Kansrekenen', 'Extra oefenzitting'],

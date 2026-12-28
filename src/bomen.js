@@ -36,14 +36,16 @@ function plan(ouders, b, gap, rij, sorteer) {
   return { plek, ouders, rij, b, breed: blad * (b + gap) - gap + 4, hoog: d => d * rij };
 }
 /* knopen: Map van id naar { cls, tekst: [regel1, regel2], lijn, attr }
+   vorm(id): 'max' (driehoek omhoog), 'min' (omlaag), 'kans' (cirkel) of '' (rechthoek); tak(id): tekst op de lijn naar id
    rijen: naam van elke rij, links van de boom in een marge van die breedte */
-function boomSvg(p, knopen, { hk = 38, schaal = 1, min = 0, aria = 'Search tree', rijen = [], marge = 0 } = {}) {
+function boomSvg(p, knopen, { hk = 38, schaal = 1, min = 0, aria = 'Search tree', rijen = [], marge = 0, vorm = () => '', tak = () => '' } = {}) {
   let l = '', dik = '', k = '';
+  const h = p.b / 2, omtrek = v => v === 'kans' ? `<circle class="vorm" r="${hk / 2}"/>` : v ? `<path class="vorm" d="M${-h - 3} ${v === 'max' ? hk / 2 : -hk / 2}H${h + 3}L0 ${v === 'max' ? -hk / 2 - 1 : hk / 2 + 1}z"/>` : `<rect x="${-h}" y="${-hk / 2}" width="${p.b}" height="${hk}" rx="4"/>`;
   const Y = id => p.plek[id].d * p.rij + hk / 2 + 2, diep = Math.max(...Object.values(p.plek).map(q => q.d));
   for (const [id, n] of knopen) {
     const { x } = p.plek[id], y = Y(id), o = p.ouders.get(id);
-    if (o !== null) { const x0 = p.plek[o].x, y0 = Y(o) + hk / 2, y1 = y - hk / 2, m = (y0 + y1) / 2, s = `<path class="lijn ${n.lijn || ''}" d="M${x0} ${y0}C${x0} ${m} ${x} ${m} ${x} ${y1}"/>`; if (n.lijn === 'pad') dik += s; else l += s; }
-    k += `<g class="${n.cls}" ${n.attr || ''} transform="translate(${x},${y})"><rect x="${-p.b / 2}" y="${-hk / 2}" width="${p.b}" height="${hk}" rx="4"/>${n.tekst.length > 1 ? `<text class="nr groot" y="-7">${n.tekst[0]}</text><text class="klein" y="9">${n.tekst[1]}</text>` : `<text class="nr">${n.tekst[0]}</text>`}${n.cls.includes('weg') ? `<path class="kruis" d="M${-p.b / 2} ${-hk / 2}L${p.b / 2} ${hk / 2}M${p.b / 2} ${-hk / 2}L${-p.b / 2} ${hk / 2}"/>` : ''}</g>`;
+    if (o !== null) { const x0 = p.plek[o].x, y0 = Y(o) + hk / 2, y1 = y - hk / 2, m = (y0 + y1) / 2, s = `<path class="lijn ${n.lijn || ''}" d="M${x0} ${y0}C${x0} ${m} ${x} ${m} ${x} ${y1}"/>`; if (n.lijn === 'pad') dik += s; else l += s; if (tak(id)) k += `<text class="tak" x="${(x0 + x) / 2}" y="${m}">${tak(id)}</text>`; }
+    k += `<g class="${n.cls}" ${n.attr || ''} transform="translate(${x},${y})">${omtrek(vorm(id))}${n.tekst.length > 1 ? `<text class="nr groot" y="-7">${n.tekst[0]}</text><text class="klein" y="9">${n.tekst[1]}</text>` : `<text class="nr" y="${{ max: 5, min: -5 }[vorm(id)] || 0}">${n.tekst[0]}</text>`}${n.cls.includes('weg') ? `<path class="kruis" d="M${-p.b / 2} ${-hk / 2}L${p.b / 2} ${hk / 2}M${p.b / 2} ${-hk / 2}L${-p.b / 2} ${hk / 2}"/>` : ''}</g>`;
   }
   return `<div class="schuif"><svg class="boom" style="max-width:${(p.breed + marge) * schaal}px;--min:${min}px" viewBox="${-marge} 0 ${p.breed + marge} ${diep * p.rij + hk + 4}" role="img" aria-label="${aria}">${l}${dik}${k}${rijen.map((r, i) => `<text class="rijnaam" x="${-marge}" y="${i * p.rij + hk / 2 + 2}">${r}</text>`).join('')}</svg></div>`;
 }
