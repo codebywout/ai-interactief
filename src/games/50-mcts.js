@@ -12,15 +12,16 @@ deel('games', 7, 'playouts', 'Schatten door te spelen: playouts', {
       ${kader('Playout', '<p>Eén spel dat de computer vanaf een stelling helemaal uitspeelt, met zetten voor beide spelers. Dit heet ook een <b>simulation</b> of <b>rollout</b>. De waarde van een stelling is de gemiddelde utility van haar playouts. Kan je enkel winnen of verliezen, dan is dat het percentage gewonnen playouts.</p>')}
       ${kader('Pure Monte Carlo search', '<p>Doe voor elke mogelijke zet evenveel playouts. Speel de zet met het hoogste percentage. De naam verwijst naar het casino van Monte Carlo, omdat het algoritme toeval gebruikt.</p>')}
       <h2>Probeer het</h2>
-      <p>Er zijn 7 lucifers. Je neemt er 1 of 2, en wie de laatste neemt, wint. <b class="punt0">Blauw</b> is aan zet. In elke playout kiezen beide spelers <b>willekeurig</b>.</p>`);
-    const el = add(root, `<section class="vak spel">${spelkop('Playouts bij lucifers')}<div class="rij"><button type="button" data-n="1">1 per zet</button><button type="button" data-n="10">10 per zet</button><button type="button" data-n="1000">1000 per zet</button></div><div data-t></div><div class="bericht" role="status"></div>${spelvoet({ terug: false, los: false })}</section>`);
+      <p>Er zijn 7 lucifers. Je neemt er 1 of 2, en wie de laatste neemt, wint. <b class="punt0">Blauw</b> is aan zet. Blauw kan twee zetten doen: neem 1 of neem 2. Welke is de beste?</p>
+      <p>Met “10 playouts per zet” speelt de computer 10 spellen uit die beginnen met “neem 1”, en 10 die beginnen met “neem 2”. Na die eerste zet kiezen beide spelers <b>willekeurig</b>. De tabel telt hoe vaak blauw wint. Klik je opnieuw, dan komen de nieuwe playouts erbij.</p>`);
+    const el = add(root, `<section class="vak spel">${spelkop('Playouts bij lucifers')}<div class="rij"><button type="button" data-n="1">1 playout per zet</button><button type="button" data-n="10">10 playouts per zet</button><button type="button" data-n="1000">1000 playouts per zet</button></div><div data-t></div><div class="bericht" role="status"></div>${spelvoet({ terug: false, los: false })}</section>`);
     let T, vorig;
     const speel = z => { let r = 7 - z, wie = 1; const l = [z]; while (r) { const k = r > 1 && Math.random() < .5 ? 2 : 1; l.push(k); r -= k; wie = 1 - wie; } return [l, 1 - wie]; }; // wie: wie aan zet is; de vorige nam de laatste
     const teken = () => {
       const n = T[1][1], beste = T[1][0] === T[2][0] ? 0 : T[1][0] > T[2][0] ? 1 : 2;
       $('[data-t]', el).innerHTML = tabel(['Zet van blauw', 'Playouts', 'Gewonnen', 'Percentage'], [1, 2].map(z => [`Neem ${z}`, groep(T[z][1]), groep(T[z][0]), `<b>${proc(...T[z])}</b>`]), { cls: 'smal vast4 meet' });
       $('[data-opnieuw]', el).disabled = !n;
-      meld(el, '', !n ? 'Er zijn nog geen playouts.' : `Laatste playout: ${vorig[0].map((k, i) => `<span class="punt${i % 2}">${k}</span>`).join(', ')}. ${WIE[vorig[1]]} nam de laatste en wint.`, n ? beste ? `Nu is “neem ${beste}” de beste zet` : 'Nu zijn beide zetten even goed' : '');
+      meld(el, '', !n ? 'Er zijn nog geen playouts.' : `Laatste playout, met het aantal lucifers per beurt: ${vorig[0].map((k, i) => `<span class="punt${i % 2}">${k}</span>`).join(', ')}. ${WIE[vorig[1]]} nam de laatste en wint.`, n ? beste ? `Nu is “neem ${beste}” de beste zet` : 'Nu zijn beide zetten even goed' : '');
     };
     const begin = () => { T = { 1: [0, 0], 2: [0, 0] }; teken(); };
     el.addEventListener('click', e => { if (e.target.closest('[data-opnieuw]')) return begin(); const b = e.target.closest('[data-n]'); if (!b) return; for (let i = 0; i < +b.dataset.n; i++) for (const z of [1, 2]) { vorig = speel(z); T[z][1]++; T[z][0] += vorig[1] === 0; } teken(); });
