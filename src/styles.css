@@ -326,3 +326,4 @@ td.getal,th.getal{text-align:right;font-variant-numeric:tabular-nums}td.ok{backg
   #uitslag{top:100%;left:0;right:0;width:auto;max-height:calc(100dvh - 56px);border-width:1px 0;border-radius:0}
 }
 @media(max-height:480px){#uitslag{max-height:calc(100dvh - 48px)}}
+.rooster button.geschrapt{border-color:var(--rand);background:linear-gradient(to top right,transparent calc(50% - 1px),var(--laat) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)) center/22px 22px no-repeat var(--vul);color:var(--zacht)}

@@ -20,19 +20,27 @@
     add(w, `<section class="vak"><h2>Opgave</h2><p>Zeven collega’s kiezen elk één activiteit. Meerdere mensen mogen hetzelfde doen, en een activiteit mag leeg blijven. De activiteiten zijn genummerd volgens hun beginuur.</p>
       <ul>${[...Object.values(UN), ...BIN.map(b => b[4])].map(t => `<li data-wens>${t}.</li>`).join('')}</ul>
       <p>Teken de <a href="#oz3-teambuilding/graaf">constraint graph</a> met de domains. Los daarna op met het <a href="#oz3-teambuilding/algoritme">algoritme voor boomvormige CSP’s</a>, met K als wortel.</p></section>`);
-    const t = add(w, `<section class="vak spel">${spelkop()}<div class="schuif"><table class="rooster staand"><tr><th></th>${ACT.map((a, i) => `<th scope="col"><span>${a} <span class="zacht">${UUR[i]}</span></span></th>`).join('')}</tr>${Object.keys(NAAM).map(v => `<tr><th scope="row">${NAAM[v]}</th>${ACT.map((a, i) => `<td><button type="button" data-p="${v}" data-w="${i + 1}" aria-pressed="false" aria-label="${NAAM[v]}: ${a}">${i + 1}</button></td>`).join('')}</tr>`).join('')}</table></div><div class="bericht" role="status"></div>${spelvoet({ terug: false, los: false })}</section>`);
-    let toe = {};
+    const t = add(w, `<section class="vak spel">${spelkop()}<p>Klik één keer om een activiteit te kiezen. Klik nog eens om ze te schrappen, als je zeker weet dat ze niet kan. Een derde klik maakt het vakje weer leeg.</p><div class="schuif"><table class="rooster staand"><tr><th></th>${ACT.map((a, i) => `<th scope="col"><span>${a} <span class="zacht">${UUR[i]}</span></span></th>`).join('')}</tr>${Object.keys(NAAM).map(v => `<tr><th scope="row">${NAAM[v]}</th>${ACT.map((a, i) => `<td><button type="button" data-p="${v}" data-w="${i + 1}" aria-pressed="false" aria-label="${NAAM[v]}: ${a}">${i + 1}</button></td>`).join('')}</tr>`).join('')}</table></div><div class="bericht" role="status"></div>${spelvoet({ terug: false, los: false })}</section>`);
+    let toe = {}, weg = new Set(), vorig = {}; // weg: geschrapte vakjes als 'K4'; vorig: de keuze die een klik verving
     const wensen = [...root.querySelectorAll('[data-wens]')];
     const teken = () => {
-      t.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', toe[b.dataset.p] === +b.dataset.w));
-      const n = Object.keys(toe).length, staat = [...Object.keys(UN).map(v => toe[v] ? DOM[v].includes(toe[v]) : null), ...BIN.map(([x, y, f]) => toe[x] && toe[y] ? f(toe[x], toe[y]) : null)], fout = staat.filter(x => x === false).length, klaar = n === 7 && !fout;
+      t.querySelectorAll('[data-p]').forEach(b => {
+        const { p, w } = b.dataset, uit = weg.has(p + w);
+        b.setAttribute('aria-pressed', toe[p] === +w); b.classList.toggle('geschrapt', uit);
+        b.setAttribute('aria-label', `${NAAM[p]}: ${ACT[w - 1]}${uit ? ', geschrapt' : ''}`);
+      });
+      const n = Object.keys(toe).length, staat = [...Object.keys(UN).map(v => toe[v] ? DOM[v].includes(toe[v]) : null), ...BIN.map(([x, y, f]) => toe[x] && toe[y] ? f(toe[x], toe[y]) : null)], fout = staat.filter(x => x === false).length, klaar = n === 7 && !fout, leeg = Object.keys(NAAM).find(v => ACT.every((a, i) => weg.has(v + (i + 1))));
       wensen.forEach((li, i) => { li.className = staat[i] === null ? '' : staat[i] ? 'ja' : 'nee'; });
-      meld(t, fout ? 'laat' : klaar ? 'goed' : '', fout ? `${aantal(fout, 'wens is', 'wensen zijn')} geschonden, rood in de lijst.` : klaar ? '<b>Opgelost.</b> Alle wensen zijn vervuld.' : n ? 'Tot nu toe klopt alles.' : 'Kies in elke rij een activiteit.', '', `${n} van 7`);
-      $('[data-opnieuw]', t).disabled = !n;
+      meld(t, fout || leeg ? 'laat' : klaar ? 'goed' : '', fout ? `${aantal(fout, 'wens is', 'wensen zijn')} geschonden, rood in de lijst.` : leeg ? `Voor ${NAAM[leeg]} blijft geen activiteit over. Je hebt er dus één te veel geschrapt.` : klaar ? '<b>Opgelost.</b> Alle wensen zijn vervuld.' : n ? 'Tot nu toe klopt alles.' : 'Kies in elke rij een activiteit.', '', `${n} van 7`);
+      $('[data-opnieuw]', t).disabled = !n && !weg.size;
     };
     t.addEventListener('click', e => {
-      if (e.target.closest('[data-opnieuw]')) toe = {};
-      else { const b = e.target.closest('[data-p]'); if (!b) return; const { p, w } = b.dataset; if (toe[p] === +w) delete toe[p]; else toe[p] = +w; }
+      if (e.target.closest('[data-opnieuw]')) { toe = {}; weg.clear(); vorig = {}; }
+      else { const b = e.target.closest('[data-p]'); if (!b) return; const { p, w } = b.dataset; 
+        if (weg.has(p + w)) weg.delete(p + w);
+        else if (toe[p] === +w) { weg.add(p + w); if (vorig[p] && !weg.has(p + vorig[p])) toe[p] = vorig[p]; else delete toe[p]; delete vorig[p]; } // schrappen geeft je vorige keuze terug
+        else { vorig[p] = toe[p]; toe[p] = +w; }
+      }
       teken();
     });
     teken();
