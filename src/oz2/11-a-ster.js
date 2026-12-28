@@ -58,18 +58,20 @@
     return w.stop;
   }
 
-  /* Consistentie herstellen: ga de punten af; is h(N) > c(N,P) + h(P), verhoog dan h(P) tot h(N) − c(N,P). */
+  /* Consistentie herstellen: ga de punten af; is h(N) > c(N,P) + h(P), verhoog dan h(P) tot h(N) − c(N,P).
+     Een punt waar het misgaat krijgt twee stappen: eerst controleren met de oude h, dan verhogen. Zo tonen graaf, formules en tabel altijd dezelfde h. */
   const VOLG = [...'FEDBACS'];
   function herstel() {
     const h = { ...OPG.h }, st = [];
     for (let ronde = 1; ; ronde++) {
       let gewijzigd = false; const r = [];
       for (const n of VOLG) {
-        const voor = { ...h }, test = buren(OPG, n).map(([p, c]) => ({ p, c, ok: h[n] <= c + h[p], som: c + h[p], hp: h[p] }));
+        const voor = { ...h }, test = buren(OPG, n).map(([p, c]) => ({ p, c, ok: h[n] <= c + h[p], hp: h[p] }));
         test.filter(t => !t.ok).forEach(t => { h[t.p] = h[n] - t.c; t.nieuw = h[t.p]; gewijzigd = true; });
-        r.push({ ronde, n, voor, na: { ...h }, test });
+        const stap = { ronde, n, test, fout: test.filter(t => !t.ok) };
+        r.push({ ...stap, h: voor }); if (stap.fout.length) r.push({ ...stap, h: { ...h }, hoger: true });
       }
-      if (!gewijzigd) { st.push({ eind: true, ronde, na: { ...h }, voor: { ...h }, test: [] }); return st; }
+      if (!gewijzigd) { st.push({ eind: true, ronde, h: { ...h }, test: [], fout: [] }); return st; }
       st.push(...r);
     }
   }
@@ -80,13 +82,15 @@
     const balk = add(root, '<div></div>');
     const z = add(root, `<div class="twee"><section class="vak"><div data-g></div><p class="zacht" style="margin-top:8px">De getallen bij de punten zijn h, die op de lijnen de kosten.</p></section><section class="vak stapkaart"><div class="bericht" aria-live="polite"></div><div class="schuif" style="min-height:160px" data-t></div><div class="schuif"><table class="smal"><tr><th scope="row">punt</th>${Object.keys(OPG.h).sort().map(x => `<th scope="col">${x}</th>`).join('')}</tr><tr><th scope="row">h opgave</th>${Object.keys(OPG.h).sort().map(x => `<td>${OPG.h[x]}</td>`).join('')}</tr><tr data-r></tr></table></div></section></div>`);
     return speler(balk, st.length, i => {
-      const s = st[i], fout = s.test.filter(t => !t.ok);
-      $('[data-g]', z).innerHTML = graafSvg(OPG, { h: s.na, punt: x => x === s.n ? 'nu' : fout.some(t => t.p === x) ? 'fout' : '', rand: r => { const t = s.test.find(q => r === s.n + q.p || r === q.p + s.n); return t ? (t.ok ? 'ok' : 'fout') : ''; } });
-      $('.bericht', z).className = `bericht${s.eind ? ' goed' : fout.length ? ' laat' : ''}`;
-      $('.bericht', z).innerHTML = `<div>${s.eind ? `Ronde ${s.ronde} wijzigt niets meer: de heuristic is <b>consistent</b>. A, C, D, E en F zijn aangepast. Er zijn ook andere goede antwoorden.` : `Ronde ${s.ronde}, punt <b>${s.n}</b> met h = ${s.voor[s.n]}. ${fout.length ? `Verhoog ${lijst(fout.map(t => `h(${t.p}) van ${t.hp} naar ${t.nieuw}`))}.` : 'Alles in orde.'}`}</div>`;
+      const s = st[i], { h, fout, hoger } = s, mis = x => fout.find(t => t.p === x), vast = Object.fromEntries(Object.keys(h).map(x => [x, hoger && mis(x) ? `${mis(x).hp} → ${h[x]}` : h[x]]));
+      $('[data-g]', z).innerHTML = graafSvg(OPG, { h: vast, punt: x => x === s.n ? 'nu' : mis(x) ? (hoger ? 'ok' : 'fout') : '', rand: r => { const t = s.test.find(q => r === s.n + q.p || r === q.p + s.n); return t ? (t.ok || hoger ? 'ok' : 'fout') : ''; } });
+      $('.bericht', z).className = `bericht${s.eind || hoger ? ' goed' : fout.length ? ' laat' : ''}`;
+      $('.bericht', z).innerHTML = `<div>${s.eind ? `Ronde ${s.ronde} wijzigt niets meer: de heuristic is <b>consistent</b>. A, C, D, E en F zijn aangepast. Er zijn ook andere goede antwoorden.`
+        : hoger ? `<b>Verhoog</b> tot het klopt: ${lijst(fout.map(t => `h(${t.p}) = ${h[s.n]} − ${t.c} = <b>${t.nieuw}</b>`))}.`
+          : `Ronde ${s.ronde}, <b>controleer</b> punt <b>${s.n}</b> met h = ${h[s.n]}. ${fout.length ? `Te laag: ${lijst(fout.map(t => `h(${t.p}) = ${t.hp}`))}.` : 'Alles in orde.'}`}</div>`;
       $('[data-t]', z).innerHTML = s.eind ? '<p>Verhogen tot h(N) − c(N,P) is veilig: de echte afstand van P is nooit kleiner dan dat. De heuristic blijft dus admissible.</p>'
-        : `<table>${s.test.map(t => `<tr><td><code>${s.voor[s.n]} ≤ c(${s.n},${t.p}) + h(${t.p}) = ${t.c} + ${t.hp} = ${t.som}</code></td><td class="${t.ok ? 'ja' : 'nee'}">${t.ok ? 'ok' : 'niet ok'}</td></tr>`).join('')}</table>`;
-      $('[data-r]', z).innerHTML = `<th scope="row">h nu</th>${Object.keys(OPG.h).sort().map(x => `<td${s.na[x] !== OPG.h[x] ? ' class="ja"' : ''}>${s.na[x]}</td>`).join('')}`;
+        : `<table>${s.test.map(t => { const ok = h[s.n] <= t.c + h[t.p]; return `<tr><td><code>${h[s.n]} ≤ c(${s.n},${t.p}) + h(${t.p}) = ${t.c} + ${h[t.p]} = ${t.c + h[t.p]}</code></td><td class="${ok ? 'ja' : 'nee'}">${ok ? 'ok' : 'niet ok'}</td></tr>`; }).join('')}</table>`;
+      $('[data-r]', z).innerHTML = `<th scope="row">h nu</th>${Object.keys(OPG.h).sort().map(x => `<td class="${hoger && mis(x) ? 'ok' : h[x] !== OPG.h[x] ? 'ja' : ''}">${h[x]}</td>`).join('')}`;
     });
   }
   registerOpgave({ id: 'oz2-a-ster', zitting: 2, nr: '1.1', titel: 'A*', tabs: [{ id: 'zoeken', titel: 'A* stap voor stap', bouw }, { id: 'consistent', titel: 'Consistente heuristic', bouw: consistent }] });
