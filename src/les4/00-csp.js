@@ -94,7 +94,7 @@ function zoekKaart(root, vars, o) {
     if (o.filter !== 'geen') $('[data-d]', z).innerHTML = `<div class="domlijst">${vars.map(v => `<span><b>${v}</b>${blokjes(s.D[v], (s.voor?.[v] || s.D[v]).filter(a => !s.D[v].includes(a) && v !== s.x), ['R', 'G', 'B'])}</span>`).join('')}</div>`;
     const wat = `${s.x} = ${KLEUR[s.a]}`;
     const b = $('.bericht', z); b.className = `bericht ${s.soort === 'klaar' ? 'goed' : s.soort === 'goed' ? '' : 'laat'}`;
-    b.innerHTML = `<div>${s.soort === 'klaar' ? '<b>Opgelost.</b> Alle gebieden hebben een kleur en er botst niets.' : s.soort === 'botst' ? `Probeer <b>${wat}</b>. Dat botst met ${lijst(s.botst)}.` : s.soort === 'leeg' ? `Probeer <b>${wat}</b>. Dan blijft er voor <b>${s.leeg}</b> geen kleur over. Ga niet verder.` : s.soort === 'terug' ? `Voor ${s.x} is er geen waarde meer. <b>Keer terug.</b>` : `Probeer <b>${wat}</b>. ${nb(s.x).some(y => y in toe) ? 'Dat past bij de buren.' : 'Er zijn nog geen gekleurde buren.'}`}</div>`;
+    b.innerHTML = `<div>${s.soort === 'klaar' ? '<b>Opgelost.</b> Alle gebieden hebben een kleur en geen enkele constraint is geschonden.' : s.soort === 'botst' ? `Probeer <b>${wat}</b>. Dat mag niet: ${lijst(s.botst)} ${s.botst.length > 1 ? 'hebben' : 'heeft'} die kleur al en ${s.botst.length > 1 ? 'zijn buren' : 'is een buur'}.` : s.soort === 'leeg' ? `Probeer <b>${wat}</b>. Dan blijft er voor <b>${s.leeg}</b> geen kleur over, dus deze keuze kan niet lukken.` : s.soort === 'terug' ? `Alle waarden voor ${s.x} zijn geprobeerd. <b>Keer terug</b> naar de vorige keuze.` : `Probeer <b>${wat}</b>. ${nb(s.x).some(y => y in toe) ? 'Dat past bij de buren.' : 'Er zijn nog geen gekleurde buren.'}`}</div>`;
   }, 1800);
 }
 /* Volgorde waarin gewone backtracking vastloopt */

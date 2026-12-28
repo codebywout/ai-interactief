@@ -35,7 +35,7 @@
     const its = ida(OPG, 'S'), st = its.flatMap((it, n) => it.stappen.map((s, k) => ({ ...s, it, n, k }))), ouders = new Map([['S', null]]);
     st.forEach(s => s.kids.forEach(k => ouders.set(k.p, s.p)));
     const pl = plan(ouders, 66, 14, 66, (a, b) => a < b ? -1 : 1);
-    add(root, `<section class="vak"><h2>IDA* stap voor stap</h2><p>Zoek depth-first, maar enkel langs paden met <b>f ≤ grens</b>. Onthoud de kleinste f die je afwijst: dat is <b>f-nieuw</b>, de grens van de volgende ronde. Daarna begin je helemaal opnieuw vanaf S.</p></section>`);
+    add(root, `<section class="vak"><h2>IDA* stap voor stap</h2><p>Voor elk pad is <b>f</b> de kost tot nu toe plus de heuristic h van het laatste punt. IDA* zoekt depth-first, maar enkel langs paden met <b>f ≤ grens</b>. De kleinste f van alle paden die te duur zijn, heet <b>f-nieuw</b>. Heb je het doel in deze ronde niet gevonden, dan wordt f-nieuw de grens van de volgende ronde en begin je opnieuw vanaf S.</p></section>`);
     const b = zoekblad(root, { graaf: 'Graaf', boom: 'Search tree' }), f = p => kost(OPG, p) + OPG.h[p.at(-1)], blok = (p, cls) => [`${p} ${f(p)}`, cls];
     const rijen = i => {
       const s = st[i], ja = s.kids.filter(k => k.ok), nee = s.kids.filter(k => !k.ok), grens = ['Grens', [], `<b>${s.it.grens}</b> (ronde ${s.n + 1})`];
@@ -55,16 +55,16 @@
   }
 
   function reeel(root) {
-    add(root, `<section class="vak"><h2>Wat als alle kosten verschillende reële getallen zijn?</h2><p><b>Probleem.</b> Bijna elk pad heeft dan een andere f. In het slechtste geval laat elke nieuwe grens maar één extra pad toe, en begin je telkens opnieuw.</p>
-      <p><b>Oplossing.</b> Verhoog de grens telkens met minstens een vaste kost δ:</p><p><code style="white-space:normal">f-nieuw = max(grens + δ, kleinste afgewezen f)</code></p>
-      <p><b>Gevolg.</b> Het gevonden pad is niet meer gegarandeerd optimaal, maar kost hoogstens δ meer dan het optimale.</p></section>`);
-    const t = add(root, `<div class="twee"><section class="vak"><h2>Probeer δ</h2><div class="regelaars"><label for="delta">δ</label><input type="range" id="delta" min="0" max="10" value="0"><output for="delta"></output></div><div data-g style="margin:8px 0"></div><p class="zacht">Van A naar G, met h = 0 voor elk punt.</p><div class="bericht" role="status"></div></section><section class="vak"><h2>De rondes</h2><div class="schuif" data-t></div></section></div>`);
+    add(root, `<section class="vak"><h2>Wat als alle kosten verschillende reële getallen zijn?</h2><p><b>Probleem.</b> Bijna elk pad heeft dan een andere f. IDA* zoekt in rondes, en de nieuwe grens is telkens de kleinste f die te duur was. In het slechtste geval past er per ronde dus maar één extra pad binnen de grens, terwijl je wel elke keer opnieuw begint.</p>
+      <p><b>Oplossing.</b> Verhoog de grens na elke ronde met minstens een vast bedrag δ (delta):</p><p><code style="white-space:normal">f-nieuw = max(grens + δ, kleinste f die te duur was)</code></p>
+      <p><b>Gevolg.</b> Er zijn meestal minder rondes. Het gevonden pad is niet altijd het goedkoopste, maar kost hoogstens δ meer.</p></section>`);
+    const t = add(root, `<div class="twee"><section class="vak"><h2>Probeer δ</h2><div class="regelaars"><label for="delta">δ</label><input type="range" id="delta" min="0" max="10" value="0"><output for="delta"></output></div><div data-g style="margin:8px 0"></div><p class="zacht">We zoeken een pad van A naar G. Voor elk punt is h = 0, dus f is gewoon de kost van het pad.</p><div class="bericht" role="status"></div></section><section class="vak"><h2>De rondes</h2><div class="schuif" data-t></div></section></div>`);
     const best = ida(REEEL, 'A').at(-1).klaar, opt = kost(REEEL, best), f = p => rond(kost(REEEL, p)), blok = (p, cls) => [`${p} ${twee(f(p))}`, cls];
     /* Alle paden zonder lus: zo houdt elk pad in elke ronde en bij elke δ dezelfde plaats in de boom */
     const ouders = new Map(), ga = (p, o) => { ouders.set(p, o); if (p.at(-1) !== 'G') buren(REEEL, p.at(-1)).forEach(([x]) => { if (!p.includes(x)) ga(p + x, p); }); };
     ga('A', null);
     const pl = plan(ouders, 50, 12, 62), b = zoekblad(root, { boom: 'Search tree van deze ronde' }, { vorm: 'stapel', max: 12 });
-    b.kop.outerHTML = '<h2>Uitwerking per ronde</h2>';
+    b.kop.outerHTML = '<h2>Uitwerking per ronde</h2><p style="margin:0">Een pad <b>uitwerken</b> betekent: alle paden maken die één punt langer zijn. Is de f van zo’n nieuw pad hoger dan de grens, dan is het te duur en werk je het in deze ronde niet uit.</p>';
     let stop;
     /* Eén stap is één ronde */
     const ronde = (its, d, n) => {
