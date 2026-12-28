@@ -59,7 +59,24 @@
       <p><b>Oplossing.</b> Verhoog de grens telkens met minstens een vaste kost δ:</p><p><code style="white-space:normal">f-nieuw = max(grens + δ, kleinste afgewezen f)</code></p>
       <p><b>Gevolg.</b> Het gevonden pad is niet meer gegarandeerd optimaal, maar kost hoogstens δ meer dan het optimale.</p></section>`);
     const t = add(root, `<div class="twee"><section class="vak"><h2>Probeer δ</h2><div class="regelaars"><label for="delta">δ</label><input type="range" id="delta" min="0" max="10" value="0"><output for="delta"></output></div><div data-g style="margin:8px 0"></div><p class="zacht">Van A naar G, met h = 0 voor elk punt.</p><div class="bericht" role="status"></div></section><section class="vak"><h2>De rondes</h2><div class="schuif" data-t></div></section></div>`);
-    const best = ida(REEEL, 'A').at(-1).klaar, opt = kost(REEEL, best);
+    const best = ida(REEEL, 'A').at(-1).klaar, opt = kost(REEEL, best), f = p => rond(kost(REEEL, p)), blok = (p, cls) => [`${p} ${twee(f(p))}`, cls];
+    /* Alle paden zonder lus: zo houdt elk pad in elke ronde en bij elke δ dezelfde plaats in de boom */
+    const ouders = new Map(), ga = (p, o) => { ouders.set(p, o); if (p.at(-1) !== 'G') buren(REEEL, p.at(-1)).forEach(([x]) => { if (!p.includes(x)) ga(p + x, p); }); };
+    ga('A', null);
+    const pl = plan(ouders, 50, 12, 62), b = zoekblad(root, { boom: 'Search tree van deze ronde' }, { vorm: 'stapel', max: 12 });
+    b.kop.outerHTML = '<h2>Uitwerking per ronde</h2>';
+    let stop;
+    /* Eén stap is één ronde */
+    const ronde = (its, d, n) => {
+      const it = its[n], kn = new Map([['A', { cls: 'wacht' }]]), op = it.stappen.map(q => q.p), duur = it.stappen.flatMap(q => q.kids.filter(k => !k.ok).map(k => k.p));
+      it.stappen.forEach(q => { kn.get(q.p).cls = q.p === it.klaar ? 'doel' : 'klaar'; q.kids.forEach(k => kn.set(k.p, { cls: k.ok ? 'wacht' : 'weg', lijn: k.ok ? '' : 'stippel' })); });
+      for (const [p, k] of kn) { k.tekst = [p.at(-1), twee(f(p))]; if (it.klaar?.startsWith(p)) k.lijn = 'pad'; }
+      toonBoom(b.beeld('boom'), boomSvg(pl, kn, { schaal: 1.25, min: 560 }));
+      b.zet([['Grens', [], `<b>${twee(it.grens)}</b> (ronde ${n + 1})`], ['Uitgewerkt', op.map(p => blok(p, p === it.klaar ? 'doel' : 'klaar')), 'in deze volgorde'],
+        ...(it.klaar ? [['Klaar', [], `<b>${it.klaar}</b> eindigt in G: stop.${it.klaar !== best ? ` <b>${best}</b> (${twee(opt)}) past ook binnen de grens, maar komt later aan de beurt` : ''}`]]
+          : [['Te duur', duur.map(p => blok(p, 'weg')), 'f &gt; grens'], ['f-nieuw', [], `max(${twee(it.grens)} + ${twee(d)}; ${twee(it.nieuw)}) = max(${twee(rond(it.grens + d))}; ${twee(it.nieuw)}) = <b>${twee(its[n + 1].grens)}</b>`]])]);
+      t.querySelectorAll('[data-t] tr').forEach((rij, k) => rij.querySelectorAll('td').forEach(c => { c.className = k === n + 1 ? 'ok' : ''; }));
+    };
     const teken = () => {
       const d = +$('#delta', t).value / 10, its = ida(REEEL, 'A', d), pad = its.at(-1).klaar, k = kost(REEEL, pad), tot = its.reduce((s, it) => s + it.stappen.length, 0), duurder = k - opt > 1e-9;
       $('output', t).textContent = twee(d);
@@ -67,8 +84,13 @@
       $('.bericht', t).className = `bericht${duurder ? ' laat' : ' goed'}`;
       $('.bericht', t).innerHTML = `<div>${its.length} rondes en ${tot} uitgewerkte paden. Gevonden: <code>${pad}</code> met kost ${twee(k)}${duurder ? `. Dat is ${twee(k - opt)} meer dan het optimale <code>${best}</code> (${twee(opt)}), en niet meer dan δ = ${twee(d)}.` : ', het optimale pad.'}</div>`;
       $('[data-t]', t).innerHTML = `<table class="smal"><tr><th scope="col">Ronde</th><th scope="col">Grens</th><th scope="col">Uitgewerkte paden</th></tr>${its.map((it, n) => `<tr><td>${n + 1}</td><td>${twee(it.grens)}</td><td>${it.stappen.length}</td></tr>`).join('')}</table>`;
+      stop?.(); b.balk.innerHTML = ''; stop = speler(b.balk, its.length, n => ronde(its, d, n));
     };
-    t.addEventListener('input', teken); teken(); Vast.schuif($('#delta', t), teken);
+    t.addEventListener('input', teken); teken();
+    /* Als keuze gemeld, want elke δ maakt een nieuwe speler die zelf ook gemeten wordt */
+    const veld = $('#delta', t); let was;
+    Vast.plan({ anker: veld, keuze: true, n: +veld.max + 1, doe: k => { was ??= veld.value; veld.value = k; teken(); }, herstel: () => { veld.value = was; was = null; teken(); } });
+    return () => stop();
   }
   registerOpgave({ id: 'oz2-ida-ster', zitting: 2, nr: '1.2', titel: 'IDA*', tabs: [{ id: 'zoeken', titel: 'IDA* stap voor stap', bouw }, { id: 'reeel', titel: 'Reële kosten', bouw: reeel }] });
 })();
