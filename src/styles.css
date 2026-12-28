@@ -361,3 +361,14 @@ code.lf,.handboek .bewijstabel code{white-space:normal}.zinnen.ruim6{grid-templa
 table.vol8{width:auto;margin-inline:auto}.vol8 .zelfde8 td{border-top-color:transparent}.em8 table{width:auto;margin-inline:auto}.vol8 td:last-child{font-variant-numeric:tabular-nums;text-align:right}
 .handboek sup{white-space:nowrap}.par8 th:first-child{width:30px}.par8 :is(th,td){padding-inline:4px!important}.par8 th:nth-child(2){width:36%}.par8 th:nth-child(3){width:34%}
 @media(max-width:480px){.leer.onder8{grid-template-columns:minmax(0,1fr)}.onder8 .data{margin-inline:auto}}
+
+/* Les 9 */
+.veld9 rect{fill:var(--vlak);stroke:var(--veld)}.veld9 text{font-size:16px;font-variant-numeric:tabular-nums}.veld9 .pijl9{font-size:24px}.veld9 .naam9{font-size:14px;font-weight:600}.veld9 .as9{font-size:12px;fill:var(--zacht)}
+.veld9 .muur rect{fill:var(--veld-sterk)}.veld9 .deur rect{fill:var(--goed-l)}.veld9 .vijver rect{fill:var(--laat-l)}.veld9 .warm:not(.deur) rect{fill:var(--stam-l)}.veld9 .goed rect{fill:var(--goed-l)}.veld9 .anders rect{fill:var(--let-l)}.veld9 .kan rect{stroke:var(--stam);stroke-width:3}.veld9 .hier rect{fill:var(--stam-l);stroke:var(--stam);stroke-width:4}
+.veld9 .robot9{fill:var(--merk)}.veld9 .klik:hover rect{stroke:var(--stam);stroke-width:2.5}
+.actie9 rect{fill:var(--vul);stroke:var(--veld-sterk)}.actie9 path{fill:none;stroke:var(--veld-sterk);stroke-width:1.5}.stud9 marker path{fill:var(--veld-sterk)}.stud9 marker.nu path{fill:var(--stam)}.veld9{margin-block:8px}.stud9 .uit9{font-size:13px;fill:var(--zacht)}.actie9.nu rect{fill:var(--merk);stroke:var(--merk)}.actie9.nu text:not(.uit9){fill:var(--wit);font-weight:600}.actie9.nu path{stroke:var(--stam);stroke-width:3}.actie9.nu .uit9{fill:var(--stam-d);font-weight:600}
+.muz9 .weg9{fill:none;stroke:var(--veld-sterk);stroke-width:1.5}
+.staven9{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:460px;margin:8px auto 0}.staven9 span{display:flex;flex-direction:column;justify-content:flex-end;height:120px;text-align:center}.staven9 i{display:block;flex:0 1 auto;background:var(--stam);border-radius:3px 3px 0 0;min-height:1px}.staven9 small{color:var(--zacht);flex:none}.midden9{text-align:center}
+.som9 p{margin:4px 0;font-variant-numeric:tabular-nums}.code9{margin:8px 0;padding:10px 12px;border-radius:var(--hoek-s);background:var(--vlak);font-size:var(--t-klein);line-height:1.7;overflow-x:auto}
+.gelijk9,.bel9{table-layout:fixed;width:100%}.gelijk9:not(.twee9) :is(td,th):first-child{width:30%}.gelijk9 :is(td,th):last-child{width:22%}.bel9 :is(td,th):first-child{width:56px}.bel9 :is(td,th):last-child{width:72px}.bel9:not(:has(th)) td:first-child{width:80px}.bel9:not(:has(th)) td:last-child{width:auto}
+@media(max-width:480px){.leer.onder9{grid-template-columns:minmax(0,1fr)}.not9 :is(td,th){padding-inline:6px}}

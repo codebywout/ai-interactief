@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = path.join(__dirname, 'src');
-const ZITTINGEN = ['les1', 'les2', 'les3', 'les4', 'games', 'les5', 'les6', 'les7', 'les8', 'oz1', 'oz2', 'oz3', 'oz4', 'oz5', 'oz6', 'oz7', 'oz8', 'oz9', 'oz10', 'oz11', 'oz12', 'extra'].filter(z => fs.existsSync(path.join(SRC, z)));
+const ZITTINGEN = ['les1', 'les2', 'les3', 'les4', 'games', 'les5', 'les6', 'les7', 'les8', 'les9', 'oz1', 'oz2', 'oz3', 'oz4', 'oz5', 'oz6', 'oz7', 'oz8', 'oz9', 'oz10', 'oz11', 'oz12', 'extra'].filter(z => fs.existsSync(path.join(SRC, z)));
 
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
 
