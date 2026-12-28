@@ -54,6 +54,8 @@ deel(3, 7, 'herhaling', 'Geen dubbel werk', {
   },
 });
 
+/* Hier gaat A* met closed mis bij elke h(A) van de schuif die niet consistent is, en nooit bij de andere */
+const STAP = { punten: { S: [40, 110], A: [160, 48], B: [160, 180], C: [290, 110], G: [410, 110] }, bogen: { S: 'A10 B10', A: 'C10', B: 'C15', C: 'G30', G: '' }, h: { S: 10, A: 40, B: 10, C: 10, G: 0 } };
 deel(3, 8, 'consistent', 'Consistent heuristics', {
   lead: 'Admissible kijkt naar de hele weg tot het doel. Consistent kijkt naar elke stap apart: de schatting mag niet sneller dalen dan je echt vooruitgaat.',
   bron: 'Russell &amp; Norvig §3.5.2 · Slides 03',
@@ -61,30 +63,30 @@ deel(3, 8, 'consistent', 'Consistent heuristics', {
     tekst(root, `<h2>Een schatting die klopt</h2>
       <p>Je rijdt van Arad naar Sibiu, ${kost(ROEMENIE, 'AS')} mijl. De straight-line distance tot Boekarest daalt van ${ROEMENIE.h.A} naar ${ROEMENIE.h.S}, dus met ${ROEMENIE.h.A - ROEMENIE.h.S}. Dat kan: met ${kost(ROEMENIE, 'AS')} mijl rijden kom je hoogstens ${kost(ROEMENIE, 'AS')} mijl dichter bij het doel.</p>
       <h2>Een schatting die niet klopt</h2>
-      <p>In het vorige deel was h(A) = 4 en h(C) = 1. De stap van A naar C kost maar 1, maar de schatting daalt met 3. Volgens h kom je dus 3 dichter bij het doel met een stap van 1. Dat kan niet.</p>
+      <p>Neem een stap van A naar C die 10 kost, met h(A) = 40 en h(C) = 10. De schatting daalt met 30. Volgens h kom je dus 30 dichter bij het doel met een stap van 10. Dat kan niet.</p>
       ${kader('Consistent', '<p>Neem een stap van knoop n naar zijn successor n′, met kost c. De schatting h mag <b>hoogstens c dalen</b>:</p><p class="formule">h(n) − h(n′) ≤ c</p><p>h is consistent als dat voor <b>elke</b> stap geldt. In het boek staat dezelfde regel als h(n) ≤ c + h(n′).</p>')}
       <p>Die regel heet ook de <b>triangle inequality</b>: een omweg langs n′ is nooit korter dan rechtstreeks gaan.</p>
       <h2>Zoek de grenzen</h2>
-      <p>Schuif h(A) en kijk welke stappen kloppen. De andere waarden van h blijven gelijk. Dit soort vraag komt ook op examens.</p>`);
-    const z = demo(root, 'Welke waarden van h(A) zijn goed?'), u = add(z, '<div class="twee" style="margin-top:12px"><div data-g></div><div data-t></div></div>'), b = add(z, '<div class="bericht" role="status" style="margin-top:12px"></div>'), echt = echteKost(MIS, 'G');
+      <p>Dezelfde A en C staan hieronder in een graaf. Het beste pad is <code>SACG</code>, met kost 50. Schuif h(A) en kijk wanneer A* dat pad vindt. Dit soort vraag komt ook op examens.</p>`);
+    const z = demo(root, 'Welke waarden van h(A) zijn goed?'), u = add(z, '<div class="twee" style="margin-top:12px"><div data-g></div><div data-t></div></div>'), b = add(z, '<div class="bericht" role="status" style="margin-top:12px"></div>'), echt = echteKost(STAP, 'G');
     const toon = ({ h }) => {
-      const g = { ...MIS, h: { ...MIS.h, A: h } }, stappen = Object.keys(g.punten).flatMap(x => uitgaand(g, x).map(([y, c]) => [x, y, c, g.h[x] <= c + g.h[y]])), cons = stappen.every(s => s[3]), toel = h <= echt.A, p = gevonden(g, { closed: true }), k = kostVan(g, p);
+      const g = { ...STAP, h: { ...STAP.h, A: h } }, stappen = Object.keys(g.punten).flatMap(x => uitgaand(g, x).map(([y, c]) => [x, y, c, g.h[x] <= c + g.h[y]])), cons = stappen.every(s => s[3]), toel = h <= echt.A, p = gevonden(g, { closed: true }), k = kostVan(g, p);
       $('[data-g]', u).innerHTML = gerichteGraaf(g, { h: g.h, punt: x => x === 'A' ? 'nu' : x === 'G' ? 'doel' : '' });
       $('[data-t]', u).innerHTML = tabel(['Stap', 'Kost', 'Daling van h', ''], stappen.map(([x, y, c, ok]) => [`${x} → ${y}`, c, `${g.h[x]} − ${g.h[y]} = ${String(g.h[x] - g.h[y]).replace('-', '−')}`, [ok ? 'klopt' : 'klopt niet', ok ? 'ja' : 'nee']]));
       b.className = `bericht ${cons ? 'goed' : toel ? '' : 'laat'}`;
-      b.innerHTML = `<div>h* is de echte kost: h*(A) = ${echt.A}. Dus h is ${toel ? '<b>admissible</b>' : '<b>niet admissible</b>'} en ${cons ? '<b>consistent</b>' : '<b>niet consistent</b>'}. A* met closed vindt kost ${k}${k > echt.S ? `, terwijl ${echt.S} kan` : ', het beste pad'}.${!cons && k === echt.S ? ' Dat is hier geluk: er is geen garantie.' : ''}</div>`;
+      b.innerHTML = `<div>h(A) = ${h} is ${toel ? '<b>admissible</b>' : '<b>niet admissible</b>'}: de echte kost van A naar G is ${echt.A}. h is ${cons ? '<b>consistent</b>' : '<b>niet consistent</b>'}. A* met closed vindt <code>${p}</code>, met kost ${k}${k > echt.S ? `, terwijl ${echt.S} kan` : ': het beste pad'}.</div>`;
     };
-    const r = regelaars(z, [['h', 'h(A)', 0, 6, 1, 4]], toon, 0); toon(r.v); z.append(u, b);
-    tekst(root, `<p>Enkel h(A) = 1 en h(A) = 2 zijn consistent. De stap A → C zegt dat h(A) niet te <b>hoog</b> mag zijn: hoogstens 1 + 1 = 2. De stap S → A zegt dat h(A) niet te <b>laag</b> mag zijn: h(S) = 2 mag maar 1 dalen, dus h(A) is minstens 1.</p>
+    const r = regelaars(z, [['h', 'h(A)', 0, 50, 10, 40]], toon, 0); toon(r.v); z.append(u, b);
+    tekst(root, `<p>De grens ligt bij h(A) = 20. De stap van A naar C kost 10, dus h(A) mag hoogstens 10 meer zijn dan h(C) = 10. Bij 30 en 40 is h nog altijd admissible, maar A* met closed vindt het beste pad niet meer.</p>
       <h2>Wat levert het op?</h2>
       <h3>1. f daalt nooit langs een pad</h3>
       <p>Bij elke stap stijgt g met c, en daalt h met hoogstens c. Samen kan f = g + h dus niet dalen. Van Arad naar Sibiu gaat f van ${ROEMENIE.h.A} naar ${kost(ROEMENIE, 'AS')} + ${ROEMENIE.h.S} = ${kost(ROEMENIE, 'AS') + ROEMENIE.h.S}.</p>
       <h3>2. Closed is veilig</h3>
-      <p>Met h(A) = 4 ging het mis. <code>SA</code> had f = 1 + 4 = 5 en leek duur. <code>SBC</code> had f = 3 + 1 = 4 en ging voor. Zo kwam C in closed langs de duurste weg. Pas daarna bleek dat <code>SAC</code> maar f = 2 + 1 = 3 heeft: f daalde.</p>
+      <p>Met h(A) = 40 gaat het mis. <code>SA</code> heeft f = 10 + 40 = 50 en lijkt duur. <code>SBC</code> heeft f = 25 + 10 = 35 en gaat voor. Zo komt C in closed langs de duurste weg. Pas daarna blijkt dat <code>SAC</code> maar f = 20 + 10 = 30 heeft: f daalt. In het vorige deel ging het om dezelfde reden mis.</p>
       <p>Met een consistente heuristic kan dat niet. Op de goedkoopste weg naar C heeft geen enkele knoop een hogere f dan het einde van die weg. Een duurdere weg naar C heeft wel een hogere f, dus de goedkoopste gaat altijd voor. Haal je C voor het eerst uit de frontier, dan is dat <b>langs de goedkoopste weg</b>. Latere paden naar C mag je overslaan.</p>
       <h3>3. Consistent is ook admissible</h3>
       <p>Daalt h bij elke stap hoogstens met de kost van die stap, dan daalt h over de hele weg hoogstens met de kost van die weg. In het doel is h = 0. Dus h(n) is nooit groter dan de echte kost h*(n).</p>
-      <p>Omgekeerd geldt het niet. h(A) = 4 is admissible, want van A naar G kost het echt 4. Maar consistent is het niet.</p>
+      <p>Omgekeerd geldt het niet. h(A) = 40 is admissible, want van A naar G kost het echt 40. Maar consistent is het niet.</p>
       ${kader('In de praktijk', '<p>De meeste admissible heuristics die je zelf bedenkt, zijn ook consistent. Straight-line distance bijvoorbeeld.</p>')}`);
     check(root, 'h(n) = 8, en de stap naar n′ kost 3. Hoe groot moet h(n′) minstens zijn om consistent te blijven?', [
       ['3', 'Dan daalt h met 5, terwijl de stap maar 3 kost.'], ['5', 'De stap kost 3, dus h mag hoogstens 3 dalen: van 8 naar 5.'], ['11', 'Dat mag, want h mag stijgen. Maar lager kan ook nog.'],
