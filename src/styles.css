@@ -17,7 +17,7 @@ body::before{content:"";grid-area:2/2/-1/-1;background:var(--bg);border:solid va
 #top{display:flex;align-items:center;gap:12px;padding:0 24px}#titel{margin:0;font-size:var(--t-titel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#menuknop{display:none;width:var(--knop);padding:0;border:0;background:none}
 #balk{display:flex;gap:2px;margin:1px 0 0 1px;padding:0 14px;border-bottom:1px solid var(--rand);overflow-x:auto;scrollbar-width:none}
 #balk a{flex:none;display:flex;align-items:center;padding:0 10px;color:var(--zacht);text-decoration:none;white-space:nowrap}#balk a:focus-visible{outline-offset:-3px}
-main{margin-left:1px;overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--veld) transparent;padding:20px 24px 48px}main:focus{outline:0}
+main{--plak:-12px;scroll-padding-top:64px;margin-left:1px;overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--veld) transparent;padding:20px 24px 48px}main:focus{outline:0}
 #doek{position:fixed;inset:0;z-index:20;background:var(--doek)}
 .blad{max-width:1180px;margin:0 auto;display:grid;gap:16px}
 
@@ -49,9 +49,23 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1
 .pad{font-family:var(--letter-code);font-size:var(--t-klein)}
 
 /* ---- zoekalgoritmes ---- */
-.speler{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px}
-.speler input{flex:1 1 160px;height:var(--knop);margin:0 6px}.speler output{font-variant-numeric:tabular-nums;white-space:nowrap}
-.speler .rond{width:var(--knop);padding:0}.speler .speel{min-width:100px}
+/* De balk blijft bovenaan staan zolang de demo in beeld is. Het randje erboven dekt af wat eronder doorschuift. */
+.speelgroep{display:grid;gap:8px}.speelgroep>*{grid-column:1}
+.speelplek{position:sticky;top:var(--plak);z-index:5}
+.blad>.speelgroep>.speelplek::before{content:"";position:absolute;inset:-10px -2px 100%;background:var(--bg)}
+.speler{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;box-shadow:var(--diep-2)}
+.speler .rond{width:var(--knop);padding:0}.speler .p{padding:0 8px 0 14px}.speler.loopt .speel{background:var(--stam-l);border-color:var(--stam);color:var(--stam-d)}
+.speler output{color:var(--zacht);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.speler output b{color:var(--inkt)}
+/* Eigen spoor onder een doorzichtige schuif: --v is hoe ver je bent, met een stip per stap */
+.spoorweg{position:relative;flex:1 1 140px;height:var(--knop);margin:0 8px}
+.spoorweg::before,.spoorweg::after{content:"";position:absolute;left:8px;top:calc(50% - 2px);height:4px;border-radius:var(--hoek-rond)}
+.spoorweg::before{right:8px;background:var(--veld)}.spoorweg::after{width:calc((100% - 16px)*var(--v,0));background:var(--stam);transition:width var(--gewoon) var(--vlot)}
+.spoorweg span{position:absolute;inset:0 8px;z-index:1;pointer-events:none}
+.spoorweg i{position:absolute;top:calc(50% - 4px);width:8px;height:8px;margin-left:-4px;border:2px solid var(--vlak);border-radius:var(--hoek-rond);background:var(--veld-sterk);box-sizing:border-box}.spoorweg i.af{background:var(--stam)}
+.spoorweg input{position:absolute;inset:0;z-index:2;width:100%;height:100%;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.spoorweg input::-webkit-slider-runnable-track{height:16px;background:none}.spoorweg input::-moz-range-track{height:16px;background:none}
+.spoorweg input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border:4px solid var(--vlak);border-radius:var(--hoek-rond);background:var(--stam);box-shadow:0 0 0 1px var(--stam)}
+.spoorweg input::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border:4px solid var(--vlak);border-radius:var(--hoek-rond);background:var(--stam);box-shadow:0 0 0 1px var(--stam)}
 .zoek{display:grid;gap:16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
 .zoek.breed{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
 .stapkaart{display:grid;gap:12px}
@@ -78,12 +92,12 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1
 @media(max-width:1080px){.zoek,.zoek.breed{grid-template-columns:minmax(0,1fr)}.zoek:not(.beeldeerst) .stapkaart{order:-1}}
 @media(max-width:900px){
   body{grid-template-columns:0 minmax(0,1fr)}body::before{border-left:0;border-radius:0}
-  #menuknop{display:inline-flex}#top{padding:0 12px}#balk{padding:0 4px}main{padding:12px 12px 40px}
+  #menuknop{display:inline-flex}#top{padding:0 12px}#balk{padding:0 4px}main{--plak:-4px;padding:12px 12px 40px}
   #menu{position:fixed;inset:0 auto 0 0;z-index:30;width:min(300px,86vw);background:var(--mica);box-shadow:var(--diep-16);visibility:hidden;translate:-102%;transition:translate var(--gewoon) var(--in),visibility 0s var(--gewoon)}
   #menu.open{visibility:visible;translate:0;transition:translate var(--gewoon) var(--in)}
   .vak{padding:14px}
 }
-@media(max-width:480px){.rivier .naam,.stapkaart .rivier .naam{font-size:24px}.speler input{order:9;flex-basis:100%;margin:0}.lijsten{gap:8px}.lijsten li{padding-inline:5px;font-size:var(--t-mini)}}
+@media(max-width:480px){.rivier .naam,.stapkaart .rivier .naam{font-size:24px}.spoorweg{order:9;flex-basis:100%;height:24px;margin:0}.speler output{margin-left:auto}.lijsten{gap:8px}.lijsten li{padding-inline:5px;font-size:var(--t-mini)}}
 
 /* ---- gedeeld door de andere opgaven ---- */
 .blad .blad{width:100%;margin:0}

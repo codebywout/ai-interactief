@@ -14,28 +14,40 @@ const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path 
 const opgaven = [];
 const registerOpgave = o => { opgaven.push(o); opgaven.sort((a, b) => a.zitting - b.zitting || a.nr - b.nr); };
 
-/* Staan er meerdere stappenbalken op de pagina, dan gaan de pijltjestoetsen naar die het dichtst bij het midden van het scherm */
-const dichtste = () => { const ver = x => { const r = x.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); }; return [...document.querySelectorAll('.speler')].sort((a, b) => ver(a) - ver(b))[0]; };
+/* Staan er meerdere stappenbalken op de pagina, dan gaan de pijltjestoetsen naar de demo in het midden van het scherm, of anders de dichtste */
+const dichtste = () => { const ver = x => { const r = (x.closest('.speelgroep') || x).getBoundingClientRect(), m = innerHeight / 2; return Math.max(r.top - m, m - r.bottom, 0); }; return [...document.querySelectorAll('.speler')].sort((a, b) => ver(a) - ver(b))[0]; };
 
 /* Stappenbediening: vorige, volgende, afspelen, schuifbalk en pijltjestoetsen.
+   Alles wat bij de aanroep na de balk staat, is de demo. Samen vormen ze een groep, zodat de balk bovenaan blijft staan zolang je de demo ziet.
    toon(i) tekent stap i. Geeft een functie terug die alles stopt. */
 function speler(root, aantal, toon, tempo = 2600) {
   const max = aantal - 1;
-  const sp = add(root, `<section class="vak speler" aria-label="Stappen"><button type="button" class="rond" data-d="-1" aria-label="Vorige stap">${ico('links')}</button><button type="button" class="rond" data-d="1" aria-label="Volgende stap">${ico('rechts')}</button><button type="button" class="p speel"></button><input type="range" min="0" max="${max}" value="0" aria-label="Stap"><output></output></section>`);
-  const schuif = $('input', sp), speel = $('.speel', sp);
+  if (root.nextElementSibling && !root.parentElement.matches('.speelgroep')) {
+    const groep = document.createElement('div'); groep.className = 'speelgroep'; root.before(groep);
+    for (let e = root; e;) { const na = e.nextElementSibling; groep.append(e); e = na; }
+  }
+  root.classList.add('speelplek');
+  const punten = max < 21 ? Array.from({ length: aantal }, (_, k) => `<i style="left:${k / (max || 1) * 100}%"></i>`).join('') : '';
+  const sp = add(root, `<section class="vak speler" aria-label="Stappen"><button type="button" class="rond" data-d="-1" aria-label="Vorige stap" title="Vorige stap (←)">${ico('links')}</button><button type="button" class="p" data-d="1" title="Volgende stap (→)">Volgende${ico('rechts')}</button><button type="button" class="rond speel"></button><div class="spoorweg"><span aria-hidden="true">${punten}</span><input type="range" min="0" max="${max}" value="0" aria-label="Stap"></div><output></output></section>`);
+  const schuif = $('input', sp), speel = $('.speel', sp), weg = $('.spoorweg', sp), stippen = [...weg.querySelectorAll('i')];
+  const knop = (icoon, naam) => { speel.innerHTML = ico(icoon); speel.title = naam; speel.setAttribute('aria-label', naam); };
+  const rust = () => i === max && max ? knop('opnieuw', 'Speel opnieuw af') : knop('speel', 'Speel af');
+  const stand = n => `<b>${n}</b> / ${aantal}`;
   let i = 0, timer = 0;
   const zet = n => {
     i = Math.max(0, Math.min(max, n));
     schuif.value = i; schuif.setAttribute('aria-valuetext', `stap ${i + 1} van ${aantal}`);
-    $('output', sp).textContent = `Stap ${i + 1} van ${aantal}`;
+    $('output', sp).innerHTML = stand(i + 1);
+    weg.style.setProperty('--v', max ? i / max : 1); stippen.forEach((p, k) => p.classList.toggle('af', k <= i));
     $('[data-d="-1"]', sp).disabled = i === 0; $('[data-d="1"]', sp).disabled = i === max;
+    if (!timer) rust();
     toon(i);
   };
-  const pauze = () => { clearInterval(timer); timer = 0; speel.innerHTML = ico('speel') + 'Afspelen'; };
+  const pauze = () => { clearInterval(timer); timer = 0; sp.classList.remove('loopt'); rust(); };
   speel.addEventListener('click', () => {
     if (timer) return pauze();
     if (i === max) zet(0);
-    speel.innerHTML = ico('pauze') + 'Pauze';
+    knop('pauze', 'Pauze'); sp.classList.add('loopt');
     timer = setInterval(() => { zet(i + 1); if (i === max) pauze(); }, tempo);
   });
   sp.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { pauze(); zet(i + +b.dataset.d); } });
@@ -48,7 +60,7 @@ function speler(root, aantal, toon, tempo = 2600) {
   addEventListener('keydown', toets);
   pauze(); zet(0);
   const uitvoer = $('output', sp);
-  Vast.plan({ anker: sp, n: aantal, doe: toon, herstel: () => { uitvoer.style.minWidth = ''; uitvoer.textContent = `Stap ${aantal} van ${aantal}`; uitvoer.style.minWidth = `${Math.ceil(uitvoer.getBoundingClientRect().width)}px`; zet(i); } });
+  Vast.plan({ anker: sp, n: aantal, doe: toon, herstel: () => { uitvoer.style.minWidth = ''; uitvoer.innerHTML = stand(aantal); uitvoer.style.minWidth = `${Math.ceil(uitvoer.getBoundingClientRect().width)}px`; zet(i); } });
   const uit = () => { clearInterval(timer); removeEventListener('keydown', toets); };
   uit.naar = n => { pauze(); zet(n); };
   return uit;
