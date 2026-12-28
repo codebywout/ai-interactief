@@ -35,10 +35,10 @@ function zoekDemo(root, soort) {
   const rijen = i => {
     const s = st[i], k = s.klaar && padKost(g, s.klaar);
     const klaar = s.klaar && ['Klaar', laat ? [] : [blok(s.klaar, 'doel')], `${laat ? '' : 'eindigt in G: stop. '}${s.klaar.length - 1} stappen, kost <b>${k}</b>${k > padKost(g, best) ? `. Het goedkoopste pad is ${best}, met kost ${padKost(g, best)}` : ', het goedkoopste pad'}`];
-    if (s.klaar && laat) return [['Nu', [blok(s.pad, 'doel')], 'eindigt in G: stop'], klaar];
+    if (s.klaar && laat) return [['Nu', [blok(s.pad, 'doel')]], klaar];
     const grens = s.grens && s.pad.length - 1 === s.grens && uitgaand(g, s.pad.at(-1)).length;
-    return [['Nu', [blok(s.pad, 'nu')], [ucs && 'het goedkoopste pad', !s.kids.length && (grens ? 'de grens is bereikt' : `${s.pad.at(-1)} heeft geen successors`)].filter(Boolean).join(', ')],
-      klaar || ['Frontier', s.na.map(p => blok(p, s.kids.includes(p) ? 'nieuw' : '')), s.einde ? `leeg: begin opnieuw met grens ${s.grens + 1}` : !s.na.length ? 'leeg' : laat && s.kids.some(p => p.at(-1) === 'G') ? 'G is erbij, maar nog niet aan de beurt' : '']];
+    return [['Nu', [blok(s.pad, 'nu')], s.kids.length ? '' : grens ? 'de grens is bereikt' : `${s.pad.at(-1)} heeft geen successors`],
+      klaar || ['Frontier', s.na.map(p => blok(p, s.kids.includes(p) ? 'nieuw' : '')), s.einde ? `leeg: begin opnieuw met grens ${s.grens + 1}` : !s.na.length ? 'leeg' : '']];
   };
   if (soort === 'id') b.kop.innerHTML = `<div class="rij"><span class="zacht">Grens</span><div class="seg" role="group" aria-label="Spring naar een grens">${[...new Set(st.map(s => s.grens))].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}</div></div>`;
   const stop = speler(b.balk, st.length, i => {

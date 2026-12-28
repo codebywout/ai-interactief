@@ -39,7 +39,7 @@
     const b = zoekblad(root, { graaf: 'Graaf', boom: 'Search tree' }), f = p => kost(OPG, p) + OPG.h[p.at(-1)], blok = (p, cls) => [`${p} ${f(p)}`, cls];
     const rijen = i => {
       const s = st[i], ja = s.kids.filter(k => k.ok), nee = s.kids.filter(k => !k.ok), grens = ['Grens', [], `<b>${s.it.grens}</b> (ronde ${s.n + 1})`];
-      if (s.it.klaar === s.p) return [grens, ['Nu', [blok(s.p, 'doel')], 'eindigt in G: stop'], ['Klaar', [], `kost <b>${kost(OPG, s.p)}</b>. De grenzen waren ${lijst(its.map(t => t.grens))}`]];
+      if (s.it.klaar === s.p) return [grens, ['Nu', [blok(s.p, 'doel')]], ['Klaar', [], `kost <b>${kost(OPG, s.p)}</b>. De grenzen waren ${lijst(its.map(t => t.grens))}`]];
       return [grens, ['Nu', [blok(s.p, 'nu')]], ['Mag', ja.map(k => blok(k.p)), ja.length ? 'f ≤ grens' : 'niets'], ['Te duur', nee.map(k => blok(k.p, 'weg')), nee.length ? '' : 'niets'],
         ['f-nieuw', [], `<b>${oneindig(s.nieuw)}</b>${s.laatste ? '. De ronde is klaar: dit wordt de volgende grens' : ''}`]];
     };

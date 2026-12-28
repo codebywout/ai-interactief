@@ -40,7 +40,7 @@ function vergelijkStop(root, g) {
     let F = ['S']; const st = [{ rijen: [['Frontier', [blok('S')]]] }];
     while (F.length) {
       const [pad, ...rest] = F;
-      if (laat && doel(pad)) { st.push({ pad, klaar: pad, rijen: [['Nu', [blok(pad, 'doel')], 'eindigt in G: stop']] }); break; }
+      if (laat && doel(pad)) { st.push({ pad, klaar: pad, rijen: [['Nu', [blok(pad, 'doel')]]] }); break; }
       const kids = uitgaand(g, pad.at(-1)).map(([x]) => pad + x).sort((a, b) => f(a) - f(b)), raak = !laat && kids.find(doel);
       F = [...rest, ...kids].sort((a, b) => f(a) - f(b));
       const rijen = [['Nu', [blok(pad, 'nu')], [laat && 'eindigt niet in G', !kids.length && 'geen nieuwe paden'].filter(Boolean).join(', ')]];

@@ -54,7 +54,7 @@
       const st = ida(), pl = plan(ouders, 56, 16, 66), b = zoekblad(root, { boom: '' }, { vorm: 'naast' }), blok = (y, cls) => [`${y} ${BOOM[y][0]}`, cls];
       const rijen = i => {
         const s = st[i], grens = ['Grens', [], `<b>${s.grens}</b> (ronde ${s.ronde})`];
-        if (s.klaar) return [grens, ['Nu', [blok(s.x, 'doel')], `het doel: stop, met kost ${s.grens}`]];
+        if (s.klaar) return [grens, ['Nu', [blok(s.x, 'doel')], `kost <b>${s.grens}</b>`]];
         return [grens, ['Nu', [blok(s.x, 'nu')]], ['Mag', s.ja.map(y => blok(y)), s.ja.length ? 'f ≤ grens' : 'niets'], ['Te duur', s.nee.map(y => blok(y, 'weg')), s.nee.length ? '' : 'niets'], ['Volgende grens', [], `${s.nieuw === Infinity ? 'nog niet gekend' : `<b>${s.nieuw}</b>, de kleinste f die te duur was`}${s.einde ? '. De ronde is klaar' : ''}`]];
       };
       const stop = speler(b.balk, st.length, i => {

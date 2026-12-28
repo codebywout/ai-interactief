@@ -50,10 +50,10 @@ function bouwZoeken(soort) {
     const rijen = i => {
       const s = stappen[i], nieuw = s.kandidaten.filter(k => !k.lus).map(k => k.pad), lus = s.kandidaten.filter(k => k.lus), rest = s.frontier.slice(1);
       const klaar = ['Klaar', laat ? [] : [blok(s.klaar || s.pad, 'doel')], `${laat ? '' : `toestand ${DOEL} is het doel: stop. `}${(s.klaar || s.pad).length - 1} overtochten`];
-      if (laat && s.klaar) return [['Nu', [blok(s.pad, 'doel')], `eindigt in toestand ${DOEL}, het doel: stop`], klaar];
+      if (laat && s.klaar) return [['Nu', [blok(s.pad, 'doel')]], klaar];
       return [['Nu', [blok(s.pad, 'nu')], nieuw.length ? '' : 'dit pad loopt dood'],
         ['Lus', lus.map(k => blok(k.pad, 'weg')), lus.length ? '' : 'geen'],
-        s.klaar ? klaar : ['Frontier', (dfs ? [...nieuw, ...rest] : [...rest, ...nieuw]).map(p => blok(p, nieuw.includes(p) ? 'nieuw' : '')), !(rest.length + nieuw.length) ? 'leeg' : nieuw.some(p => p.at(-1) === DOEL) ? 'het doel is erbij, maar nog niet aan de beurt' : '']];
+        s.klaar ? klaar : ['Frontier', (dfs ? [...nieuw, ...rest] : [...rest, ...nieuw]).map(p => blok(p, nieuw.includes(p) ? 'nieuw' : '')), !(rest.length + nieuw.length) ? 'leeg' : '']];
     };
     const stop = stopSpeler(kop, b.balk, dfs ? 'laat' : 'vroeg', l => {
       laat = l; stappen = zoek(soort, laat); plan = boomPlan(stappen);
