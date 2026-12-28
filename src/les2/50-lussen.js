@@ -7,15 +7,24 @@ deel(2, 5, 'lussen', 'Lussen en redundant paths', {
       <p>Een <b>lus</b> is een pad dat terugkeert naar een toestand die er al op ligt: Arad → Sibiu → Arad. Door lussen wordt de search tree oneindig, ook al zijn er maar 20 steden.</p>
       <p>Een <b>redundant path</b> is een slechtere weg naar een toestand die je al beter kent. Naar Sibiu kan je rechtstreeks, in 140 mijl. Via Zerind en Oradea is het 75 + 71 + 151 = 297 mijl. Dat tweede pad mag weg.</p>
       <h2>Hoe erg is het?</h2>
-      <p>Neem een groot rooster waarin je elke stap naar 4 kanten kan. Na d stappen telt de search tree 4<sup>d</sup> paden. Maar er zijn veel minder verschillende vakjes.</p>`);
-    const z = demo(root, 'Paden tegenover vakjes'), fig = add(z, '<div class="twee" style="margin-top:12px"><div data-r></div><div data-t></div></div>');
+      <p>Je staat op een groot rooster. Elke stap ga je één vakje naar links, rechts, boven of onder.</p>
+      <p>Zet <b>2 stappen</b>. Voor elke stap heb je 4 keuzes, dus er zijn 4 · 4 = <b>16 paden</b>. Toch kom je maar op <b>9 verschillende vakjes</b> uit. Rechts en dan boven eindigt bijvoorbeeld op hetzelfde vakje als boven en dan rechts.</p>
+      <p>Een algoritme dat niets onthoudt, merkt dat niet. Het werkt alle 16 paden apart af, ook al zijn er maar 9 toestanden.</p>`);
+    const z = demo(root, 'Hoeveel paden eindigen op elk vakje?', '<p>Het getal in een vakje is het aantal paden dat daar eindigt. Het omrande vakje is de start.</p>'), fig = add(z, '<div class="twee" style="margin-top:12px"><div data-r></div><div data-t></div></div>');
+    const boven = (n, k) => { let u = 1; for (let i = 1; i <= k; i++) u = u * (n - k + i) / i; return u; };
     const toon = ({ d }) => {
-      let s = '';
-      for (let x = -8; x <= 8; x++) for (let y = -8; y <= 8; y++) { const a = Math.abs(x) + Math.abs(y); s += `<rect class="${a === 0 ? 'nu' : a <= d ? 'in' : ''}" x="${(x + 8) * 16 + 1}" y="${(y + 8) * 16 + 1}" width="14" height="14" rx="2"/>`; }
-      $('[data-r]', fig).innerHTML = `<svg class="beeld raster" style="max-width:272px" viewBox="0 0 272 272" role="img" aria-label="Rooster met de vakjes die je in ${d} stappen bereikt">${s}</svg>`;
-      $('[data-t]', fig).innerHTML = tabel(['', 'Aantal'], [['Paden van d stappen: 4<sup>d</sup>', `<b>${groep(4 ** d)}</b>`], ['Vakjes binnen d stappen', `<b>${groep(2 * d * d + 2 * d + 1)}</b>`]]) + `<p style="margin-top:10px">${4 ** d > 2 * d * d + 2 * d + 1 ? `Dat is gemiddeld ongeveer ${groep(Math.round(4 ** d / (2 * d * d + 2 * d + 1)))} keer werk per vakje.` : 'Nog geen verspilling.'}</p>`;
+      let s = '', vakjes = 0, paden = 0;
+      for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++) {
+        const kan = Math.abs(x) + Math.abs(y) <= d && (d + x + y) % 2 === 0, n = kan ? boven(d, (d + x + y) / 2) * boven(d, (d + x - y) / 2) : 0, px = (x + 6) * 24, py = (y + 6) * 24;
+        if (n) { vakjes++; paden += n; }
+        s += `<rect class="${n ? 'in' : ''}" x="${px + 1}" y="${py + 1}" width="22" height="22" rx="2"${x || y ? '' : ' style="stroke:var(--inkt);stroke-width:2"'}/>${n ? `<text x="${px + 12}" y="${py + 12}" text-anchor="middle" style="font-size:11px;fill:var(--inkt)">${n}</text>` : ''}`;
+      }
+      $('[data-r]', fig).innerHTML = `<svg class="beeld raster" style="max-width:312px" viewBox="0 0 312 312" role="img" aria-label="Rooster met per vakje het aantal paden van ${d} stappen dat er eindigt">${s}</svg>`;
+      $('[data-t]', fig).innerHTML = tabel(['', 'Aantal'], [[`Paden: ${d === 1 ? '4' : d < 4 ? Array(d).fill(4).join(' · ') : `4<sup>${d}</sup>`}`, `<b>${groep(paden)}</b>`], ['Verschillende vakjes', `<b>${groep(vakjes)}</b>`]])
+        + `<p style="margin-top:10px">${d === 1 ? 'Elk pad eindigt op een ander vakje. Er is nog geen dubbel werk.' : `${d % 2 ? 'Op elk vakje naast de start' : 'Op het startvakje'} eindigen ${groep(boven(d, d >> 1) ** 2)} paden. Eén pad per vakje was genoeg.`}</p>`;
     };
-    const r = regelaars(z, [['d', 'd (aantal stappen)', 1, 8, 1, 4]], toon, 0); toon(r.v); z.append(fig);
+    const r = regelaars(z, [['d', 'Aantal stappen', 1, 6, 1, 2]], toon, 0); toon(r.v); z.append(fig);
+    tekst(root, `<p>Met elke stap erbij zijn er <b>4 keer zoveel paden</b>. Het aantal vakjes groeit veel trager. Na 6 stappen zijn er al 4096 paden voor maar 49 vakjes. Bijna al het werk is dan dubbel.</p>`);
     tekst(root, `<h2>Drie oplossingen</h2>
       <ol><li><b>Onthoud alle bereikte toestanden</b>, elk met hun beste pad. Voeg een nieuw pad enkel toe als het een nieuwe toestand bereikt, of een bekende toestand goedkoper. Het boek noemt dit <b>graph search</b>. Het verwijdert alle redundant paths, maar kost veel geheugen.</li>
       <li><b>Controleer niets.</b> Dat mag als je nooit twee keer in dezelfde toestand kan komen, zoals bij het in elkaar zetten van een toestel. Het boek noemt dit <b>tree-like search</b>.</li>
