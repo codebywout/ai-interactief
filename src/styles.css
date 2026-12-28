@@ -372,3 +372,9 @@ table.vol8{width:auto;margin-inline:auto}.vol8 .zelfde8 td{border-top-color:tran
 .som9 p{margin:4px 0;font-variant-numeric:tabular-nums}.code9{margin:8px 0;padding:10px 12px;border-radius:var(--hoek-s);background:var(--vlak);font-size:var(--t-klein);line-height:1.7;overflow-x:auto}
 .gelijk9,.bel9{table-layout:fixed;width:100%}.gelijk9:not(.twee9) :is(td,th):first-child{width:30%}.gelijk9 :is(td,th):last-child{width:22%}.bel9 :is(td,th):first-child{width:56px}.bel9 :is(td,th):last-child{width:72px}.bel9:not(:has(th)) td:first-child{width:80px}.bel9:not(:has(th)) td:last-child{width:auto}
 @media(max-width:480px){.leer.onder9{grid-template-columns:minmax(0,1fr)}.not9 :is(td,th){padding-inline:6px}}
+
+/* Les 10 */
+.gelijk10{table-layout:fixed;width:100%}.stil10 output{visibility:hidden}
+.weg10{fill:none;stroke:var(--veld-sterk);stroke-width:1.5}.weg10.nu{stroke:var(--stam);stroke-width:3.5}.stad10 marker path{fill:var(--veld-sterk)}.stad10 marker.nu path{fill:var(--stam)}.stad10 .naam10{font-size:13px;fill:var(--zacht);paint-order:stroke;stroke:var(--vlak);stroke-width:5px}
+.eps10{display:grid;gap:6px;margin-top:12px}.eps10 p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0;font-size:var(--t-klein)}.eps10 b{width:16px;color:var(--zacht);font-weight:400}.eps10 span{padding:3px 7px;border:1px solid var(--veld);border-radius:var(--hoek-s);background:var(--vlak)}.eps10 .nu{background:var(--merk);border-color:var(--merk);color:var(--wit)}.eps10 i{font-style:normal;color:var(--stam-d);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stip10{fill:var(--stam);opacity:.45}.res10{stroke:var(--veld-sterk);stroke-width:1}.sleutel .stip10b{background:repeating-linear-gradient(90deg,var(--zacht) 0 4px,transparent 4px 8px)}

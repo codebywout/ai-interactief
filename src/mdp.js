@@ -1,4 +1,4 @@
-/* Les 9 · gedeeld: MDP's oplossen en tekenen.
+/* Gedeeld door les 9 en 10: MDP's oplossen en tekenen.
    Een MDP is { S, A(s), P(s, a) → [[s′, kans, reward]], eind: [toestanden zonder acties] }. */
 const som9 = r => r.reduce((x, y) => x + y, 0), k9 = (v, n = 2) => { const t = Math.abs(v).toFixed(n).replace('.', ','); return (v < 0 && /[1-9]/.test(t) ? '−' : '') + t; };
 const groot9 = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
