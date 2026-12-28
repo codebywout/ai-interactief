@@ -54,7 +54,7 @@ deel(3, 7, 'herhaling', 'Geen dubbel werk', {
   },
 });
 
-/* Hier gaat A* met closed mis bij elke h(A) van de schuif die niet consistent is, en nooit bij de andere */
+/* Hier gaat A* met closed mis bij elke gekozen h(A) die niet consistent is, en nooit bij de andere */
 const STAP = { punten: { S: [40, 110], A: [160, 48], B: [160, 180], C: [290, 110], G: [410, 110] }, bogen: { S: 'A10 B10', A: 'C10', B: 'C15', C: 'G30', G: '' }, h: { S: 10, A: 40, B: 10, C: 10, G: 0 } };
 deel(3, 8, 'consistent', 'Consistent heuristics', {
   lead: 'Admissible kijkt naar de hele weg tot het doel. Consistent kijkt naar elke stap apart: de schatting mag niet sneller dalen dan je echt vooruitgaat.',
@@ -67,16 +67,18 @@ deel(3, 8, 'consistent', 'Consistent heuristics', {
       ${kader('Consistent', '<p>Neem een stap van knoop n naar zijn successor n′, met kost c. De schatting h mag <b>hoogstens c dalen</b>:</p><p class="formule">h(n) − h(n′) ≤ c</p><p>h is consistent als dat voor <b>elke</b> stap geldt. In het boek staat dezelfde regel als h(n) ≤ c + h(n′).</p>')}
       <p>Die regel heet ook de <b>triangle inequality</b>: een omweg langs n′ is nooit korter dan rechtstreeks gaan.</p>
       <h2>Zoek de grenzen</h2>
-      <p>Dezelfde A en C staan hieronder in een graaf. Het beste pad is <code>SACG</code>, met kost 50. Schuif h(A) en kijk wanneer A* dat pad vindt. Dit soort vraag komt ook op examens.</p>`);
-    const z = demo(root, 'Welke waarden van h(A) zijn goed?'), u = add(z, '<div class="twee" style="margin-top:12px"><div data-g></div><div data-t></div></div>'), b = add(z, '<div class="bericht" role="status" style="margin-top:12px"></div>'), echt = echteKost(STAP, 'G');
-    const toon = ({ h }) => {
-      const g = { ...STAP, h: { ...STAP.h, A: h } }, stappen = Object.keys(g.punten).flatMap(x => uitgaand(g, x).map(([y, c]) => [x, y, c, g.h[x] <= c + g.h[y]])), cons = stappen.every(s => s[3]), toel = h <= echt.A, p = gevonden(g, { closed: true }), k = kostVan(g, p);
-      $('[data-g]', u).innerHTML = gerichteGraaf(g, { h: g.h, punt: x => x === 'A' ? 'nu' : x === 'G' ? 'doel' : '' });
-      $('[data-t]', u).innerHTML = tabel(['Stap', 'Kost', 'Daling van h', ''], stappen.map(([x, y, c, ok]) => [`${x} → ${y}`, c, `${g.h[x]} − ${g.h[y]} = ${String(g.h[x] - g.h[y]).replace('-', '−')}`, [ok ? 'klopt' : 'klopt niet', ok ? 'ja' : 'nee']]));
-      b.className = `bericht ${cons ? 'goed' : toel ? '' : 'laat'}`;
-      b.innerHTML = `<div>h(A) = ${h} is ${toel ? '<b>admissible</b>' : '<b>niet admissible</b>'}: de echte kost van A naar G is ${echt.A}. h is ${cons ? '<b>consistent</b>' : '<b>niet consistent</b>'}. A* met closed vindt <code>${p}</code>, met kost ${k}${k > echt.S ? `, terwijl ${echt.S} kan` : ': het beste pad'}.</div>`;
-    };
-    const r = regelaars(z, [['h', 'h(A)', 0, 50, 10, 40]], toon, 0); toon(r.v); z.append(u, b);
+      <p>Dezelfde A en C staan hieronder in een graaf. Het beste pad is <code>SACG</code>, met kost 50. Kies een waarde voor h(A), voer A* met closed stap voor stap uit en kijk of het dat pad vindt. Dit soort vraag komt ook op examens.</p>`);
+    const kop = demo(root, 'Voer A* uit voor elke h(A)'), uitleg = add(kop, '<p style="margin-top:10px" aria-live="polite"></p>'), w = wissel(add(root, '<div class="blad"></div>')), over = add(root, '<section class="vak"><h2>Welk pad vindt A* met closed?</h2><div></div></section>').lastElementChild;
+    const echt = echteKost(STAP, 'G'), met = h => ({ ...STAP, h: { ...STAP.h, A: h } }), consistent = g => Object.keys(g.punten).every(x => uitgaand(g, x).every(([y, k]) => g.h[x] - g.h[y] <= k)), ja = (t, v) => [t, v ? 'ja' : 'nee'];
+    const W = [0, 10, 20, 30, 40, 50], uitkomst = W.map(h => { const g = met(h), p = gevonden(g, { closed: true }), k = kostVan(g, p); return [`<b>${h}</b>`, ja(h <= echt.A ? 'ja' : 'nee', h <= echt.A), ja(consistent(g) ? 'ja' : 'nee', consistent(g)), `<code>${p}</code>`, ja(k === echt.S ? `${k}, het kortste` : `${k}, maar ${echt.S} kan`, k === echt.S)]; });
+    const [[, stap]] = uitgaand(STAP, 'A');
+    keuze(kop, 'Waarde van h(A)', W.map(h => [h, `h(A) = ${h}`]), 40, v => {
+      const h = +v, dh = h - STAP.h.C;
+      uitleg.innerHTML = `De stap A → C kost ${stap}. ${dh > 0 ? `h daalt van ${h} naar ${STAP.h.C}, dus met ${dh}` : dh ? `h stijgt van ${h} naar ${STAP.h.C}` : `h blijft ${h}`}: <b class="${dh <= stap ? 'ja' : 'nee'}">${dh <= stap ? 'consistent' : 'niet consistent'}</b>.`;
+      over.innerHTML = tabel(['h(A)', 'Admissible?', 'Consistent?', 'Gevonden pad', 'Kost'], uitkomst, { cls: 'smal', rij: i => W[i] === h ? 'hier' : '' });
+      w.zet(x => zoekVenster(x, met(h), { waarde: 'f', closed: true }));
+    });
+    kop.append(uitleg);
     tekst(root, `<p>De grens ligt bij h(A) = 20. De stap van A naar C kost 10, dus h(A) mag hoogstens 10 meer zijn dan h(C) = 10. Bij 30 en 40 is h nog altijd admissible, maar A* met closed vindt het beste pad niet meer.</p>
       <h2>Wat levert het op?</h2>
       <h3>1. f daalt nooit langs een pad</h3>
@@ -91,5 +93,6 @@ deel(3, 8, 'consistent', 'Consistent heuristics', {
     check(root, 'h(n) = 8, en de stap naar n′ kost 3. Hoe groot moet h(n′) minstens zijn om consistent te blijven?', [
       ['3', 'Dan daalt h met 5, terwijl de stap maar 3 kost.'], ['5', 'De stap kost 3, dus h mag hoogstens 3 dalen: van 8 naar 5.'], ['11', 'Dat mag, want h mag stijgen. Maar lager kan ook nog.'],
     ], 1);
+    return w.stop;
   },
 });
