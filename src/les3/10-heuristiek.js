@@ -17,6 +17,7 @@ deel(3, 1, 'heuristiek', 'Wat is een heuristic?', {
       $('.bericht', z).innerHTML = nu === 'B' ? '<div>Je bent er al: h = 0.</div>' : `<div><b>${STAD[nu]}</b>${kansbalken([['Straight-line distance (h)', ROEMENIE.h[nu] / m, ROEMENIE.h[nu]], ['Over de weg', echt[nu] / m, echt[nu], 'ok']])}</div>`;
     };
     opKnoop($('[data-g]', z), x => { nu = x; teken(); }); teken();
+    const steden = Object.keys(ROEMENIE.punten); Vast.plan({ anker: z, n: steden.length, doe: k => { nu = steden[k]; teken(); }, herstel: () => { nu = 'A'; teken(); } });
     tekst(root, `<p>De weg is nooit korter dan de straight-line distance. Die eigenschap wordt straks heel belangrijk.</p>
       <h2>Waar komt h vandaan?</h2>
       <p>Niet uit het zoekprobleem zelf. De vijf ingrediënten uit les 2 zeggen niets over straight-line distance. Je voegt <b>eigen kennis</b> over het probleem toe, en voor elk soort probleem is dat iets anders.</p>

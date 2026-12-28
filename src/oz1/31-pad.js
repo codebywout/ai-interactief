@@ -60,7 +60,7 @@
         ['Kan niet', [], mis.map(k => `${k.naam}: ${k.mis}`).join(', ') || 'niets'],
         s.klaar ? klaar : ['Frontier', na.map(p => [naam(p) + hh(p), nieuw.includes(p) ? 'nieuw' : '']), nieuw.some(k => k.c.at(-1) === G) ? 'G is erbij, maar nog niet aan de beurt' : '']];
     };
-    return stopSpeler(kop, b.balk, 'vroeg', laat => { st = zoek(gretig, laat); b.meet(st.length, rijen); return st.length; }, i => {
+    return stopSpeler(kop, b.balk, 'vroeg', laat => { st = zoek(gretig, laat); return st.length; }, i => {
       const s = st[i], soort = {}, nrs = {};
       st.slice(0, i + 1).forEach((t, k) => { const c = t.pad.c.at(-1); soort[c] = 'klaar'; if (k) (nrs[c] ??= []).push(k); });
       s.frontier.slice(1).forEach(p => { soort[p.c.at(-1)] = 'wacht'; });

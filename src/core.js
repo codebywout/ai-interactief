@@ -47,6 +47,8 @@ function speler(root, aantal, toon, tempo = 2600) {
   };
   addEventListener('keydown', toets);
   pauze(); zet(0);
+  const uitvoer = $('output', sp);
+  Vast.plan({ anker: sp, n: aantal, doe: toon, herstel: () => { uitvoer.style.minWidth = ''; uitvoer.textContent = `Stap ${aantal} van ${aantal}`; uitvoer.style.minWidth = `${Math.ceil(uitvoer.getBoundingClientRect().width)}px`; zet(i); } });
   const uit = () => { clearInterval(timer); removeEventListener('keydown', toets); };
   uit.naar = n => { pauze(); zet(n); };
   return uit;
@@ -65,14 +67,16 @@ const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 const opToets = (el, kiezer, f) => el.addEventListener('keydown', e => { const g = e.target.closest?.(kiezer); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); f(g); } });
 function keuze(root, label, opties, begin, kies) {
   const el = add(root, `<div class="seg" role="group" aria-label="${label}">${opties.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`);
-  const zet = v => { el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); kies(v); };
+  let nu = begin;
+  const zet = v => { nu = v; el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); kies(v); };
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) zet(b.dataset.v); });
   zet(begin);
+  Vast.plan({ anker: el, keuze: true, n: opties.length, doe: k => kies(String(opties[k][0])), herstel: () => kies(nu) });
 }
 /* Speler met keuze tussen early en late stopping, in de kaart kop. opgave: 'vroeg' of 'laat', de keuze van de opgave.
    maak(laat) berekent de stappen en geeft hun aantal, toon(i) tekent stap i. Geeft een stopfunctie terug. */
 function stopSpeler(kop, balk, opgave, maak, toon, tempo, merk = ' (opgave)') {
-  const rij = add(kop, '<div class="rij"></div>'), vak = add(rij, '<div></div>'), tekst = add(rij, '<span class="zacht" aria-live="polite"></span>');
+  const rij = add(kop, '<div class="rij"></div>'), vak = add(rij, '<div></div>'), tekst = add(rij, '<span class="zacht" style="flex-basis:100%" aria-live="polite"></span>');
   const opties = [['vroeg', 'Early stopping'], ['laat', 'Late stopping']].map(([v, t]) => [v, t + (v === opgave ? merk : '')]);
   let nu = 0, vorige, stop;
   keuze(vak, 'Wanneer stoppen', opties, opgave, v => {
@@ -116,6 +120,8 @@ const App = {
     menu.querySelector('details[open]')?.scrollIntoView({ block: 'nearest' });
     const app = $('#app');
     app.innerHTML = '<div class="blad"></div>'; app.scrollTop = 0;
+    Vast.nieuw();
     this.opruimen = tab.bouw(app.firstElementChild);
+    Vast.nu();
   },
 };

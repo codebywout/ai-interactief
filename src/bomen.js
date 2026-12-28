@@ -45,7 +45,7 @@ function boomSvg(p, knopen, { hk = 38, schaal = 1, min = 0, aria = 'Search tree'
     if (o !== null) { const x0 = p.plek[o].x, y0 = Y(o) + hk / 2, y1 = y - hk / 2, m = (y0 + y1) / 2, s = `<path class="lijn ${n.lijn || ''}" d="M${x0} ${y0}C${x0} ${m} ${x} ${m} ${x} ${y1}"/>`; if (n.lijn === 'pad') dik += s; else l += s; }
     k += `<g class="${n.cls}" ${n.attr || ''} transform="translate(${x},${y})"><rect x="${-p.b / 2}" y="${-hk / 2}" width="${p.b}" height="${hk}" rx="4"/>${n.tekst.length > 1 ? `<text class="nr groot" y="-7">${n.tekst[0]}</text><text class="klein" y="9">${n.tekst[1]}</text>` : `<text class="nr">${n.tekst[0]}</text>`}${n.cls.includes('weg') ? `<path class="kruis" d="M${-p.b / 2} ${-hk / 2}L${p.b / 2} ${hk / 2}M${p.b / 2} ${-hk / 2}L${-p.b / 2} ${hk / 2}"/>` : ''}</g>`;
   }
-  return `<div class="schuif"><svg class="boom" style="max-width:${(p.breed + marge) * schaal}px;min-width:${min}px" viewBox="${-marge} 0 ${p.breed + marge} ${diep * p.rij + hk + 4}" role="img" aria-label="${aria}">${l}${dik}${k}${rijen.map((r, i) => `<text class="rijnaam" x="${-marge}" y="${i * p.rij + hk / 2 + 2}">${r}</text>`).join('')}</svg></div>`;
+  return `<div class="schuif"><svg class="boom" style="max-width:${(p.breed + marge) * schaal}px;--min:${min}px" viewBox="${-marge} 0 ${p.breed + marge} ${diep * p.rij + hk + 4}" role="img" aria-label="${aria}">${l}${dik}${k}${rijen.map((r, i) => `<text class="rijnaam" x="${-marge}" y="${i * p.rij + hk / 2 + 2}">${r}</text>`).join('')}</svg></div>`;
 }
 /* Vervangt de boom, behoudt de schuifpositie en houdt de huidige knoop in beeld. */
 function toonBoom(vak, html) {

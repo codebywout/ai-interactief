@@ -13,40 +13,31 @@ const vak = (root, titel, html) => add(root, `<section class="vak">${titel ? `<h
 function stapblad(root, st, { fig, breed = '', min = 100, tempo = 3400 } = {}) {
   const balk = add(root, '<div></div>'), z = add(root, `<div class="zoek ${breed}"><section class="vak" data-fig></section><section class="vak stapkaart"><div class="bericht" style="min-height:${min}px" aria-live="polite"></div><div data-rest></div></section></div>`);
   const b = $('.bericht', z), f = $('[data-fig]', z), r = $('[data-rest]', z);
-  /* Hou plaats vrij voor de langste stap, zodat niets verspringt. Onder elkaar enkel voor de tekst. */
-  const meet = () => {
-    const naast = matchMedia('(min-width:1081px)').matches, h = [0, 0, 0];
-    [b, f, r].forEach(x => { x.style.minHeight = ''; }); r.hidden = false;
-    const was = [b.innerHTML, f.innerHTML, r.innerHTML];
-    for (const [i, s] of st.entries()) { b.innerHTML = `<div>${s.t}</div>`; f.innerHTML = s.fig ?? fig(i, s); r.innerHTML = s.rest || ''; [b, f, r].forEach((x, k) => { h[k] = Math.max(h[k], x.offsetHeight); }); }
-    [b, f, r].forEach((x, k) => { x.innerHTML = was[k]; });
-    b.style.minHeight = `${Math.max(h[0], Math.min(min, 72))}px`; if (naast) { f.style.minHeight = `${h[1]}px`; r.style.minHeight = `${h[2]}px`; }
-    r.hidden = !r.innerHTML;
-  };
-  meet();
+  r.hidden = !st.some(s => s.rest);
   const stop = speler(balk, st.length, i => {
     const s = st[i];
     b.className = `bericht ${s.soort || ''}`; b.innerHTML = `<div>${s.t}</div>`;
-    toonBoom(f, s.fig ?? fig(i, s)); r.innerHTML = s.rest || ''; r.hidden = !s.rest;
+    toonBoom(f, s.fig ?? fig(i, s)); r.innerHTML = s.rest || '';
   }, tempo);
   z.addEventListener('click', e => { const g = e.target.closest('[data-stap]'); if (g) stop.naar(+g.dataset.stap); });
   opToets(z, '[data-stap]', g => { const n = g.dataset.stap; stop.naar(+n); $(`[data-stap="${n}"]`, z)?.focus({ preventScroll: true }); });
-  let breedte = innerWidth;
-  const her = () => { if (innerWidth !== breedte) { breedte = innerWidth; meet(); } };
-  addEventListener('resize', her);
-  return () => { stop(); removeEventListener('resize', her); };
+  return stop;
 }
 /* Vragen met een uitklapbaar antwoord */
 const vragen = (root, titel, lijst, intro = '') => vak(root, titel, `${intro ? `<p>${intro}</p>` : ''}${lijst.map(([v, a]) => `<details><summary>${v}</summary><p>${a}</p></details>`).join('')}`);
 
 /* Kaart met keuzeknoppen en meteen feedback. items: [{ v, opties: [[tekst, uitleg]], juist }] */
 function quiz(root, titel, items, intro = '') {
-  const el = vak(root, '', `${spelkop(titel, `<span class="zacht" data-score${items.length < 2 ? ' hidden' : ''}>0 van ${items.length} juist</span>`)}${intro ? `<p>${intro}</p>` : ''}${items.map((q, i) => `<div class="vraagje" data-q="${i}"><p><b>${q.v}</b></p><div class="rij">${q.opties.map((o, j) => `<button type="button" data-j="${j}">${o[0]}</button>`).join('')}</div><div class="bericht" role="status" hidden></div></div>`).join('')}`);
+  const el = vak(root, '', `${spelkop(titel, `<span class="zacht" data-score${items.length < 2 ? ' hidden' : ''}>0 van ${items.length} juist</span>`)}${intro ? `<p>${intro}</p>` : ''}${items.map((q, i) => `<div class="vraagje" data-q="${i}"><p><b>${q.v}</b></p><div class="rij">${q.opties.map((o, j) => `<button type="button" data-j="${j}">${o[0]}</button>`).join('')}</div><div class="bericht onzicht" role="status"></div></div>`).join('')}`);
+  const antwoord = (q, j) => `<div><b>${j === q.juist ? 'Juist.' : 'Niet juist.'}</b> ${q.opties[j][1] || q.uitleg || ''}</div>`;
+  const meldingen = [...el.querySelectorAll('.vraagje .bericht')], was = () => meldingen.map(b => b.innerHTML);
+  let stand;
+  Vast.plan({ anker: el, n: Math.max(...items.map(q => q.opties.length)), doe: k => { stand ??= was(); items.forEach((q, i) => { meldingen[i].innerHTML = antwoord(q, Math.min(k, q.opties.length - 1)); }); }, herstel: () => { stand.forEach((t, i) => { meldingen[i].innerHTML = t; }); stand = null; } });
   el.addEventListener('click', e => {
     const k = e.target.closest('[data-j]'); if (!k) return;
     const w = k.closest('[data-q]'), q = items[w.dataset.q], j = +k.dataset.j, ok = j === q.juist, b = $('.bericht', w);
     w.querySelectorAll('[data-j]').forEach(x => { x.className = x === k ? (ok ? 'juist' : 'fout') : ''; });
-    b.hidden = false; b.className = `bericht ${ok ? 'goed' : 'laat'}`; b.innerHTML = `<div><b>${ok ? 'Juist.' : 'Niet juist.'}</b> ${q.opties[j][1] || q.uitleg || ''}</div>`;
+    b.className = `bericht ${ok ? 'goed' : 'laat'}`; b.innerHTML = antwoord(q, j);
     $('[data-score]', el).textContent = `${el.querySelectorAll('.juist').length} van ${items.length} juist`;
   });
   return el;
@@ -56,6 +47,11 @@ function regelaars(root, defs, toon, n = 2) {
   const v = {}, el = add(root, `<div class="regelaars ruim">${defs.map(([k, l, a, b, s, w]) => { v[k] = w; return `<label for="r-${k}">${l}</label><input id="r-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${w}" data-k="${k}"><output>${duizend(komma(w, n))}</output>`; }).join('')}</div>`);
   const vers = () => el.querySelectorAll('input').forEach(x => { x.nextElementSibling.textContent = duizend(komma(v[x.dataset.k], n)); });
   el.addEventListener('input', e => { v[e.target.dataset.k] = +e.target.value; vers(); toon(v); });
+  /* Meet elke schuif apart, en laagste, midden en hoogste samen */
+  const standen = defs.flatMap(([k, , a, b, s]) => { const n = Math.min(24, Math.round((b - a) / s)); return Array.from({ length: n + 1 }, (_, i) => ({ [k]: a + Math.round((b - a) * i / n / s) * s })); });
+  if (defs.length > 1) for (let i = 0; i < 3 ** Math.min(defs.length, 3); i++) standen.push(Object.fromEntries(defs.slice(0, 3).map(([k, , a, b, s], j) => [k, a + Math.round((b - a) * (Math.floor(i / 3 ** j) % 3) / 2 / s) * s])));
+  let eigen;
+  Vast.plan({ anker: el, n: standen.length, doe: i => { eigen ??= { ...v }; Object.assign(v, eigen, standen[i]); toon(v); }, herstel: () => { Object.assign(v, eigen); eigen = null; toon(v); } });
   return { v, el, zet(w) { Object.assign(v, w); el.querySelectorAll('input').forEach(x => { x.value = v[x.dataset.k]; }); vers(); toon(v); } };
 }
 /* Knoppen met vaste waarden voor schuifregelaars; de knop die overeenkomt, licht op. lijst: [[tekst, { sleutel: waarde }]] */
@@ -88,7 +84,7 @@ function netSvg(net, o = {}) {
     l += `<path class="boog ${q}" d="M${ax + ux * rand(a)} ${ay + uy * rand(a)}L${px - ux * 7} ${py - uy * 7}"/><path class="pijl ${q}" d="M${px} ${py}L${px - ux * 10 - uy * 5} ${py - uy * 10 + ux * 5}L${px - ux * 10 + uy * 5} ${py - uy * 10 - ux * 5}Z"/>`;
   }
   for (const x in P) k += `<g class="punt ${o.punt?.(x) || ''}${o.klik ? ' klik' : ''}" ${o.klik ? `role="button" tabindex="0" data-x="${x}" aria-label="${naam(x)}"` : ''} transform="translate(${P[x]})"><rect x="${-hw(x)}" y="${-H}" width="${2 * hw(x)}" height="${2 * H}" rx="${H}"/><text>${naam(x)}</text></g>`;
-  return `<div class="schuif"><svg class="beeld net" style="max-width:${b * (o.schaal || 1.15)}px;min-width:${Math.min(b, o.min || 300)}px" viewBox="${x0} ${y0} ${b} ${h}" role="img" aria-label="${o.aria || 'Bayesiaans netwerk'}">${l}${k}</svg></div>`;
+  return `<div class="schuif"><svg class="beeld net" style="max-width:${b * (o.schaal || 1.15)}px;--min:${Math.min(b, o.min || 300)}px" viewBox="${x0} ${y0} ${b} ${h}" role="img" aria-label="${o.aria || 'Bayesiaans netwerk'}">${l}${k}</svg></div>`;
 }
 /* Klik en toetsenbord op knopen met data-x */
 const opKnoop = (el, f) => { el.addEventListener('click', e => { const g = e.target.closest('[data-x]'); if (g) { f(g.dataset.x); $(`[data-x="${g.dataset.x}"]`, el)?.focus({ preventScroll: true }); } }); el.addEventListener('keydown', e => { const g = e.target.closest?.('[data-x]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); f(g.dataset.x); $(`[data-x="${g.dataset.x}"]`, el)?.focus(); } }); };

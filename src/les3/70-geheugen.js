@@ -55,7 +55,6 @@
         if (s.klaar) return [grens, ['Nu', [blok(s.x, 'doel')], `het doel: stop, met kost ${s.grens}`]];
         return [grens, ['Nu', [blok(s.x, 'nu')]], ['Mag', s.ja.map(y => blok(y)), s.ja.length ? 'f ≤ grens' : 'niets'], ['Te duur', s.nee.map(y => blok(y, 'weg')), s.nee.length ? '' : 'niets'], ['Volgende grens', [], `${s.nieuw === Infinity ? 'nog niet gekend' : `<b>${s.nieuw}</b>, de kleinste f die te duur was`}${s.einde ? '. De ronde is klaar' : ''}`]];
       };
-      b.meet(st.length, rijen);
       const stop = speler(b.balk, st.length, i => {
         const s = st[i], kn = new Map(['S', 'A', 'B', 'C', 'D', 'G', 'E', 'F'].filter(x => s.gezien[x]).map(x => [x, { cls: x === s.x ? (s.klaar ? 'doel' : 'nu') : s.gezien[x] === 'streep' ? 'weg' : s.gezien[x], tekst: [x, BOOM[x][0]], lijn: s.gezien[x] === 'streep' ? 'stippel' : '' }]));
         toonBoom(b.beeld('boom'), boomSvg(pl, kn, { schaal: 1.2 })); b.zet(rijen(i));

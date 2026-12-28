@@ -21,6 +21,9 @@
     opKnoop($('[data-g]', z), x => { if (V.includes(x) && !o.includes(x)) { o.push(x); teken(); } });
     vragen(root, 'Waarom is de volgorde belangrijk?', [['Waarom is beginnen met A een goede keuze?', 'A zit in vijf factoren, maar daarin staan samen maar vier variabelen: A, B, C en D. Er blijft een factor over B, C en D over: grootte 3. En die drie staan toch al samen in P(F|B,C,D).'], ['En beginnen met B?', 'B zit in P(B|A) en in P(F|B,C,D). Samen zijn dat vijf variabelen, dus er blijft een factor met grootte 4 over. Dat doet de modeloplossing.'], ['Hoe slecht kan het worden?', `Van de 120 volgordes geeft de beste een grootste factor van ${best} en de slechtste een van ${slechtst} variabelen.`]]);
     teken();
+    /* Plaats voor de grootste stand van enkele volgordes */
+    const reeksen = ['BCFDA', 'ABCDF', 'FDCBA', 'DFABC'].flatMap(r => [1, 2, 3, 4, 5].map(n => [...r.slice(0, n)])); let was;
+    Vast.plan({ anker: z, n: reeksen.length, doe: k => { was ??= o; o = reeksen[k]; teken(); }, herstel: () => { o = was; was = null; teken(); } });
   }
   registerOpgave({ id: 'oz7-eliminatie', zitting: 7, nr: '1', titel: 'Variable elimination', tabs: [{ id: 'volgorde', titel: 'Kies de volgorde', bouw }] });
 })();

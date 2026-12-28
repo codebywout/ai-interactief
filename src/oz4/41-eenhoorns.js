@@ -31,11 +31,11 @@
       const s = st[i], n = 6 + i, eind = i === 3, lit = k => k < n;
       $('.bericht', z).className = `bericht${eind ? ' goed' : ''}`; $('.bericht', z).innerHTML = `<div>${s.t}</div>`;
       $('.afleiding', z).innerHTML = cl.slice(0, n).map((c, k) => `<li class="${i && k === n - 1 ? 'nu' : k === s.i || k === s.j ? 'bron' : ''}"><code>${toon(c, k === s.i || k === s.j ? s.u : '')}</code></li>`).join('');
-      $('[data-b]', z).innerHTML = `<div class="schuif"><svg class="beeld" style="max-width:580px;min-width:440px" viewBox="0 0 560 300" role="img" aria-label="Bewijs met resolutie">${L.filter(([a, b]) => lit(b)).map(([a, b]) => `<path class="boog${b === n - 1 ? ' dik' : ''}" d="M${P[a][0]} ${P[a][1] + 17}L${P[b][0]} ${P[b][1] - 17}"/>`).join('')}${Object.keys(P).filter(k => lit(+k)).map(k => `<g class="punt ${i && +k === n - 1 ? (eind ? 'doel' : 'nu') : +k === s.i || +k === s.j ? 'op' : ''}" transform="translate(${P[k]})"><rect x="-100" y="-17" width="200" height="34" rx="4"/><text style="font-size:12.5px">${+k + 1}. ${toon(cl[k])}</text></g>`).join('')}</svg></div>`;
+      $('[data-b]', z).innerHTML = `<div class="schuif"><svg class="beeld" style="max-width:580px;--min:440px" viewBox="0 0 560 300" role="img" aria-label="Bewijs met resolutie">${L.filter(([a, b]) => lit(b)).map(([a, b]) => `<path class="boog${b === n - 1 ? ' dik' : ''}" d="M${P[a][0]} ${P[a][1] + 17}L${P[b][0]} ${P[b][1] - 17}"/>`).join('')}${Object.keys(P).filter(k => lit(+k)).map(k => `<g class="punt ${i && +k === n - 1 ? (eind ? 'doel' : 'nu') : +k === s.i || +k === s.j ? 'op' : ''}" transform="translate(${P[k]})"><rect x="-100" y="-17" width="200" height="34" rx="4"/><text style="font-size:12.5px">${+k + 1}. ${toon(cl[k])}</text></g>`).join('')}</svg></div>`;
     }, 3500);
   }
   function zelf(root) {
-    const t = add(root, `<section class="vak spel">${spelkop('Zoek zelf een bewijs')}<p style="margin:0">Pas resolution toe op twee zinnen. Doel: <code>magisch ← sterfelijk</code>.</p><div class="keuzes lijn"></div><div class="bericht" role="status"></div>${spelvoet({ los: false })}</section>`);
+    const t = add(root, `<section class="vak spel">${spelkop('Zoek zelf een bewijs')}<p style="margin:0">Pas resolution toe op twee zinnen. Doel: <code>magisch ← sterfelijk</code>.</p><div class="bericht" role="status"></div>${spelvoet({ los: false })}<div class="keuzes lijn"></div></section>`);
     let cl = [...C], een = null;
     const klaar = c => zelfde(c, DOEL) || zelfde(c, [['magisch'], []]);
     /* woorden die links in de ene en rechts in de andere zin staan */

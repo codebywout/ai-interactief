@@ -30,8 +30,6 @@ function zoekblad(root, beelden, { vorm = 'rij', max } = {}) {
   const balk = add(root, '<div></div>'), el = add(root, `<section class="vak zoekblad ${vorm}"><div data-kop></div><dl class="stand bogen" aria-live="polite"></dl><div class="beelden">${Object.entries(beelden).map(([k, t]) => `<div>${t ? `<h3 class="kopje">${t}</h3>` : ''}<div data-beeld="${k}"></div></div>`).join('')}</div></section>`), dl = $('.stand', el);
   return {
     balk, el, kop: $('[data-kop]', el), beeld: k => $(`[data-beeld="${k}"]`, el), zet: rijen => { dl.innerHTML = standHtml(rijen, max); },
-    /* Hou de regels even hoog bij elke stap, zodat de figuur niet verspringt */
-    meet(n, rijen) { dl.style.minHeight = ''; let h = 0; for (let i = 0; i < n; i++) { dl.innerHTML = standHtml(rijen(i), max); h = Math.max(h, dl.offsetHeight); } dl.style.minHeight = `${h}px`; },
   };
 }
 
@@ -84,7 +82,7 @@ function kaartSvg(g, { punt = () => '', pad = '', bij = () => '', klik } = {}) {
   const P = g.punten, b = Math.max(...Object.values(P).map(p => p[0])) + 56, h = Math.max(...Object.values(P).map(p => p[1])) + 40, x0 = -46, dik = opPad(pad);
   const l = randen(g).map(([x, y, c]) => `<line class="rand ${dik(x + y)}" x1="${P[x][0]}" y1="${P[x][1]}" x2="${P[y][0]}" y2="${P[y][1]}"/><text class="gewicht" x="${(P[x][0] + P[y][0]) / 2}" y="${(P[x][1] + P[y][1]) / 2}">${c}</text>`).join('');
   const k = Object.keys(P).map(x => `<g class="punt stad ${punt(x)}${klik ? ' klik' : ''}" ${klik ? `role="button" tabindex="0" data-x="${x}" aria-label="${STAD[x]}"` : ''} transform="translate(${P[x]})"><circle class="raak" r="24"/><circle r="9"/><text class="stadnaam" x="${g.naam[x][0]}" y="${g.naam[x][1]}" style="text-anchor:${g.naam[x][2]}">${STAD[x]}${bij(x) !== '' ? ` <tspan>${bij(x)}</tspan>` : ''}</text></g>`).join('');
-  return `<div class="schuif"><svg class="beeld gewogen wegen" style="max-width:${(b - x0) * 1.15}px;min-width:${Math.round((b - x0) * .74)}px" viewBox="${x0} 0 ${b - x0} ${h}" role="${klik ? 'group' : 'img'}" aria-label="Wegenkaart met afstanden in mijl">${l}${k}</svg></div>`;
+  return `<div class="schuif"><svg class="beeld gewogen wegen" style="max-width:${(b - x0) * 1.15}px;--min:${Math.round((b - x0) * .74)}px" viewBox="${x0} 0 ${b - x0} ${h}" role="${klik ? 'group' : 'img'}" aria-label="Wegenkaart met afstanden in mijl">${l}${k}</svg></div>`;
 }
 const groep = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
 const som = (b, d) => Array.from({ length: d + 1 }, (_, i) => b ** i).reduce((x, y) => x + y);

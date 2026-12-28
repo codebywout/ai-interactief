@@ -27,6 +27,7 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 | Pad | Inhoud |
 |---|---|
 | `src/core.js` | lijst van oefenzittingen, menu, tabbladen, navigatie, stappenbediening (`speler`) en keuzeknoppen (`keuze`) |
+| `src/vast.js` | houdt blokken even hoog bij elke stap, schuif of keuze, zodat niets verspringt (`Vast.plan`, `Vast.schuif`) |
 | `src/les.js` | bouwstenen van het handboek: `deel` (één pagina van een les), `tekst`, `kader`, `demo` en `check` |
 | `src/zoeken.js` | gedeeld door de lessen over zoeken: gerichte grafen, de kaart van Roemenië en de 8-puzzel |
 | `src/logica.js` | gedeeld door les 5 en oefenzitting 4: formules lezen, uitrekenen en in een truth table zetten |

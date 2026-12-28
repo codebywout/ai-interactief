@@ -41,7 +41,6 @@ function zoekDemo(root, soort) {
       klaar || ['Frontier', s.na.map(p => blok(p, s.kids.includes(p) ? 'nieuw' : '')), s.einde ? `leeg: begin opnieuw met grens ${s.grens + 1}` : !s.na.length ? 'leeg' : laat && s.kids.some(p => p.at(-1) === 'G') ? 'G is erbij, maar nog niet aan de beurt' : '']];
   };
   if (soort === 'id') b.kop.innerHTML = `<div class="rij"><span class="zacht">Grens</span><div class="seg" role="group" aria-label="Spring naar een grens">${[...new Set(st.map(s => s.grens))].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}</div></div>`;
-  b.meet(st.length, rijen);
   const stop = speler(b.balk, st.length, i => {
     const s = st[i], kn = new Map(), actief = s.klaar || s.pad;
     const zet = (p, cls) => kn.set(p, { cls, tekst: ucs ? [p.at(-1), padKost(g, p)] : [p.at(-1)], lijn: actief.startsWith(p) ? 'pad' : '' });

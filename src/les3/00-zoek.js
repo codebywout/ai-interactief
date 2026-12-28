@@ -52,7 +52,6 @@ function zoekVenster(root, g, o = {}) {
       ...(s.weg.length ? [['Weg', s.weg.map(p => blok(p, 'weg')), 'er is een goedkopere weg']] : []),
       ['Frontier', s.na.map(p => blok(p, s.kids.includes(p) ? 'nieuw' : '')), !s.na.length ? 'leeg' : s.kids.some(p => p.at(-1) === doel) ? 'het doel is erbij, maar nog niet aan de beurt' : '']];
   };
-  b.meet(st.length, rijen);
   return speler(b.balk, st.length, i => {
     const s = st[i], nu = s.klaar || s.pad, kn = new Map();
     const zet = (p, cls) => kn.set(p, { cls, tekst: [naamVan(g, p.at(-1)), knoopTekst(g, p, waarde)], lijn: nu.startsWith(p) ? 'pad' : '' });

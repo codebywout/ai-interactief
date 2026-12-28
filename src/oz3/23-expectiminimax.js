@@ -45,7 +45,7 @@
       $('.bericht', t).className = `bericht ${g < 0 ? 'goed' : 'laat'}`;
       $('.bericht', t).innerHTML = `<div>C = 4,7 + 0,3 · ${y < 0 ? `(${n(y)})` : n(y)} = <b>${n(c)}</b>. ${g < 0 ? 'Dat is kleiner dan 5,9: A kiest <b>D</b>.' : g > 0 ? 'Dat is groter dan 5,9: A kiest <b>C</b>.' : 'Dat is gelijk aan D: de keuze is <b>niet ondubbelzinnig</b>.'}</div>`;
     };
-    t.addEventListener('input', teken); teken();
+    t.addEventListener('input', teken); teken(); Vast.schuif($('#ywaarde', t), teken);
   }
   registerOpgave({ id: 'oz3-expectiminimax', zitting: 3, nr: '2.3', titel: 'Expectiminimax', tabs: [{ id: 'opgave', titel: 'Opgave', bouw: opgave }, { id: 'uitwerking', titel: 'Uitwerking', bouw: uitwerking }, { id: 'probeer', titel: 'Probeer Y', bouw: probeer }] });
 })();

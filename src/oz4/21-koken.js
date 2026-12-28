@@ -13,7 +13,7 @@
   /* cls(naam) kleurt een vak, r is de regel die nu gebruikt wordt */
   function net(cls, r) {
     const lijnen = R.flatMap(q => q[1].map(l => { const [a, b] = P[l], [c, d] = P[q[0]], zij = q[0] === 'ontbijt'; return { dik: q === r, s: zij ? `M${a} ${b + 15}V${d}H${c + (a < c ? -52 : 52)}` : `M${a} ${b + 15}L${c} ${d - 15}` }; })).sort((x, y) => x.dik - y.dik);
-    return `<div class="schuif"><svg class="beeld" style="max-width:580px;min-width:440px" viewBox="0 0 560 312" role="img" aria-label="Welke ingrediënten en gerechten waarvoor nodig zijn">${lijnen.map(l => `<path class="boog${l.dik ? ' dik' : ''}" d="${l.s}"/>`).join('')}${Object.entries(P).map(([n, [x, y]]) => `<g class="punt ${cls(n)}" transform="translate(${x},${y})"><rect x="-50" y="-15" width="100" height="30" rx="4"/><text>${n}</text></g>`).join('')}</svg></div>`;
+    return `<div class="schuif"><svg class="beeld" style="max-width:580px;--min:440px" viewBox="0 0 560 312" role="img" aria-label="Welke ingrediënten en gerechten waarvoor nodig zijn">${lijnen.map(l => `<path class="boog${l.dik ? ' dik' : ''}" d="${l.s}"/>`).join('')}${Object.entries(P).map(([n, [x, y]]) => `<g class="punt ${cls(n)}" transform="translate(${x},${y})"><rect x="-50" y="-15" width="100" height="30" rx="4"/><text>${n}</text></g>`).join('')}</svg></div>`;
   }
   const regels = r => `<ul class="regels">${R.map(q => `<li class="${q === r ? 'nu' : ''}">${regel(q)}</li>`).join('')}</ul>`;
 

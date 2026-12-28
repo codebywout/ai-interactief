@@ -12,7 +12,7 @@
     const teken = (t, soort = '') => {
       const klaar = n === LIJN.length;
       el.querySelectorAll('[data-i]').forEach(b => { b.disabled = +b.dataset.i < n; });
-      LIJN.forEach(([j, x], i) => { $(`[data-j="${i}"]`, el).textContent = i < n ? j : '?'; $(`[data-t="${i}"]`, el).textContent = i < n ? x : ''; });
+      LIJN.forEach(([j, x], i) => { $(`[data-j="${i}"]`, el).textContent = i < n ? j : '?'; const t = $(`[data-t="${i}"]`, el); t.textContent = x; t.className = i < n ? '' : 'onzicht'; });
       $('[data-terug]', el).disabled = $('[data-opnieuw]', el).disabled = !n; $('[data-los]', el).disabled = klaar; losKnop(el);
       meld(el, klaar ? 'goed' : soort, klaar ? 'De tijdlijn is volledig.' : t || (n ? 'Wat komt daarna?' : 'Klik op de vroegste gebeurtenis.'), '', `${n} van ${LIJN.length}`);
     };

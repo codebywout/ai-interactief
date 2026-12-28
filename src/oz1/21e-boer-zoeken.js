@@ -56,7 +56,7 @@ function bouwZoeken(soort) {
         s.klaar ? klaar : ['Frontier', (dfs ? [...nieuw, ...rest] : [...rest, ...nieuw]).map(p => blok(p, nieuw.includes(p) ? 'nieuw' : '')), !(rest.length + nieuw.length) ? 'leeg' : nieuw.some(p => p.at(-1) === DOEL) ? 'het doel is erbij, maar nog niet aan de beurt' : '']];
     };
     const stop = stopSpeler(kop, b.balk, dfs ? 'laat' : 'vroeg', l => {
-      laat = l; stappen = zoek(soort, laat); plan = boomPlan(stappen); b.meet(stappen.length, rijen);
+      laat = l; stappen = zoek(soort, laat); plan = boomPlan(stappen);
       return stappen.length;
     }, i => { const s = stappen[i]; b.beeld('boom').innerHTML = boom(plan, stappen, i); b.zet(rijen(i)); r.zet(LINKS[(s.klaar || s.pad).at(-1)]); });
     return () => { stop(); r.stop(); };

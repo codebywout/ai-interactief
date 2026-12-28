@@ -43,7 +43,6 @@
       return [grens, ['Nu', [blok(s.p, 'nu')]], ['Mag', ja.map(k => blok(k.p)), ja.length ? 'f ≤ grens' : 'niets'], ['Te duur', nee.map(k => blok(k.p, 'weg')), nee.length ? '' : 'niets'],
         ['f-nieuw', [], `<b>${oneindig(s.nieuw)}</b>${s.laatste ? '. De ronde is klaar: dit wordt de volgende grens' : ''}`]];
     };
-    b.meet(st.length, rijen);
     return speler(b.balk, st.length, i => {
       const s = st[i], kn = new Map([['S', { cls: 'klaar' }]]), klaar = s.it.klaar === s.p;
       s.it.stappen.slice(0, s.k + 1).forEach(t => { kn.get(t.p).cls = 'klaar'; t.kids.forEach(k => kn.set(k.p, { cls: k.ok ? 'wacht' : 'weg', lijn: k.ok ? '' : 'stippel' })); });
@@ -69,7 +68,7 @@
       $('.bericht', t).innerHTML = `<div>${its.length} rondes en ${tot} uitgewerkte paden. Gevonden: <code>${pad}</code> met kost ${twee(k)}${duurder ? `. Dat is ${twee(k - opt)} meer dan het optimale <code>${best}</code> (${twee(opt)}), en niet meer dan δ = ${twee(d)}.` : ', het optimale pad.'}</div>`;
       $('[data-t]', t).innerHTML = `<table class="smal"><tr><th scope="col">Ronde</th><th scope="col">Grens</th><th scope="col">Uitgewerkte paden</th></tr>${its.map((it, n) => `<tr><td>${n + 1}</td><td>${twee(it.grens)}</td><td>${it.stappen.length}</td></tr>`).join('')}</table>`;
     };
-    t.addEventListener('input', teken); teken();
+    t.addEventListener('input', teken); teken(); Vast.schuif($('#delta', t), teken);
   }
   registerOpgave({ id: 'oz2-ida-ster', zitting: 2, nr: '1.2', titel: 'IDA*', tabs: [{ id: 'zoeken', titel: 'IDA* stap voor stap', bouw }, { id: 'reeel', titel: 'Reële kosten', bouw: reeel }] });
 })();

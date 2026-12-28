@@ -30,10 +30,11 @@
   function gewicht(root) {
     vak(root, 'Gewogen tellen', '<p>Elke letter heeft een kans om waar te zijn. Het gewicht van een model is het product van de kansen van zijn letters. De som van alle gewichten is <b>de kans dat de formule waar is</b> (weighted model counting, WMC).</p><p>Neem de drie takken die op modellen eindigen. Een vrije letter doet niet mee, want haar twee kansen tellen op tot 1.</p>');
     const k = vak(root, 'Kies de kansen', '<div class="rij" style="margin-bottom:10px"><button type="button" data-p="1,.8,.5,.1">Waarden van de opgave</button><button type="button" data-p=".5,.5,.5,.5">Alles 0,5 (vraag 3)</button></div>');
-    const uit = add(root, '<section class="vak"></section>');
+    const uit = add(root, '<section class="vak"><h2></h2><div></div></section>');
     const toonW = v => {
       const w = L.blad.map(b => b.pad.map(([x, j]) => j ? v[x] : 1 - v[x])), g = w.map(q => q.reduce((a, b) => a * b, 1)), som = g.reduce((a, b) => a + b, 0), half = V.every(x => v[x] === .5);
-      uit.innerHTML = `<h2>De kans dat de formule waar is: ${komma(som, 4)}</h2>${tabel(['Tak', 'Modellen', 'Gewicht'], [...L.blad.map((b, i) => [b.pad.map(([x, j]) => `${x} = ${j}`).join(', '), 2 ** b.vrij.length, `<code>${w[i].map(q => komma(q)).join(' · ')} = ${komma(g[i], 4)}</code>`]), ['<b>Samen</b>', `<b>${L.blad.reduce((a, b) => a + 2 ** b.vrij.length, 0)}</b>`, `<b><code>${komma(som, 4)}</code></b>`]])}${half ? '<p style="margin-top:8px">Alle 16 keuzes zijn nu even waarschijnlijk: elk 1/16. Er zijn 11 modellen, dus de kans is <b>11/16</b>.</p>' : v.A === 1 ? '<p style="margin-top:8px">A is zeker waar. De tak A = 0 weegt dus niets, ook al zitten er 8 modellen in.</p>' : ''}`;
+      uit.firstElementChild.innerHTML = `De kans dat de formule waar is: ${komma(som, 4)}`;
+      uit.lastElementChild.innerHTML = `${tabel(['Tak', 'Modellen', 'Gewicht'], [...L.blad.map((b, i) => [b.pad.map(([x, j]) => `${x} = ${j}`).join(', '), 2 ** b.vrij.length, `<code>${w[i].map(q => komma(q)).join(' · ')} = ${komma(g[i], 4)}</code>`]), ['<b>Samen</b>', `<b>${L.blad.reduce((a, b) => a + 2 ** b.vrij.length, 0)}</b>`, `<b><code>${komma(som, 4)}</code></b>`]])}${half ? '<p style="margin-top:8px">Alle 16 keuzes zijn nu even waarschijnlijk: elk 1/16. Er zijn 11 modellen, dus de kans is <b>11/16</b>.</p>' : v.A === 1 ? '<p style="margin-top:8px">A is zeker waar. De tak A = 0 weegt dus niets, ook al zitten er 8 modellen in.</p>' : ''}`;
     };
     const r = regelaars(k, V.map((x, i) => [x, `P(${x} = 1)`, 0, 1, .05, [1, .8, .5, .1][i]]), toonW);
     k.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) r.zet(Object.fromEntries(b.dataset.p.split(',').map((q, i) => [V[i], +q]))); });

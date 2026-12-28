@@ -76,7 +76,7 @@
       const c = s.toe[v] === w ? 'kies' : s.fase === 1 && s.o === v && s.uit.includes(w) ? 'weg' : s.botst[v]?.includes(w) ? 'botst' : s.doms[v].includes(w) ? '' : 'uit';
       return `<g class="waarde ${c}" transform="translate(${X(v)},${Y(w)})"><rect x="-13" y="-12" width="26" height="24" rx="4"/><text>${w}</text>${c && c !== 'kies' ? '<path d="M-8 8L8-8"/>' : ''}</g>`;
     })).join('');
-    return `<div class="schuif"><svg class="beeld" style="max-width:680px;min-width:560px" viewBox="0 0 640 ${Y(6) + 16}" role="img" aria-label="De variabelen op een rij met hun domeinen">${bogen}${ACT.map((a, i) => `<text class="grijs links" x="0" y="${Y(i + 1)}">${i + 1} ${a}</text>`).join('')}${RIJ.map(v => `<g class="punt ${s.v === v ? 'nu' : s.fase === 1 && s.o === v ? 'op' : ''}" transform="translate(${X(v)},${y0})"><circle r="17"/><text>${v}</text></g>`).join('')}${cel}</svg></div>`;
+    return `<div class="schuif"><svg class="beeld" style="max-width:680px;--min:560px" viewBox="0 0 640 ${Y(6) + 16}" role="img" aria-label="De variabelen op een rij met hun domeinen">${bogen}${ACT.map((a, i) => `<text class="grijs links" x="0" y="${Y(i + 1)}">${i + 1} ${a}</text>`).join('')}${RIJ.map(v => `<g class="punt ${s.v === v ? 'nu' : s.fase === 1 && s.o === v ? 'op' : ''}" transform="translate(${X(v)},${y0})"><circle r="17"/><text>${v}</text></g>`).join('')}${cel}</svg></div>`;
   }
   function algoritme(root) {
     const st = stappen();

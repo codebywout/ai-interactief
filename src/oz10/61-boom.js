@@ -17,6 +17,8 @@
       $('[data-t]', t).innerHTML = letter === null ? '' : `<div class="takken">${split(L, letter).map(([c, g]) => `<div class="tak"><b class="letter">${c}</b><div class="rij">${g.map(w => woord(w, letter)).join('')}</div><p>Voorspel <b>${g.filter(w => w[1]).length > g.length / 2 ? '+' : g.filter(w => w[1]).length === g.length / 2 ? 'om het even' : '−'}</b>: ${juist(g)} van ${g.length} juist.</p></div>`).join('')}</div>`;
     };
     keuze($('.spelkop', t), 'Knoop', [['', 'Wortel'], ['C', 'Tak C'], ['T', 'Tak T']], '', v => { pad = v; letter = null; teken(); });
+    let was; const takken = ['', 'C', 'T'].flatMap(p => [0, 1, 2, 3].map(l => [p, l]));
+    Vast.plan({ anker: t, n: 12, doe: k => { was ??= [pad, letter, stand[''], stand.C, stand.T]; [pad, letter] = takken[k]; stand[pad] = Object.fromEntries([0, 1, 2, 3].map(l => [l, score(pad ? W.filter(w => w[0][0] === pad) : W, l)])); teken(); }, herstel: () => { [pad, letter, stand[''], stand.C, stand.T] = was; was = null; teken(); } });
     t.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; letter = +b.dataset.l; stand[pad][letter] = score(pad ? W.filter(w => w[0][0] === pad) : W, letter); teken(); });
     vragen(root, 'De boom', [['Hoe ziet de volledige boom eruit?', 'Vraag enkel de <b>eerste letter</b>. Bij C voorspel je +, bij T voorspel je −. Dat geeft <b>4 van de 5</b> juist. Een tweede niveau helpt niet.'], ['Waarom helpt splitsen in tak C niet?', 'CANT verschilt met één letter van CART en met één van CANE, maar nergens van allebei tegelijk.']]);
   }

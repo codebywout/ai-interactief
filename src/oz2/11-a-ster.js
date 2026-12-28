@@ -44,7 +44,6 @@
           ...s.weg.map(({ p, q }) => { const x = q.at(-1), d = p.slice(0, p.indexOf(x) + 1); return ['Weg', [blok(p, 'weg')], `bereikt ${x} met g = ${kost(g, d)}, en ${q} met ${kost(g, q)}`]; }),
           ['Frontier', s.na.filter(p => !s.weg.some(x => x.p === p)).map(p => blok(p, s.nieuw.includes(p) ? 'nieuw' : ''))]];
       };
-      b.meet(st.length, rijen);
       return speler(b.balk, st.length, i => {
         const s = st[i], kn = new Map([['S', { cls: 'klaar' }]]);
         st.slice(0, i).forEach(t => { kn.get(t.pad).cls = 'klaar'; t.nieuw.forEach(p => kn.set(p, { cls: 'wacht' })); t.weg.forEach(x => { kn.get(x.p).cls = 'weg'; }); });

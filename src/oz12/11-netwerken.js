@@ -16,6 +16,7 @@
     };
     opKnoop($('[data-g]', z), x => { if (x === 'M') return; if (!bew.delete(x)) bew.add(x); teken(); });
     $('[data-opnieuw]', z).addEventListener('click', () => { bew.clear(); teken(); });
+    const los = ['', 'E', 'B', 'J', 'A']; let was; Vast.plan({ anker: z, n: los.length, doe: k => { was ??= [...bew]; bew.clear(); [...los[k]].forEach(x => bew.add(x)); teken(); }, herstel: () => { bew.clear(); was.forEach(x => bew.add(x)); was = null; teken(); } });
     teken();
     vak(root, '1. Aantal parameters: 10', tabel(['Knoop', 'Kans op “waar”', 'Parameters'], [['Inbraak', '0,01', 1], ['Aardbeving', '0,02', 1], ['Alarm, bij (inbraak, aardbeving)', 'ja, ja: 0,95 · ja, nee: 0,94<br>nee, ja: 0,29 · nee, nee: 0,001', 4], ['John belt, bij alarm', 'ja: 0,9 · nee: 0,05', 2], ['Mary belt, bij alarm', 'ja: 0,7 · nee: 0,01', 2]]));
     vragen(root, '2. Vergelijk met “cancer”', [['Wat is hetzelfde en wat niet?', 'De <b>structuur</b> is dezelfde: twee oorzaken, één knoop in het midden, twee gevolgen. De namen en de <b>getallen</b> verschillen. In andere netwerken kan ook het aantal waarden per variabele verschillen.']]);
