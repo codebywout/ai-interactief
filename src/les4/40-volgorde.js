@@ -15,7 +15,7 @@ deel(4, 8, 'volgorde', 'De juiste volgorde', {
     const beste = () => { const m = Math.min(...vrij().map(v => D[v].length)), k = vrij().filter(v => D[v].length === m), g = Math.max(...k.map(graad)); return { m, k, g, ok: k.filter(v => graad(v) === g) }; };
     const teken = (t, soort = '') => {
       const n = 7 - vrij().length; $('[data-k]', el).innerHTML = kaartAU(toe, { klik: 1, nu: rij.at(-1) });
-      $('[data-d]', el).innerHTML = tabel(['Gebied', 'Domain', 'Degree'], csp.vars.map(v => [v, v in toe ? `${KLEUR[toe[v]]}` : blokjes(D[v], [], ['R', 'G', 'B']), v in toe ? '' : graad(v)]), { cls: 'smal' });
+      $('[data-d]', el).innerHTML = tabel(['Gebied', 'Domain', 'Degree'], csp.vars.map(v => [v, v in toe ? `${KLEUR[toe[v]]}` : blokjes(D[v], [], ['R', 'G', 'B']), v in toe ? '' : graad(v)]), { cls: 'smal vast' });
       $('[data-opnieuw]', el).disabled = !n; $('[data-los]', el).disabled = n === 7; losKnop(el);
       meld(el, n === 7 ? 'goed' : soort, n === 7 ? 'Alle gebieden hebben een kleur, en je moest nooit terugkeren.' : t || 'Welk gebied nu?', rij.join(', '), `${n} van 7`);
     };

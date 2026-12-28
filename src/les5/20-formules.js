@@ -42,7 +42,7 @@ deel(5, 3, 'betekenis', 'Waar of onwaar?', {
     keuze(z, 'Formule', F.map((x, i) => [i, x]), 0, i => { f = lees(F[i]); m = Object.fromEntries(letters(f).map((x, k) => [x, k % 2 === 0])); teken(); });
     function teken() {
       const u = $('[data-uit]', z) || add(z, '<div data-uit class="spel" style="margin-top:12px"><div class="rij" data-l></div><div data-b></div><div class="bericht" role="status"></div></div>');
-      $('[data-l]', u).innerHTML = letters(f).map(x => `<button type="button" data-a="${x}" aria-pressed="${m[x]}" class="${m[x] ? 'juist' : 'fout'}">${x} = ${m[x] ? 'waar' : 'onwaar'}</button>`).join('');
+      $('[data-l]', u).innerHTML = letters(f).map(x => `<button type="button" style="min-width:112px" data-a="${x}" aria-pressed="${m[x]}" class="${m[x] ? 'juist' : 'fout'}">${x} = ${m[x] ? 'waar' : 'onwaar'}</button>`).join('');
       $('[data-b]', u).innerHTML = formuleBoom(f, m); const w = f.v(m), n = werelden(letters(f)).filter(f.v).length;
       meld(u, w ? 'goed' : 'laat', w ? 'Waar: deze interpretation is een <b>model</b> van de formule.' : 'Onwaar: dit is geen model.', '', `${n} van ${2 ** letters(f).length} zijn een model`);
     }

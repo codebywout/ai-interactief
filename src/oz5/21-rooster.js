@@ -11,7 +11,7 @@
   function plannen(root) {
     const uur = {};
     vak(root, 'Van rooster naar graaf', '<p>Elk vak is een knoop. Een lijn betekent: deze twee vakken delen een student. Elk lesuur is een kleur. Buren mogen niet hetzelfde uur hebben.</p>');
-    const z = add(root, `<section class="vak spel">${spelkop()}<div data-g></div><div class="bericht" role="status"></div>${spelvoet({ terug: false })}</section>`);
+    const z = add(root, `<section class="vak spel ruim">${spelkop()}<div data-g></div><div class="bericht" role="status"></div>${spelvoet({ terug: false })}</section>`);
     /* op een smal scherm twee kolommen, zodat alles past */
     const SMAL = { CY: [78, 40], AI: [242, 40], GA: [78, 140], CR: [242, 140], OS: [78, 240], MC: [242, 240], NN: [78, 340] }, BREED = Object.fromEntries(K.map(k => [k, L[k].slice(2)])), klein = matchMedia('(max-width:600px)');
     const teken = () => {

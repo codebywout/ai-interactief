@@ -6,7 +6,7 @@ deel(2, 1, 'probleem', 'Problemen oplossen door te zoeken', {
     tekst(root, `<h2>Een voorbeeld: naar Boekarest</h2>
       <p>Je bent in Arad, in Roemenië, en morgen vertrekt je vlucht uit Boekarest. Vanuit Arad gaan er drie wegen: naar Zerind, Timisoara en Sibiu. Geen enkele komt meteen aan in Boekarest.</p>
       <p>Zonder kaart kan je enkel gokken. Met een kaart kan je routes eerst in gedachten uitproberen, zonder één mijl te rijden.</p>`);
-    const el = add(root, `<section class="vak spel">${spelkop('Plan je rit van Arad naar Boekarest')}<div data-g></div><div class="bericht" role="status"></div>${spelvoet()}</section>`);
+    const el = add(root, `<section class="vak spel rit">${spelkop('Plan je rit van Arad naar Boekarest')}<div data-g></div><div class="bericht" role="status"></div>${spelvoet()}</section>`);
     const BEST = 'ASRPB'; let pad = 'A';
     const teken = (t, soort = '') => {
       const klaar = pad.at(-1) === 'B', k = kost(ROEMENIE, pad), b = kost(ROEMENIE, BEST), buur = buren(ROEMENIE, pad.at(-1)).map(x => x[0]);
