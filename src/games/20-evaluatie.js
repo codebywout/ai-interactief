@@ -13,16 +13,26 @@ deel('games', 3, 'evaluatie', 'Stoppen op tijd: evaluation functions', {
       <p>Spelers laten om de beurt een schijf in een kolom vallen. Wie eerst vier schijven op een rij heeft (horizontaal, verticaal of schuin), wint. <b class="punt0">Blauw</b> is MAX en <b class="punt1">rood</b> is MIN. Bekijk elke lijn van vier vakjes op het bord waarin maar één kleur ligt:</p>`);
     add(root, `<section class="vak"><h2>Onze evaluation function</h2>${tabel(['In één lijn van vier', 'Blauw', 'Rood'], [['3 schijven en 1 leeg vakje', '+5', '−5'], ['2 schijven en 2 lege vakjes', '+1', '−1'], ['4 schijven: gewonnen', '+100', '−100']])}</section>`);
     tekst(root, `<p>Tel alles op. Zo’n som noemen we een <b>gewogen som</b>: elk kenmerk telt mee met een gewicht. Die gewichten kies je zelf, of je laat een computer ze leren uit gespeelde partijen. Bij schaken tel je bijvoorbeeld de stukken: een pion is 1 punt waard, een toren 5 en een koningin 9.</p>
-      <h2>Eén zet vooruit is niet genoeg</h2>
-      <p>Blauw is aan zet. Onder elke kolom komt de waarde als blauw daar speelt.</p>`);
+      <h2>Eén score uitgerekend</h2>
+      <p>Blauw heeft net een schijf in kolom 3 gelegd (met het witte cirkeltje). Hoeveel is deze stelling waard? Zoek alle lijnen die meetellen. Een lijn met schijven van beide kleuren telt niet mee, want daar kan niemand nog vier op een rij krijgen.</p>`);
     const b = speelUit(VAL), d1 = denk([...b], 1, 1), d2 = denk([...b], 1, 2), na = [...b], i1 = vrijeRij(na, d1.kolom); na[i1] = 1;
     const fout = [...na], r = denk([...na], -1, 1), i2 = vrijeRij(fout, r.kolom); fout[i2] = -1;
     const K = k => `kolom ${k + 1}`, kaart = html => `<div style="padding:4px">${html}</div>`;
+    const som = LIJNEN.map(l => [l, l.filter(i => na[i] === 1).length, l.filter(i => na[i] === -1).length]);
+    const D = [[1, 3, 5], [-1, 3, 5], [1, 2, 1], [-1, 2, 1]].map(([w, n, p]) => ({ w, n, p: w * p, L: som.filter(([, x, y]) => w > 0 ? x === n && !y : y === n && !x).map(q => q[0]) })), plus = v => v > 0 ? `+${v}` : getal(v);
+    const wie = d => `<b class="punt${d.w > 0 ? 0 : 1}">${d.w > 0 ? 'blauw' : 'rood'}</b>`, tel = D.reduce((s, d) => s + d.L.length * d.p, 0);
+    stapblad(root, D.map((d, j) => ({
+      t: `Er ${d.L.length === 1 ? 'is <b>1 lijn</b>' : `zijn <b>${d.L.length} lijnen</b>`} met ${d.n} schijven van ${wie(d)} en ${d.n === 3 ? '1 leeg vakje' : '2 lege vakjes'}. ${d.L.length === 1 ? 'Die' : 'Elke lijn'} telt voor ${plus(d.p)}.${j === 3 ? ` Alles samen is deze stelling <b>${getal(tel)}</b> waard.` : ''}`, soort: j === 3 ? 'goed' : '',
+      fig: kaart(vierSvg(na, { laatst: i1, lijnen: d.L })),
+      rest: tabel(['Lijnen', 'Aantal', 'Punten'], [...D.map((q, i) => [`${q.n} van ${wie(q)}`, i > j ? '' : `${q.L.length} × ${plus(q.p)}`, i > j ? '' : plus(q.L.length * q.p)]), ['<b>Som</b>', '', j === 3 ? `<b>${getal(tel)}</b>` : '']], { cls: 'smal meet vast3 cijfers' }),
+    })), { min: 120 });
+    tekst(root, `<h2>Eén zet vooruit is niet genoeg</h2>
+      <p>Dit is dezelfde stelling, maar nu moet blauw nog spelen. Onder elke kolom komt de waarde als blauw daar speelt.</p>`);
     const a = stapblad(root, [
       { t: 'Dit is de stelling. Blauw is aan zet.', fig: kaart(vierSvg(b)) },
-      { t: `<b>Diepte 1.</b> Blauw probeert elke kolom en schat meteen. De beste waarde is ${getal(d1.waarden[d1.kolom])}, in ${K(d1.kolom)}: daar krijgt blauw drie op een rij.`, fig: kaart(vierSvg(b, { waarden: d1.waarden, kies: d1.kolom })) },
+      { t: `<b>Diepte 1.</b> Blauw probeert elke kolom en berekent telkens de score van het nieuwe bord. De hoogste is ${getal(d1.waarden[d1.kolom])}, in ${K(d1.kolom)}. Dat is de score die je hierboven uitrekende.`, fig: kaart(vierSvg(b, { waarden: d1.waarden, kies: d1.kolom })) },
       { t: `Blauw speelt ${K(d1.kolom)}. Nu ligt het vakje erboven net op de goede hoogte. Rood speelt daar en heeft <b>vier op een rij</b>.`, soort: 'laat', fig: kaart(vierSvg(fout, { laatst: i2, lijn: telLijnen(fout).lijn })) },
-      { t: `<b>Diepte 2.</b> Nu rekent blauw ook het beste antwoord van rood mee. ${K(d1.kolom).replace('k', 'K')} is nog maar ${getal(d2.waarden[d1.kolom])} waard. Blauw kiest ${K(d2.kolom)} en verliest niet meteen.`, soort: 'goed', fig: kaart(vierSvg(b, { waarden: d2.waarden, kies: d2.kolom })) },
+      { t: `<b>Diepte 2.</b> Nu speelt rood ook nog een zet, en pas daarna berekent blauw de score. Onder een kolom staat de <b>laagste</b> score die rood kan bereiken. ${K(d1.kolom).replace('k', 'K')} is nog maar ${getal(d2.waarden[d1.kolom])} waard. Blauw kiest ${K(d2.kolom)} en verliest niet meteen.`, soort: 'goed', fig: kaart(vierSvg(b, { waarden: d2.waarden, kies: d2.kolom })) },
     ], { min: 120 });
     tekst(root, `<p>Een zet die nu het beste lijkt, heet een <b>gulzige</b> zet (greedy). Hoe dieper je zoekt, hoe minder vaak zo’n zet je verrast. Dieper zoeken kost wel meer tijd.</p>
       <h2>Speel tegen de computer</h2>

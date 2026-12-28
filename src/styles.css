@@ -339,3 +339,4 @@ td.getal,th.getal{text-align:right;font-variant-numeric:tabular-nums}td.ok{backg
 @media(max-width:640px){.spel.ruim3 .bericht{min-height:156px}.spel.ruim2 .bericht{min-height:112px}.spel.ruim2.hoog .bericht{min-height:180px}}
 @media(max-width:360px){.spel.ruim3 .bericht{min-height:200px}.spel.ruim2 .bericht{min-height:180px}}
 .vast3{table-layout:fixed}
+.cijfers td{height:32px}
