@@ -292,3 +292,17 @@ td.getal,th.getal{text-align:right;font-variant-numeric:tabular-nums}td.ok{backg
 @media(max-height:480px){body{grid-template-rows:44px 40px minmax(0,1fr)}main{padding-top:10px}}
 @media(max-width:640px){.spel .bericht{min-height:108px}}
 .vak .kaartje{min-height:calc(3em + 26px)}
+
+/* ---- doolhof en voorspellen ---- */
+.doolkop{display:flex;flex-wrap:wrap;gap:12px 28px}.doolkop>div{display:grid;gap:6px}.doolkop .zacht{font-size:var(--t-klein)}
+.doolvak{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}.doolstand{display:grid;gap:12px}.doolstand .bericht{min-height:84px}
+.vak svg.dool{cursor:cell;touch-action:manipulation;user-select:none;-webkit-user-select:none;outline:0}.dool.gok{cursor:pointer}.dool:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:var(--hoek-s)}
+.dool .grond{fill:var(--vul)}.dool .steen{fill:var(--veld-sterk)}.dool .gras{fill:color-mix(in srgb,var(--gras) 55%,var(--vlak))}.dool .water{fill:color-mix(in srgb,var(--water) 75%,var(--vlak))}
+.dool .was{fill:var(--veld-sterk)}.dool .spoorpad{fill:none;stroke:var(--stam);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}.dool .spoorpad.raak{stroke:var(--vast-groen)}
+.dool g rect{fill:var(--vlak);stroke:var(--veld-sterk);stroke-width:1.5}.dool g text{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.dool .wacht rect{fill:var(--stam-l);stroke:var(--stam)}.dool .wacht text{fill:var(--stam-d)}.dool .nieuw rect{fill:var(--goed-l);stroke:var(--goed);stroke-dasharray:4 3}.dool .nieuw text{fill:var(--goed)}
+.dool .straks rect{stroke-width:3;stroke-dasharray:none}.dool .nu rect,.dool .begin rect{fill:var(--merk);stroke:var(--merk)}.dool .raak rect{fill:var(--vast-groen);stroke:var(--vast-groen);stroke-dasharray:none}.dool :is(.nu,.begin,.raak) text{fill:var(--wit)}
+.dool .wijzer{fill:none;stroke:var(--focus);stroke-width:3}
+.voorspel{flex-wrap:nowrap;margin-bottom:12px;min-height:3em}.voorspel button{flex:none}.vak .voorspel button[aria-pressed=true]{background:var(--stam-l);border-color:var(--stam);color:var(--stam-d)}
+.stand dd button{display:inline;height:auto;padding:1px 6px;border-color:var(--stam);background:var(--vlak);color:var(--stam-d);font:var(--t-klein)/1.45 var(--letter-code)}.stand dd button.mis{border-color:var(--laat);background:var(--laat-l);color:var(--laat)}
+@media(max-width:1080px){.doolvak{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.doolstand .bericht{min-height:104px}}@media(max-width:350px){.doolstand .bericht{min-height:126px}}

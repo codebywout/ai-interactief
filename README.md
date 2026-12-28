@@ -30,6 +30,7 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 | `src/vast.js` | houdt blokken even hoog bij elke stap, schuif of keuze, zodat niets verspringt (`Vast.plan`, `Vast.schuif`) |
 | `src/les.js` | bouwstenen van het handboek: `deel` (één pagina van een les), `tekst`, `kader`, `demo` en `check` |
 | `src/zoeken.js` | gedeeld door de lessen over zoeken: gerichte grafen, de kaart van Roemenië en de 8-puzzel |
+| `src/doolhof.js` | doolhof van les 2 en 3: tekenen, stap voor stap zoeken en voorspellen |
 | `src/logica.js` | gedeeld door les 5 en oefenzitting 4: formules lezen, uitrekenen en in een truth table zetten |
 | `src/les1/` … `src/les5/` | lessen 1 (inleiding), 2 (zoeken 1), 3 (zoeken 2), 4 (constraints) en 5 (propositional logic), met nummer −19 tot −15 zodat ze eerst in het menu staan; `0x-….js` zijn gedeelde figuren en demo’s, de rest zijn de delen in leesvolgorde |
 | `src/oz1/` | oefenzitting 1; het nummer vooraan is dat van de opgave (`31-pad.js` is 3.1) |

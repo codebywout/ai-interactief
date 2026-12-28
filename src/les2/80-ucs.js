@@ -34,6 +34,10 @@ deel(2, 10, 'ucs', 'Uniform cost search', {
       <h2>Op de graaf uit de les</h2>
       <p>Het getal bij elk pad is de kost. Het goedkoopste pad in de frontier is telkens als eerste aan de beurt.</p>`);
     const stop2 = zoekDemo(root, 'ucs');
+    tekst(root, `<h2>Omlopen of erdoor?</h2>
+      <p>In dit park kost een stap naar een leeg vakje 1, naar <b>gras</b> 4 en naar <b>water</b> 10. Vergelijk beide strategieën. Teken daarna zelf gras, water en muren.</p>`);
+    const stop3 = doolhof(root, { kaart: PARK, soorten: ['ucs', 'bfs'], terrein: true });
+    tekst(root, '<p>Breadth-first telt enkel stappen en loopt recht door het water. Uniform cost neemt een omweg met meer stappen, maar een lagere kost.</p>');
     oordeel(root, [['Complete?', 'Ja', 'Als b eindig is en elke stap minstens ε kost, met ε &gt; 0.'], ['Optimal?', 'Ja', 'Met late stopping, onder dezelfde voorwaarde.'], ['Tijd', 'O(b<sup>1 + ⌊C*/ε⌋</sup>)', 'C* is de kost van de beste oplossing.'], ['Geheugen', 'O(b<sup>1 + ⌊C*/ε⌋</sup>)', 'De frontier houdt alle lagen bij.']]);
     tekst(root, `<h2>Die exponent, stap voor stap</h2>
       <p>De beste oplossing kost C*. Elke stap kost minstens ε. Een pad met kost C* heeft dus hoogstens C*/ε stappen. De haakjes ⌊ ⌋ betekenen: rond af naar beneden. De 1 komt erbij omdat we pas testen als we het doel uit de frontier halen.</p>
@@ -46,7 +50,7 @@ deel(2, 10, 'ucs', 'Uniform cost search', {
       ['Anders kan je de frontier niet sorteren', 'Sorteren kan ook met kosten 0.'],
       ['Anders is de tijd te kort', 'Kleine kosten maken het zoeken juist langer.'],
     ], 0);
-    return [stop, stop2];
+    return [stop, stop2, stop3];
   },
 });
 

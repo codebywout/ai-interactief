@@ -55,6 +55,31 @@ function zoekblad(root, beelden, { vorm = 'rij', max } = {}) {
   };
 }
 
+/* Knop Voorspel in de kop van een zoekblad: kies zelf welk pad nu aan de beurt is.
+   st = stappen met pad en na (de frontier na de stap); label(p) is de tekst op een blokje, gelijk(p, q) een gelijke stand, hint de uitleg bij een fout.
+   Roep teken(i) op na elke zet(), en geef de stopfunctie van de speler door met stuur(). */
+function voorspel(b, st, { label = p => p, gelijk = () => false, hint }) {
+  const vak = add(b.kop, '<div class="rij voorspel"><button type="button" aria-pressed="false">Voorspel</button><span class="zacht" role="status"></span></div>'), knop = $('button', vak), uit = $('span', vak);
+  const VRAAG = 'Welk pad in de frontier is nu aan de beurt? Klik erop.', RUST = 'Voer het algoritme zelf uit.';
+  let aan = false, i = 0, naar, juist = '';
+  const zeg = (t, c = 'zacht') => { uit.innerHTML = t; uit.className = c; };
+  const teken = n => {
+    i = n; const q = st[n + 1];
+    if (!aan) return;
+    zeg(q ? juist || VRAAG : `${juist ? 'Juist. ' : ''}Het doel is bereikt.`, juist ? 'ja' : 'zacht'); juist = '';
+    const dt = [...b.el.querySelectorAll('.stand dt')].find(d => d.textContent === 'Frontier');
+    if (q && dt) dt.nextElementSibling.innerHTML = [...st[n].na].sort().map(p => `<button type="button" data-p="${p}">${label(p)}</button>`).join('');
+  };
+  knop.addEventListener('click', () => { aan = !aan; knop.setAttribute('aria-pressed', aan); if (!aan) zeg(RUST); naar(aan && !st[i + 1] ? 0 : i); });
+  b.el.addEventListener('click', e => {
+    const k = e.target.closest('.stand [data-p]'); if (!k) return;
+    const p = k.dataset.p, q = st[i + 1].pad;
+    if (p === q || gelijk(p, q)) { juist = p === q ? 'Juist. En nu?' : `Juist, gelijke stand. Hier gaat ${label(q)} eerst. En nu?`; naar(i + 1); $('.stand [data-p]', b.el)?.focus({ preventScroll: true }); }
+    else { k.className = 'mis'; zeg(`Nog niet. ${hint}`, 'nee'); }
+  });
+  zeg(RUST);
+  return { teken, stuur: stop => { naar = stop.naar; return stop; } };
+}
 /* Early en late stopping naast elkaar, stap voor stap. Heeft de graaf een h, dan sorteren we op g + h, anders op kost. */
 function vergelijkStop(root, g) {
   const f = p => padKost(g, p) + (g.h ? g.h[p.at(-1)] : 0), doel = p => p.at(-1) === 'G', blok = (p, cls) => [`${p} ${g.h ? `${padKost(g, p)}+${g.h[p.at(-1)]}=` : ''}${f(p)}`, cls];

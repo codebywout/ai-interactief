@@ -19,8 +19,9 @@ const dichtste = () => { const ver = x => { const r = (x.closest('.speelgroep') 
 
 /* Stappenbediening: vorige, volgende, afspelen, schuifbalk en pijltjestoetsen.
    Alles wat bij de aanroep na de balk staat, is de demo. Samen vormen ze een groep, zodat de balk bovenaan blijft staan zolang je de demo ziet.
-   toon(i) tekent stap i. Geeft een functie terug die alles stopt. */
-function speler(root, aantal, toon, tempo = 2600) {
+   toon(i) tekent stap i. meet = hoeveel stappen we vooraf meten; 1 volstaat als de demo een vaste hoogte heeft.
+   Geeft een functie terug die alles stopt. */
+function speler(root, aantal, toon, tempo = 2600, meet = aantal) {
   const max = aantal - 1;
   if (root.nextElementSibling && !root.parentElement.matches('.speelgroep')) {
     const groep = document.createElement('div'); groep.className = 'speelgroep'; root.before(groep);
@@ -60,7 +61,7 @@ function speler(root, aantal, toon, tempo = 2600) {
   addEventListener('keydown', toets);
   pauze(); zet(0);
   const uitvoer = $('output', sp);
-  Vast.plan({ anker: sp, n: aantal, doe: toon, herstel: () => { uitvoer.style.minWidth = ''; uitvoer.innerHTML = stand(aantal); uitvoer.style.minWidth = `${Math.ceil(uitvoer.getBoundingClientRect().width)}px`; zet(i); } });
+  Vast.plan({ anker: sp, n: meet, doe: toon, herstel: () => { uitvoer.style.minWidth = ''; uitvoer.innerHTML = stand(aantal); uitvoer.style.minWidth = `${Math.ceil(uitvoer.getBoundingClientRect().width)}px`; zet(i); } });
   const uit = () => { clearInterval(timer); removeEventListener('keydown', toets); };
   uit.naar = n => { pauze(); zet(n); };
   return uit;

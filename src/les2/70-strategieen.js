@@ -34,6 +34,11 @@ deel(2, 8, 'dfs', 'Depth-first search', {
       <p>De frontier is een <b>stack</b>: nieuwe paden komen vooraan. Je werkt dus altijd verder met wat je net gemaakt hebt. Bij meerdere successors neem je eerst de meest linkse.</p>`);
     const stop = zoekDemo(root, 'dfs');
     tekst(root, '<p>Depth-first neemt de <b>eerste</b> oplossing die het tegenkomt. Hier is dat toevallig ook de goedkoopste. Daar mag je nooit op rekenen.</p>');
+    tekst(root, `<h2>Allebei in hetzelfde doolhof</h2>
+      <p>Zoek de weg van S naar G. Speel eerst depth-first af, en kies dan breadth-first. Een vakje met een kader zit in de <b>frontier</b>. Een vakje met een stip is al uitgewerkt en wordt niet opnieuw bekeken.</p>
+      <p>Zet daarna zelf muren, of kies <b>Voorspel</b> en klik telkens op het vakje dat nu aan de beurt is.</p>`);
+    const stop1 = doolhof(root, { kaart: ['S# #       # ', ' # # ### # # ', ' #     #     ', ' ##### # ### ', '   #     #   ', '## # # # # ##', ' #   # # #   ', ' ### # # ### ', '         #  G'], soorten: ['dfs', 'bfs'] });
+    tekst(root, '<p>Breadth-first vindt hier altijd het kortste pad, want elke stap kost evenveel. Depth-first heeft soms geluk met minder werk, maar het pad kan veel langer zijn.</p>');
     oordeel(root, [['Complete?', 'Nee', 'Het kan eeuwig dieper gaan in een oneindige tak of een lus.'], ['Optimal?', 'Nee', 'Een diepe oplossing links gaat voor op een ondiepe rechts.'], ['Tijd', 'O(b<sup>m</sup>)', 'In het slechtste geval de hele boom. Dat is erg als m veel groter is dan s.'], ['Geheugen', 'O(b · m)', 'Enkel het huidige pad, met de broers van elke knoop erop.']]);
     tekst(root, `<h2>Waarom toch gebruiken?</h2>
       <p>Om het geheugen. Is een tak helemaal bekeken, dan mag je hem vergeten. Neem b = 10 en een boom van diepte 10. Op elk van de 10 lagen wachten hoogstens 9 broers, en daarbij komt het pad dat je volgt. Dat zijn 9 · 10 + 1 = 91 paden, in plaats van miljarden.</p>
@@ -46,7 +51,7 @@ deel(2, 8, 'dfs', 'Depth-first search', {
       ['Het blijft eeuwig links zoeken', 'Daarom is depth-first niet complete.'],
       ['Het meldt dat er geen oplossing is', 'Daarvoor moet de frontier leeg zijn, en dat gebeurt nooit.'],
     ], 1);
-    return [stop, stop2];
+    return [stop, stop1, stop2];
   },
 });
 

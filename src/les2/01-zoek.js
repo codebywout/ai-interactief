@@ -41,6 +41,7 @@ function zoekDemo(root, soort) {
       klaar || ['Frontier', s.na.map(p => blok(p, s.kids.includes(p) ? 'nieuw' : '')), s.einde ? `leeg: begin opnieuw met grens ${s.grens + 1}` : !s.na.length ? 'leeg' : '']];
   };
   if (soort === 'id') b.kop.innerHTML = `<div class="rij"><span class="zacht">Grens</span><div class="seg" role="group" aria-label="Spring naar een grens">${[...new Set(st.map(s => s.grens))].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}</div></div>`;
+  const vs = soort === 'id' ? null : voorspel(b, st, { gelijk: (p, q) => ucs && padKost(g, p) === padKost(g, q), hint: { bfs: 'Breadth-first neemt het pad dat het langst wacht.', dfs: 'Depth-first neemt het nieuwste pad. Zijn er meerdere, dan het meest linkse in de boom.', ucs: 'Er is een pad met een lagere kost.' }[soort] });
   const stop = speler(b.balk, st.length, i => {
     const s = st[i], kn = new Map(), actief = s.klaar || s.pad;
     const zet = (p, cls) => kn.set(p, { cls, tekst: ucs ? [p.at(-1), padKost(g, p)] : [p.at(-1)], lijn: actief.startsWith(p) ? 'pad' : '' });
@@ -49,9 +50,10 @@ function zoekDemo(root, soort) {
     toonBoom(b.beeld('boom'), boomSvg(pl, kn, { hk: ucs ? 38 : 30, min: 430 }));
     const stand = zoekStand({ nu: actief, klaar: s.klaar, wacht: (s.na || s.frontier).filter(p => p !== actief), nieuw: s.kids, v: ucs ? p => padKost(g, p) : null, naam: 'g' });
     b.beeld('graaf').innerHTML = gerichteGraaf(g, { pad: actief, ...stand, bij: ucs ? stand.bij : null }); naamblokjes(b.beeld('graaf'));
-    b.kop.querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', +k.dataset.n === s.grens));
-    b.zet(rijen(i));
+    b.kop.querySelectorAll('[data-n]').forEach(k => k.setAttribute('aria-pressed', +k.dataset.n === s.grens));
+    b.zet(rijen(i)); vs?.teken(i);
   }, soort === 'id' ? 1300 : 2200);
-  b.kop.addEventListener('click', e => { const k = e.target.closest('button'); if (k) stop.naar(st.findIndex(s => s.grens === +k.dataset.n)); });
+  vs?.stuur(stop);
+  b.kop.addEventListener('click', e => { const k = e.target.closest('[data-n]'); if (k) stop.naar(st.findIndex(s => s.grens === +k.dataset.n)); });
   return stop;
 }

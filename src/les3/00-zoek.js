@@ -52,7 +52,8 @@ function zoekVenster(root, g, o = {}) {
       ...(s.weg.length ? [['Weg', s.weg.map(p => blok(p, 'weg')), 'er is een goedkopere weg']] : []),
       ['Frontier', s.na.map(p => blok(p, s.kids.includes(p) ? 'nieuw' : '')), !s.na.length ? 'leeg' : '']];
   };
-  return speler(b.balk, st.length, i => {
+  const vs = voorspel(b, st, { label: p => kaart ? `${KORT[p.at(-1)]} ${v(p)}` : p, gelijk: (p, q) => v(p) === v(q), hint: `Er is een pad met een lagere ${waarde}.` });
+  return vs.stuur(speler(b.balk, st.length, i => {
     const s = st[i], nu = s.klaar || s.pad, kn = new Map();
     const zet = (p, cls) => kn.set(p, { cls, tekst: [naamVan(g, p.at(-1)), knoopTekst(g, p, waarde)], lijn: nu.startsWith(p) ? 'pad' : '' });
     st.slice(0, i).forEach(t => { if (!kn.has(t.pad)) zet(t.pad, 'klaar'); t.kids.forEach(p => zet(p, 'klaar')); });
@@ -63,8 +64,8 @@ function zoekVenster(root, g, o = {}) {
     const graaf = b.beeld('graaf'), stand = zoekStand({ nu, klaar: s.klaar, wacht: s.klaar ? s.frontier.filter(p => p !== s.pad) : s.na, nieuw: s.kids, v, naam: kaart ? '' : waarde, h: waarde === 'g' ? null : g.h, is: kaart ? '=' : ' = ' });
     if (kaart) toonBoom(graaf, kaartSvg(g, { pad: nu, ...stand })); else graaf.innerHTML = gerichteGraaf(g, { pad: nu, ...stand });
     naamblokjes(graaf);
-    b.zet(rijen(i));
-  }, 2600);
+    b.zet(rijen(i)); vs.teken(i);
+  }, 2600));
 }
 
 /* Kies h(x), voer A* uit en vergelijk alle waarden. kolommen: [[kop, (h, graaf, echt) => ja of nee, slecht]]; slecht = "ja" is hier het foute antwoord */

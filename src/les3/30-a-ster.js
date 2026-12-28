@@ -17,6 +17,10 @@ deel(3, 4, 'a-ster', 'A* search', {
     const n = s => zoekPaden(DRIE, { waarde: s }).length - 1;
     add(root, `<section class="vak">${tabel(['Strategie', 'Gevonden pad', 'Kost', 'Uitgewerkte paden'], ['g', 'h', 'f'].map((s, i) => { const p = gevonden(DRIE, { waarde: s }), k = kostVan(DRIE, p); return [['Uniform cost', 'Greedy', 'A*'][i], `<code>${p}</code>`, [k, k === 6 ? 'ok' : ''], n(s)]; }))}</section>`);
     tekst(root, `<p>A* vindt het goedkoopste pad, net zoals uniform cost. En het verspilt geen werk aan b en c.</p>
+      <h2>In een park</h2>
+      <p>Dit park ken je uit les 2: leeg kost 1, gras 4 en water 10. h is de Manhattan distance tot G. Dat is nooit te hoog, want elke stap kost minstens 1. Vergelijk hoeveel vakjes elke strategie uitwerkt.</p>`);
+    const stop0 = doolhof(root, { kaart: PARK, soorten: ['ster', 'ucs', 'gretig'], terrein: true });
+    tekst(root, `<p>Greedy kijkt niet naar de kost en loopt door het water. A* vindt dezelfde kost als uniform cost, met minder werk.</p>
       <h2>Van Arad naar Boekarest</h2>
       <p>Nu op de grote kaart. Terugkeren mag hier ook, zoals in het boek. Zulke paden krijgen een hoge f en belanden vanzelf achteraan.</p>
       <p>De gekleurde steden op de kaart staan in de frontier, met hun f. Groen is net toegevoegd. Leiden er meer paden naar dezelfde stad, dan zie je de laagste f.</p>`);
@@ -29,7 +33,7 @@ deel(3, 4, 'a-ster', 'A* search', {
     check(root, 'Een pad heeft g = 30 en h = 12. Een ander heeft g = 5 en h = 40. Welk werkt A* eerst uit?', [
       ['Het eerste', '30 + 12 = 42, en 5 + 40 = 45. De laagste f gaat voor.'], ['Het tweede', 'Dat heeft de laagste g. Zo kiest uniform cost.'], ['Allebei tegelijk', 'Je werkt altijd één pad uit. De sommen zijn 42 en 45.'],
     ], 0);
-    return [w.stop, stop, stop2];
+    return [w.stop, stop0, stop, stop2];
   },
 });
 
