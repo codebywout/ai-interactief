@@ -20,6 +20,6 @@ deel('games', 11, 'begrip', 'Begrip toetsen', {
       ['Wat doen de twee termen van UCB1?', 'De eerste is het percentage gewonnen playouts en kiest zetten die goed lijken (exploitation). De tweede is groot bij weinig playouts en kiest zetten waar je nog weinig over weet (exploration). C bepaalt hoe zwaar de tweede term telt.'],
       ['Waarom gebruikt men bij Go MCTS en geen alpha-beta?', 'Go heeft tot 361 zetten per stelling, dus alpha-beta geraakt maar enkele ply diep. Bovendien is er geen eenvoudige goede evaluation function. MCTS schat een stelling met playouts en bekijkt vooral de beste zetten.'],
     ]);
-    add(root, '<section class="vak"><h2>Verder oefenen</h2><p>In oefenzitting 3: <a href="#oz3-minimax">minimax en pruning</a>, <a href="#oz3-drie-spelers">drie spelers</a> en <a href="#oz3-expectiminimax">expectiminimax</a>. Over MCTS is er geen oefenzitting.</p></section>');
+    add(root, '<section class="vak"><h2>Verder oefenen</h2><p>In oefenzitting 3: <a href="#oz3-minimax">minimax en pruning</a>, <a href="#oz3-drie-spelers">drie spelers</a>, <a href="#oz3-expectiminimax">expectiminimax</a> en <a href="#oz3-mcts">Monte Carlo tree search</a>.</p></section>');
   },
 });

@@ -335,3 +335,7 @@ td.getal,th.getal{text-align:right;font-variant-numeric:tabular-nums}td.ok{backg
 .vier .kolom{fill:transparent}.vier .kan{cursor:pointer;outline:0}@media(hover:hover){.vier .kan:hover .kolom{fill:color-mix(in srgb,var(--stam) 14%,transparent)}}.vier .kan:focus-visible .kolom{stroke:var(--focus);stroke-width:2.5}
 .punt0{color:var(--stam-d);font-weight:600}.punt1{color:var(--laat);font-weight:600}table.meet td{font-variant-numeric:tabular-nums}
 .vast4{table-layout:fixed;width:100%}.vast4 td{height:38px}
+.spel.ruim3 .bericht{min-height:126px}.spel.ruim2 .bericht{min-height:106px}
+@media(max-width:640px){.spel.ruim3 .bericht{min-height:156px}.spel.ruim2 .bericht{min-height:112px}.spel.ruim2.hoog .bericht{min-height:180px}}
+@media(max-width:360px){.spel.ruim3 .bericht{min-height:200px}.spel.ruim2 .bericht{min-height:180px}}
+.vast3{table-layout:fixed}

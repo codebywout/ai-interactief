@@ -35,6 +35,7 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 | `src/les1/` … `src/les5/` | lessen 1 (inleiding), 2 (zoeken 1), 3 (zoeken 2), 4 (constraints) en 5 (propositional logic), met nummer −19 tot −15 zodat ze eerst in het menu staan; `0x-….js` zijn gedeelde figuren en demo’s, de rest zijn de delen in leesvolgorde |
 | `src/games/` | zelfstudie over spelbomen en games, tussen les 4 en les 5 in het menu (zie `ZELFSTUDIE` in `src/les.js`); `00-spellen.js` bevat lucifers, Vier op een rij en Monte Carlo tree search |
 | `src/spelboom.js` | minimax en alpha-beta pruning op een boom, gedeeld door de zelfstudie en oefenzitting 3 |
+| `src/mcts.js` | het lucifersspel, UCB1 en Monte Carlo tree search, gedeeld door de zelfstudie en oefenzitting 3 |
 | `src/oz1/` | oefenzitting 1; het nummer vooraan is dat van de opgave (`31-pad.js` is 3.1) |
 | `src/bomen.js` | tekent gewogen grafen en zoekbomen, gedeeld door de oefenzittingen |
 | `src/oz2/` | oefenzitting 2; `20-csp.js` tekent constraintgrafen |
