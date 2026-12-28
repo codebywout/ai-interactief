@@ -347,3 +347,10 @@ td.getal,th.getal{text-align:right;font-variant-numeric:tabular-nums}td.ok{backg
 .groot6{font-size:var(--t-kop);line-height:2.2}.groot6 .var{display:inline-grid;place-items:center;line-height:1;width:32px;min-width:0;height:32px;min-height:0;padding:0;margin:0 1px;font-size:inherit;vertical-align:middle}
 code.lf,.handboek .bewijstabel code{white-space:normal}.zinnen.ruim6{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.zinnen.ruim6 code{white-space:normal;text-align:left}
 @media(max-width:480px){.handboek .bewijstabel :is(th,td){padding-inline:4px}}
+
+/* Les 7 */
+.werelden button{width:96px;height:44px}.vormen7{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px;text-align:center}.vormen7 h3{margin:0 0 4px;font-size:var(--t);font-weight:600}.vormen7 p{margin:4px 0 0;color:var(--zacht)}
+.naast7{display:grid;grid-template-columns:1fr 1fr;gap:12px}.som7 text{font-size:12px;fill:var(--inkt);text-anchor:middle;dominant-baseline:central}.som7 .as{fill:var(--zacht)}.som7 .stip7{fill:var(--stam)}
+.uren7{table-layout:fixed;width:100%;max-width:560px}.uren7 th:first-child{width:76px;text-align:left}.uren7 :is(th,td){padding-inline:1px}@media(max-width:480px){.uren7{font-size:var(--t-klein)}.uren7 th:first-child{width:66px}}
+.handboek :is(sub,sup){line-height:0}.factoren code{font:inherit}
+.plaats7{min-height:68px;align-content:start}
