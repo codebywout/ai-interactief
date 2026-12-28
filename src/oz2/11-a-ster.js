@@ -51,7 +51,7 @@
         kn.get(s.pad).cls = s.klaar ? 'doel' : 'nu';
         for (const [p, n] of kn) { n.tekst = [p.at(-1), som(g, p)]; n.lijn = s.pad.startsWith(p) ? 'pad' : ''; }
         toonBoom(b.beeld('boom'), boomSvg(pl, kn));
-        b.beeld('graaf').innerHTML = graafSvg(g, { rand: opPad(s.pad), punt: x => x === s.pad.at(-1) ? (s.klaar ? 'doel' : 'nu') : s.pad.includes(x) ? 'op' : '' });
+        b.beeld('graaf').innerHTML = graafSvg(g, { rand: opPad(s.pad), ...zoekStand({ nu: s.pad, klaar: s.klaar, wacht: s.klaar ? [] : s.na.filter(p => !s.weg.some(x => x.p === p)), nieuw: s.nieuw, v: p => +f(p), naam: 'f', h: g.h, is: '=' }) }); naamblokjes(b.beeld('graaf'));
         b.zet(rijen(i));
       });
     }));

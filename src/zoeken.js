@@ -10,16 +10,38 @@ const padKost = (g, p) => [...p].slice(1).reduce((s, x, i) => s + uitgaand(g, p[
 const pijlPad = p => [...p].join(' → ');
 
 /* o.punt(x) geeft een klasse, o.pad een pad dat dik getekend wordt, o.klik maakt knopen aanklikbaar */
-function gerichteGraaf(g, { punt = () => '', pad = '', klik, h } = {}) {
-  const P = g.punten, b = Math.max(...Object.values(P).map(p => p[0])) + (h ? 40 : 24), hoog = Math.max(...Object.values(P).map(p => p[1])) + (h ? 40 : 22), laag = Math.max(...Object.values(P).map(p => p[1])); // h staat boven de knoop, en onder de knopen op de laagste rij
+/* h toont de heuristic bij elke knoop; bij(x) geeft een eigen tekst en gaat voor */
+function gerichteGraaf(g, { punt = () => '', pad = '', klik, h, bij } = {}) {
+  const tekst = bij || (h ? x => `h = ${h[x]}` : null);
+  const P = g.punten, b = Math.max(...Object.values(P).map(p => p[0])) + (tekst ? 40 : 24), hoog = Math.max(...Object.values(P).map(p => p[1])) + (tekst ? 40 : 22), laag = Math.max(...Object.values(P).map(p => p[1])), top = tekst ? Math.min(0, Math.min(...Object.values(P).map(p => p[1])) - 38) : 0; // h staat boven de knoop, en onder de knopen op de laagste rij
   let l = '', w = '';
   for (const x in P) for (const [y, k] of uitgaand(g, x)) {
     const [ax, ay] = P[x], [cx, cy] = P[y], d = Math.hypot(cx - ax, cy - ay), ux = (cx - ax) / d, uy = (cy - ay) / d, px = cx - ux * 18, py = cy - uy * 18, q = pad.includes(x + y) ? 'dik' : '';
     l += `<path class="boog ${q}" d="M${ax + ux * 17} ${ay + uy * 17}L${px - ux * 7} ${py - uy * 7}"/><path class="pijl ${q}" d="M${px} ${py}L${px - ux * 10 - uy * 5} ${py - uy * 10 + ux * 5}L${px - ux * 10 + uy * 5} ${py - uy * 10 - ux * 5}Z"/>`;
     w += `<text class="gewicht" x="${(ax + cx) / 2}" y="${(ay + cy) / 2}">${k}</text>`;
   }
-  const k = Object.keys(P).map(x => `<g class="punt ${punt(x)}${klik ? ' klik' : ''}" ${klik ? `role="button" tabindex="0" data-x="${x}" aria-label="Toestand ${x}"` : ''} transform="translate(${P[x]})"><circle r="16"/><text>${x}</text>${h ? `<text class="hw" y="${P[x][1] === laag ? 28 : -26}">h = ${h[x]}</text>` : ''}</g>`).join('');
-  return `<svg class="beeld" style="max-width:${b}px" viewBox="0 0 ${b} ${hoog}" role="${klik ? 'group' : 'img'}" aria-label="Gerichte graaf met kosten">${l}${w}${k}</svg>`;
+  const k = Object.keys(P).map(x => `<g class="punt ${punt(x)}${klik ? ' klik' : ''}" ${klik ? `role="button" tabindex="0" data-x="${x}" aria-label="Toestand ${x}"` : ''} transform="translate(${P[x]})"><circle r="16"/><text>${x}</text>${tekst?.(x) ? `<text class="hw" y="${P[x][1] === laag ? 28 : -26}">${tekst(x)}</text>` : ''}</g>`).join('');
+  return `<svg class="beeld" style="max-width:${b}px" viewBox="0 ${top} ${b} ${hoog - top}" role="${klik ? 'group' : 'img'}" aria-label="Gerichte graaf met kosten">${l}${w}${k}</svg>`;
+}
+/* Kleurt een zoekstap op de graaf of de kaart: nu, de frontier (kan, of nieuw als het pad net gemaakt is), te duur (weg) en het pad erheen (langs).
+   Leiden er meer paden naar een knoop, dan telt het beste volgens v, of het eerste als er geen v is.
+   v(pad) is het getal waarop je sorteert en naam zijn letter. Buiten de frontier tonen we h, als die er is. */
+function zoekStand({ nu, klaar, wacht = [], nieuw = [], weg = [], v, naam = '', h, is = ' = ' }) {
+  const beste = {}, duur = {}, eind = nu.at(-1), t = p => v ? `${naam ? naam + is : ''}${v(p)}` : '';
+  wacht.forEach(p => { const x = p.at(-1); if (!beste[x] || v && v(p) < v(beste[x])) beste[x] = p; });
+  weg.forEach(p => { duur[p.at(-1)] = p; });
+  return {
+    punt: x => x === eind ? `${klaar ? 'doel ' : ''}nu gemerkt` : duur[x] ? 'fout gemerkt' : beste[x] ? `gemerkt ${nieuw.includes(beste[x]) ? 'nieuw' : 'kan'}` : nu.includes(x) ? 'langs' : '',
+    bij: x => x === eind ? t(nu) : duur[x] || beste[x] ? t(duur[x] || beste[x]) : h ? `h${is}${h[x]}` : '',
+  };
+}
+/* Zet een blokje achter het getal of de naam van elke knoop met klasse gemerkt. De breedte hangt van het lettertype af, dus meten we ze. */
+function naamblokjes(el) {
+  [...el.querySelectorAll('.gemerkt :is(.stadnaam,.hw)')].map(t => [t, t.getBBox()]).forEach(([t, r]) => {
+    const v = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    Object.entries({ class: 'blokje', x: r.x - 4, y: r.y - 1, width: r.width + 8, height: r.height + 2, rx: 4 }).forEach(([k, w]) => v.setAttribute(k, w));
+    t.before(v);
+  });
 }
 /* Eén rustige kaart voor elke zoekdemo: vaste regels (Nu, Frontier; nieuwe paden zijn groen) boven de figuren.
    Een regel is [naam, blokjes, tekst] en een blokje [tekst, klasse]: nu, nieuw, doel, weg, klaar of leeg (= wacht).
@@ -37,15 +59,15 @@ function zoekblad(root, beelden, { vorm = 'rij', max } = {}) {
 function vergelijkStop(root, g) {
   const f = p => padKost(g, p) + (g.h ? g.h[p.at(-1)] : 0), doel = p => p.at(-1) === 'G', blok = (p, cls) => [`${p} ${g.h ? `${padKost(g, p)}+${g.h[p.at(-1)]}=` : ''}${f(p)}`, cls];
   const loop = laat => {
-    let F = ['S']; const st = [{ rijen: [['Frontier', [blok('S')]]] }];
+    let F = ['S']; const st = [{ na: [], rijen: [['Frontier', [blok('S')]]] }];
     while (F.length) {
       const [pad, ...rest] = F;
-      if (laat && doel(pad)) { st.push({ pad, klaar: pad, rijen: [['Nu', [blok(pad, 'doel')]]] }); break; }
+      if (laat && doel(pad)) { st.push({ pad, klaar: pad, na: [], rijen: [['Nu', [blok(pad, 'doel')]]] }); break; }
       const kids = uitgaand(g, pad.at(-1)).map(([x]) => pad + x).sort((a, b) => f(a) - f(b)), raak = !laat && kids.find(doel);
       F = [...rest, ...kids].sort((a, b) => f(a) - f(b));
       const rijen = [['Nu', [blok(pad, 'nu')], [laat && 'eindigt niet in G', !kids.length && 'geen nieuwe paden'].filter(Boolean).join(', ')]];
       if (!raak) rijen.push(['Frontier', F.map(p => blok(p, kids.includes(p) ? 'nieuw' : '')), !kids.length ? '' : !laat ? 'groen: getest, niet in G' : kids.some(doel) ? 'G is erbij, maar nog niet getest' : '']);
-      st.push({ pad, klaar: raak, rijen }); if (raak) break;
+      st.push({ pad, klaar: raak, na: raak ? [] : F, kids, rijen }); if (raak) break;
     }
     return st;
   };
@@ -53,7 +75,7 @@ function vergelijkStop(root, g) {
   const balk = add(root, '<div></div>'), z = add(root, `<section class="vak zoekblad"><div class="twee">${S.map(([t, u]) => `<div class="spel"><div><h2>${t}</h2><p class="zacht" style="margin:0">${u}</p></div><div data-g></div><dl class="stand bogen" style="min-height:104px"></dl></div>`).join('')}</div></section>`);
   return speler(balk, n, i => z.querySelectorAll('.spel').forEach((el, m) => {
     const st = S[m][2], s = st[Math.min(i, st.length - 1)], p = s.klaar || s.pad || 'S';
-    $('[data-g]', el).innerHTML = gerichteGraaf(g, { pad: p, h: g.h, punt: x => x === p.at(-1) ? (s.klaar ? 'doel' : 'nu') : p.includes(x) ? 'op' : '' });
+    $('[data-g]', el).innerHTML = gerichteGraaf(g, { pad: p, ...zoekStand({ nu: p, klaar: s.klaar, wacht: s.na, nieuw: s.kids, v: f, naam: g.h ? 'f' : 'g', h: g.h }) }); naamblokjes(el);
     $('.stand', el).innerHTML = standHtml([...s.rijen, ...(s.klaar ? [['Klaar', s.klaar === s.pad ? [] : [blok(s.klaar, 'doel')], `${s.klaar === s.pad ? '' : 'eindigt in G: stop, '}kost <b>${k(st)}</b>${k(st) > k(L) ? `, maar ${L.at(-1).klaar} kost ${k(L)}` : ', het goedkoopste pad'}`]] : [])]);
   }), 3200);
 }

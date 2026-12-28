@@ -15,7 +15,7 @@ deel(3, 1, 'start', 'Waarom beter zoeken?', {
       ['<b>Late stopping</b>', 'Pas stoppen als een pad naar G aan de beurt is', '<code>SadG</code> moet vooraan staan']])}</section>`);
     tekst(root, `<p>Elk algoritme doet telkens hetzelfde: neem het <b>eerste</b> pad uit de frontier en werk het uit. Het enige verschil is <b>hoe je de frontier sorteert</b>.</p>
       <h2>Uniform cost: sorteer op g</h2>
-      <p>Uniform cost neemt altijd het pad dat tot nu toe het minst gekost heeft. Speel het af en let op b en c.</p>`);
+      <p>Uniform cost neemt altijd het pad dat tot nu toe het minst gekost heeft. Speel het af en let op b en c. De gekleurde knopen in de graaf staan in de frontier. Groen is net toegevoegd.</p>`);
     const stop = zoekVenster(root, DRIE, { waarde: 'g' });
     tekst(root, `<p>Het resultaat is juist: <code>SadG</code> met kost ${kostVan(DRIE, 'SadG')} is het goedkoopste pad. Maar uniform cost werkte eerst <code>Sab</code> en <code>Sabc</code> uit. Die lopen weg van G en dan dood.</p>
       <p>Hoe komt dat? Uniform cost kijkt enkel <b>achteruit</b>, naar wat je al betaald hebt. Het weet niet waar G ligt.</p>

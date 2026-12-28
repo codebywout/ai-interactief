@@ -7,14 +7,14 @@ const randen = g => g.randen.map(r => [r[0], r[1], +r.slice(2)]);
 const buren = (g, x) => randen(g).flatMap(([a, b, c]) => a === x ? [[b, c]] : b === x ? [[a, c]] : []).sort((p, q) => p[0] < q[0] ? -1 : 1);
 const kost = (g, pad) => [...pad].slice(1).reduce((s, x, i) => s + buren(g, pad[i]).find(b => b[0] === x)[1], 0);
 
-/* o.punt(x) en o.rand(ab) geven een klasse; o.h overschrijft de getoonde heuristiek */
+/* o.punt(x) en o.rand(ab) geven een klasse; o.h overschrijft de getoonde heuristiek, o.bij(x) de tekst bij een knoop */
 function graafSvg(g, o = {}) {
   const P = g.punten, h = o.h || g.h, xs = Object.values(P).map(p => p[0]), ys = Object.values(P).map(p => p[1]);
   const b = Math.max(...xs) + 40, hoog = Math.max(...ys) + 34;
   let uit = '';
   for (const [x, y] of randen(g)) uit += `<line class="rand ${o.rand?.(x + y) || ''}" x1="${P[x][0]}" y1="${P[x][1]}" x2="${P[y][0]}" y2="${P[y][1]}"/>`;
   for (const [x, y, c] of randen(g)) uit += `<text class="gewicht" x="${(P[x][0] + P[y][0]) / 2}" y="${(P[x][1] + P[y][1]) / 2}">${twee(c)}</text>`;
-  for (const x in P) uit += `<g class="punt ${o.punt?.(x) || ''}" transform="translate(${P[x]})"><circle r="17"/><text>${x}</text>${h ? `<text class="hw" x="17" y="-20">${h[x]}</text>` : ''}</g>`;
+  for (const x in P) uit += `<g class="punt ${o.punt?.(x) || ''}" transform="translate(${P[x]})"><circle r="17"/><text>${x}</text>${h ? `<text class="hw" x="${o.bij ? 20 : 17}" y="${o.bij ? -27 : -20}">${o.bij ? o.bij(x) : h[x]}</text>` : ''}</g>`;
   return `<svg class="beeld gewogen" style="max-width:${b}px" viewBox="0 0 ${b} ${hoog}" role="img" aria-label="Graaf met kosten${h ? ' en heuristic' : ''}">${uit}</svg>`;
 }
 /* randen die op een pad liggen */

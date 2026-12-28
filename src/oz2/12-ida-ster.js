@@ -49,7 +49,7 @@
       kn.get(s.p).cls = klaar ? 'doel' : 'nu';
       for (const [p, n] of kn) { const a = kost(OPG, p), h = OPG.h[p.at(-1)]; n.tekst = [p.at(-1), `${a}+${h}=${a + h}`]; if (s.p.startsWith(p)) n.lijn = 'pad'; }
       toonBoom(b.beeld('boom'), boomSvg(pl, kn, { schaal: 1.25 }));
-      b.beeld('graaf').innerHTML = graafSvg(OPG, { rand: opPad(s.p), punt: x => x === s.p.at(-1) ? (klaar ? 'doel' : 'nu') : s.p.includes(x) ? 'op' : '' });
+      b.beeld('graaf').innerHTML = graafSvg(OPG, { rand: opPad(s.p), ...zoekStand({ nu: s.p, klaar, wacht: klaar ? [] : [...kn].filter(([, n]) => n.cls === 'wacht').map(([p]) => p), weg: s.kids.filter(k => !k.ok).map(k => k.p), v: f, naam: 'f', h: OPG.h, is: '=' }) }); naamblokjes(b.beeld('graaf'));
       b.zet(rijen(i));
     }, 2200);
   }

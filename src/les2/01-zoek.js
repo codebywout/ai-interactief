@@ -47,7 +47,8 @@ function zoekDemo(root, soort) {
     st.slice(0, i).filter(t => t.grens === s.grens).forEach(t => zet(t.pad, 'klaar'));
     s.frontier.forEach(p => zet(p, 'wacht')); s.kids.forEach(p => zet(p, 'nieuw')); zet(s.pad, 'nu'); if (s.klaar) zet(s.klaar, 'doel');
     toonBoom(b.beeld('boom'), boomSvg(pl, kn, { hk: ucs ? 38 : 30, min: 430 }));
-    b.beeld('graaf').innerHTML = gerichteGraaf(g, { pad: actief, punt: x => x === actief.at(-1) ? (s.klaar ? 'doel' : 'nu') : actief.includes(x) ? 'op' : '' });
+    const stand = zoekStand({ nu: actief, klaar: s.klaar, wacht: (s.na || s.frontier).filter(p => p !== actief), nieuw: s.kids, v: ucs ? p => padKost(g, p) : null, naam: 'g' });
+    b.beeld('graaf').innerHTML = gerichteGraaf(g, { pad: actief, ...stand, bij: ucs ? stand.bij : null }); naamblokjes(b.beeld('graaf'));
     b.kop.querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', +k.dataset.n === s.grens));
     b.zet(rijen(i));
   }, soort === 'id' ? 1300 : 2200);
