@@ -18,7 +18,8 @@ deel(3, 4, 'a-ster', 'A* search', {
     add(root, `<section class="vak">${tabel(['Strategie', 'Gevonden pad', 'Kost', 'Uitgewerkte paden'], ['g', 'h', 'f'].map((s, i) => { const p = gevonden(DRIE, { waarde: s }), k = kostVan(DRIE, p); return [['Uniform cost', 'Greedy', 'A*'][i], `<code>${p}</code>`, [k, k === 6 ? 'ok' : ''], n(s)]; }))}</section>`);
     tekst(root, `<p>A* vindt het goedkoopste pad, net zoals uniform cost. En het verspilt geen werk aan b en c.</p>
       <h2>Van Arad naar Boekarest</h2>
-      <p>Nu op de grote kaart. Terugkeren mag hier ook, zoals in het boek. Zulke paden krijgen een hoge f en belanden vanzelf achteraan.</p>`);
+      <p>Nu op de grote kaart. Terugkeren mag hier ook, zoals in het boek. Zulke paden krijgen een hoge f en belanden vanzelf achteraan.</p>
+      <p>De gekleurde steden op de kaart staan in de frontier, met hun f. Groen is net toegevoegd. Leiden er meer paden naar dezelfde stad, dan zie je de laagste f.</p>`);
     const stop = zoekVenster(root, ROEMENIE, { waarde: 'f', start: 'A', doel: 'B' });
     tekst(root, `<p>Let op stap 4. Boekarest komt in de frontier via Fagaras, met f = 450. Toch stopt A* niet. Pitesti staat op 417, dus er kan nog een weg van 417 mijl zijn. A* werkt eerst Pitesti uit en vindt de weg van 418.</p>
       <p>Timisoara (447) en Zerind (449) werkt A* nooit uit. Uniform cost doet dat wel.</p>

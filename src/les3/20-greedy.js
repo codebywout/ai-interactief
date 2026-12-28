@@ -11,7 +11,7 @@ deel(3, 3, 'greedy', 'Greedy search', {
     const stop0 = zoekVenster(root, DRIE, { waarde: 'h' });
     tekst(root, `<p>Greedy laat b en c links liggen: die hebben een hoge h. Dat is winst. Maar het kiest e, want h(e) = 1 is lager dan h(d) = 2. Dat de stap naar e <b>8</b> kost, ziet het niet. Het vindt <code>SaeG</code> met kost ${kostVan(DRIE, 'SaeG')}, terwijl <code>SadG</code> maar ${kostVan(DRIE, 'SadG')} kost.</p>
       <h2>Van Arad naar Boekarest</h2>
-      <p>Bij elke stad staat h, de straight-line distance naar Boekarest.</p>`);
+      <p>Bij elke stad staat h, de straight-line distance naar Boekarest. De gekleurde steden staan in de frontier. Groen is net toegevoegd.</p>`);
     const stop = zoekVenster(root, ROEMENIE, { waarde: 'h', start: 'A', doel: 'B' });
     const a = kostVan(ROEMENIE, 'ASFB'), b = kostVan(ROEMENIE, 'ASRPB');
     tekst(root, `<p>Dat gaat snel: greedy werkt geen enkele stad uit die niet op het gevonden pad ligt. Maar de weg is ${a} mijl, en via Rimnicu Vilcea en Pitesti kan het in ${b}. In Sibiu koos greedy voor Fagaras (h = ${ROEMENIE.h.F}) in plaats van Rimnicu Vilcea (h = ${ROEMENIE.h.R}). Dat Fagaras ${kost(ROEMENIE, 'SF')} mijl ver ligt en Rimnicu Vilcea maar ${kost(ROEMENIE, 'SR')}, telde niet mee.</p>

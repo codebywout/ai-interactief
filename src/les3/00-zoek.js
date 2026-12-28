@@ -37,6 +37,14 @@ const gevonden = (g, o) => zoekPaden(g, o).at(-1)?.klaar || '';
 
 /* Tekst in een knoop van de zoekboom */
 const knoopTekst = (g, p, waarde) => waarde === 'f' ? `${kostVan(g, p)}+${g.h[p.at(-1)]}=${WAARDE.f(g, p)}` : `${WAARDE[waarde](g, p)}`;
+/* Zet een blokje achter de naam van elke stad met klasse vol. De breedte hangt van het lettertype af, dus meten we ze. */
+function naamblokjes(el) {
+  [...el.querySelectorAll('.vol .stadnaam')].map(t => [t, t.getBBox()]).forEach(([t, r]) => {
+    const v = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    Object.entries({ class: 'blokje', x: r.x - 4, y: r.y - 1, width: r.width + 8, height: r.height + 2, rx: 4 }).forEach(([k, w]) => v.setAttribute(k, w));
+    t.before(v);
+  });
+}
 /* Speelbare zoekdemo. o: opties van zoekPaden. Geeft een stopfunctie terug. */
 function zoekVenster(root, g, o = {}) {
   const { waarde = 'f', start = 'S', doel = 'G' } = o, kaart = opKaart(g), v = p => WAARDE[waarde](g, p), best = echteKost(g, doel)[start], st = zoekPaden(g, o);
@@ -61,7 +69,10 @@ function zoekVenster(root, g, o = {}) {
     if (s.klaar) zet(s.klaar, 'doel');
     toonBoom(b.beeld('boom'), boomSvg(pl, kn, { min: kaart ? Math.min(pl.breed, 700) : 0, schaal: 1.35 }));
     const punt = x => x === nu.at(-1) ? (s.klaar ? 'doel nu' : 'nu') : nu.includes(x) ? 'op' : '';
-    if (kaart) toonBoom(b.beeld('graaf'), kaartSvg(g, { pad: nu, punt, bij: x => waarde === 'g' ? '' : g.h[x] })); else b.beeld('graaf').innerHTML = gerichteGraaf(g, { pad: nu, punt, h: waarde === 'g' ? null : g.h });
+    /* Op de kaart krijgt elke stad in de frontier de kleur en het getal uit de regel Frontier. Leiden er meer paden naartoe, dan telt het beste. */
+    const wacht = {}; (s.klaar ? s.frontier.filter(p => p !== s.pad) : s.na).forEach(p => { const x = p.at(-1); if (!(x in wacht) || v(p) < v(wacht[x])) wacht[x] = p; });
+    const stad = x => x === nu.at(-1) ? `${punt(x)} vol` : wacht[x] ? `vol ${s.kids.includes(wacht[x]) ? 'nieuw' : 'kan'}` : punt(x), getal = x => x === nu.at(-1) ? v(nu) : wacht[x] ? v(wacht[x]) : waarde === 'g' ? '' : `h=${g.h[x]}`;
+    if (kaart) toonBoom(b.beeld('graaf'), kaartSvg(g, { pad: nu, punt: stad, bij: getal })), naamblokjes(b.beeld('graaf')); else b.beeld('graaf').innerHTML = gerichteGraaf(g, { pad: nu, punt, h: waarde === 'g' ? null : g.h });
     b.zet(rijen(i));
   }, 2600);
 }
