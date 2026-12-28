@@ -4,18 +4,23 @@ deel(3, 7, 'optimaal', 'Waarom A* het beste pad vindt', {
   bron: 'Russell &amp; Norvig §3.5.2 · Slides 03',
   bouw(root) {
     tekst(root, `<h2>Eerst met getallen</h2>
-      <p>Neem de graaf uit deel 5, met h(M) = 20. Dat is admissible, want de echte kost vanaf M is 30. S is uitgewerkt en er wachten twee paden:</p>`);
+      <p>Neem de graaf uit deel 5. Er zijn twee paden naar G: <code>SMG</code> kost <b>40</b> en <code>SG</code> kost <b>45</b>. A* moet dus <code>SMG</code> vinden.</p>
+      <p>Stel dat h(M) = 20. Dat is admissible, want in werkelijkheid kost het vanaf M nog 30. Na de eerste stap staan deze twee paden in de frontier:</p>`);
     const om = { ...OMWEG, h: { ...OMWEG.h, M: 20 } };
-    add(root, `<section class="vak"><div class="twee"><div>${gerichteGraaf(om, { h: om.h, punt: x => x === 'M' ? 'op' : x === 'G' ? 'doel' : '' })}</div><div>${tabel(['Pad', 'g + h = f'], [['<code>SM</code>', knoopTekst(om, 'SM', 'f').replace('=', ' = ').replace('+', ' + ')], ['<code>SG</code>, het dure pad', '45 + 0 = 45']])}</div></div></section>`);
-    tekst(root, `<p>Het dure pad staat al in de frontier. Kan het voorgaan? Nee:</p>
-      <ul><li>Het goede pad kost 40. <code>SM</code> is er een stuk van, en h schat niet te hoog. Dus is f van <code>SM</code> <b>hoogstens 40</b>.</li><li>Het dure pad kost 45. In het doel is h = 0, dus f is daar <b>precies 45</b>.</li></ul>
-      <p>Zolang het goede pad niet af is, wacht er dus altijd een stuk van met een lagere f.</p>
+    add(root, `<section class="vak"><div class="twee"><div>${gerichteGraaf(om, { h: om.h, punt: x => x === 'M' ? 'op' : x === 'G' ? 'doel' : '' })}</div><div>${tabel(['Pad', 'g + h = f'], [['<code>SM</code>', knoopTekst(om, 'SM', 'f').replace('=', ' = ').replace('+', ' + ')], ['<code>SG</code>', '45 + 0 = 45']])}</div></div></section>`);
+    tekst(root, `<p>A* neemt telkens de laagste f:</p>
+      <ol><li>Eerst <code>SM</code>, met f = 30. Dat geeft het nieuwe pad <code>SMG</code>, met f = 40 + 0 = 40.</li><li>Dan <code>SMG</code>, want 40 is lager dan 45. Dat pad eindigt in G, dus A* stopt. Het heeft het goedkoopste pad gevonden.</li></ol>
+      <h2>Lukt dat voor elke admissible h?</h2>
+      <p>Ja. Vergelijk de f van beide paden in de frontier:</p>
+      <ul><li><b><code>SG</code> heeft altijd f = 45.</b> Dat pad is al in G, dus er valt niets meer te schatten.</li><li><b><code>SM</code> heeft f = 10 + h(M).</b> Een admissible h(M) is hoogstens 30, dus f is hoogstens 10 + 30 = 40.</li></ul>
+      <p>40 is lager dan 45. <code>SM</code> komt dus altijd voor <code>SG</code> aan de beurt, en daarna <code>SMG</code> ook.</p>
+      <p>Schat h te hoog, dan klopt dat niet meer. Met h(M) = 40 krijgt <code>SM</code> f = 50, en dan neemt A* eerst het dure pad <code>SG</code>.</p>
       <h2>Nu in het algemeen</h2>
       <p>In de search tree zijn er twee knopen met een doel: <b>A</b> is de beste oplossing en <b>B</b> een duurdere. We tonen dat A altijd voor B aan de beurt komt.</p>
       <p>De voorwaarden: h is admissible, elke stap kost minstens een klein bedrag ε &gt; 0, en elke knoop heeft eindig veel successors.</p>`);
     const fig = s => `<svg class="beeld bewijs" style="max-width:360px" viewBox="0 0 360 250" role="img" aria-label="Zoekboom met n op de weg naar A, en B in de frontier"><path class="driehoek" d="M180 26L30 224H330Z"/><path class="boog ${s >= 1 ? 'dik' : ''}" d="M180 26C150 70 130 90 122 120"/><path class="boog" style="stroke-dasharray:5 4" d="M122 120C100 160 84 176 74 196"/><path class="boog" d="M180 26C210 90 262 140 284 196"/>${[[180, 26, 'S', ''], [122, 120, 'n', s >= 1 ? 'nu' : ''], [74, 200, 'A', s >= 4 ? 'doel' : s >= 1 ? 'ok' : 'ok'], [284, 200, 'B', s === 4 ? 'fout' : s >= 0 ? 'op' : '']].map(([x, y, t, c]) => `<g class="punt ${c}" transform="translate(${x},${y})"><circle r="16"/><text>${t}</text></g>`).join('')}</svg>`;
     const stop = stapblad(root, [
-      { t: 'Stel dat <b>B</b> al in de frontier staat, zoals <code>SG</code> daarnet. Kan B voorgaan op A?' },
+      { t: 'Stel dat <b>B</b> al in de frontier staat, zoals <code>SG</code> daarnet. Kan B eerder aan de beurt komen dan A?' },
       { t: 'De weg naar A begint ook in S. Er staat dus altijd een knoop <b>n</b> van die weg in de frontier, zoals <code>SM</code> daarnet. Misschien is dat A zelf.' },
       { t: '<b>Stap 1.</b> f(n) ≤ f(A).', rest: tabel(['Redenering', 'Waarom', 'Daarnet'], [['f(n) = g(n) + h(n)', 'definitie', '10 + 20 = 30'], ['≤ g(n) + h*(n)', 'h is admissible', '10 + 30 = 40'], ['= g(A)', 'n ligt op de beste weg naar A', '40'], ['= f(A)', 'h(A) = 0 in een doel', '40']]) },
       { t: '<b>Stap 2.</b> f(A) &lt; f(B).', rest: tabel(['Redenering', 'Waarom', 'Daarnet'], [['g(A) &lt; g(B)', 'B is duurder', '40 &lt; 45'], ['f(A) &lt; f(B)', 'in een doel is h = 0, dus f = g', '40 &lt; 45']]) },
