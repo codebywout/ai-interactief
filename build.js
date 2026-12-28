@@ -17,7 +17,7 @@ function zittingScript(dir) {
   return `(() => {\n${files.map(f => `/* ---- ${dir}/${f} ---- */\n` + read(path.join(dir, f))).join('\n')}\n})();`;
 }
 
-const js = [read('iconen.js'), read('core.js'), read('vast.js'), read('bomen.js'), read('hulp.js'), read('les.js'), read('zoeken.js'), read('doolhof.js'), read('logica.js'), read('elimineer.js'), read('nn.js'), ...ZITTINGEN.map(zittingScript), 'App.init();'].join('\n\n');
+const js = [read('iconen.js'), read('core.js'), read('vast.js'), read('bomen.js'), read('hulp.js'), read('les.js'), read('zoeken.js'), read('doolhof.js'), read('logica.js'), read('elimineer.js'), read('nn.js'), read('zoekbalk.js'), ...ZITTINGEN.map(zittingScript), 'App.init();'].join('\n\n');
 if (js.includes('</script')) throw new Error('Een bronbestand bevat "</script": dat breekt de pagina.');
 
 const html = read('shell.html').replace('/*STYLES*/', () => read('ontwerp.css') + read('styles.css')).replace('/*SCRIPTS*/', () => js);

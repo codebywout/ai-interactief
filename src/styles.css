@@ -308,3 +308,21 @@ td.getal,th.getal{text-align:right;font-variant-numeric:tabular-nums}td.ok{backg
 @media(max-width:1080px){.doolvak{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.doolstand .bericht{min-height:104px}}@media(max-width:350px){.doolstand .bericht{min-height:126px}}
 @media(max-width:350px){.rit .bericht{min-height:158px}.ruim .bericht{min-height:136px}}
 .winst{min-height:1.5em}@media(max-width:700px){.winst{min-height:3.2em}}@media(max-width:350px){.winst{min-height:4.8em}}
+
+/* ---- zoekbalk ---- */
+#top{position:relative;z-index:15}#titel{flex:1}#zoek{flex:none}#zoekknop{display:none;width:var(--knop);padding:0;border:0;background:none}
+.zoekveld{position:relative;display:flex;align-items:center;width:280px}.zoekveld>.ico{position:absolute;left:10px;width:16px;height:16px;fill:var(--zacht);pointer-events:none}
+.zoekveld input{width:100%;height:var(--knop);padding:0 8px 0 34px;border:1px solid var(--veld);border-bottom-color:var(--veld-sterk);border-radius:var(--hoek-s);background:var(--vlak);color:var(--inkt);font:inherit;appearance:none;-webkit-appearance:none}.zoekveld input::placeholder{color:var(--zacht);opacity:1}
+.zoekveld .sluit{display:none;flex:none;width:var(--knop);padding:0;border:0;background:none}
+#uitslag{position:absolute;top:calc(100% - 6px);right:24px;width:min(520px,calc(100% - 48px));max-height:min(640px,calc(100dvh - 72px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--veld) transparent;padding:6px;border:1px solid var(--rand);border-radius:var(--hoek-m);background:var(--vlak);box-shadow:var(--diep-16)}
+#uitslag p{margin:4px 10px 6px;font-size:var(--t-mini);color:var(--zacht);overflow-wrap:anywhere}
+#uitslag a{display:grid;gap:1px;padding:8px 10px;border-radius:var(--hoek-s);color:var(--inkt);text-decoration:none;scroll-margin:6px}#uitslag a b{font-weight:600}#uitslag a span{font-size:var(--t-klein);line-height:1.4;color:var(--zacht);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}#uitslag small{font-size:var(--t-mini);color:var(--stam-d)}
+#uitslag a[aria-selected=true]{background:var(--zweef)}@media(hover:hover) and (pointer:fine){#uitslag a:hover{background:var(--zweef)}}
+#uitslag mark{background:var(--let-l);color:var(--let);border-radius:2px}::highlight(zoek){background-color:var(--let-l);color:var(--let)}
+@media(max-width:700px){
+  #zoekknop{display:inline-flex}.zoekveld{display:none}#zoek.open .zoekveld{display:flex;gap:4px;position:absolute;inset:0;width:auto;padding-inline:max(12px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right));background:var(--mica)}
+  .zoekveld>.ico{left:max(22px,calc(env(safe-area-inset-left) + 10px))}.zoekveld input{font-size:16px}.zoekveld .sluit{display:inline-flex}
+  .zoekveld input::-webkit-search-cancel-button{display:none}
+  #uitslag{top:100%;left:0;right:0;width:auto;max-height:calc(100dvh - 56px);border-width:1px 0;border-radius:0}
+}
+@media(max-height:480px){#uitslag{max-height:calc(100dvh - 48px)}}

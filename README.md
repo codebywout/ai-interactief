@@ -43,6 +43,7 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 | `src/hulp.js` | gedeeld vanaf oefenzitting 5: tabellen, stappen, vragen, schuifregelaars, Bayesiaanse netwerken en grafieken |
 | `src/elimineer.js` | variabele-eliminatie, voor oefenzitting 6 en 7 |
 | `src/nn.js` | speeltuin met een klein neuraal netwerk, voor oefenzitting 10 en 12 |
+| `src/zoekbalk.js` | zoekbalk rechtsboven: leest bij het eerste gebruik de tekst van alle pagina's en springt naar het gekozen stuk |
 | `src/ontwerp.css` | design system naar Fluent 2 (kleuren, maten, knoppen), licht en donker volgens het toestel |
 | `src/styles.css` | opmaak van de site, met de variabelen uit `ontwerp.css` |
 | `src/iconen.js` | symbolen |

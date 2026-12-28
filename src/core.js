@@ -114,6 +114,7 @@ const App = {
     menu.addEventListener('click', e => { if (e.target.closest('a')) this.menu(false); });
     addEventListener('keydown', e => { if (e.key === 'Escape') this.menu(false); });
     $('.skip').addEventListener('click', e => { e.preventDefault(); $('#app').focus(); });
+    Zoekbalk.init();
     addEventListener('hashchange', () => this.toon());
     this.toon();
   },
@@ -121,7 +122,7 @@ const App = {
     const menu = $('#menu');
     const [oid, tid] = location.hash.slice(1).split('/');
     const o = opgaven.find(x => x.id === oid) || opgaven[0], tab = o.tabs.find(t => t.id === tid) || o.tabs[0];
-    this.opruimen?.();
+    this.opruimen?.(); this.hier = `${o.id}/${tab.id}`;
     document.title = `${tab.titel} · ${o.titel}`;
     $('#titel').textContent = o.titel;
     $('#balk').innerHTML = o.tabs.map(t => `<a href="#${o.id}/${t.id}"${t === tab ? ' aria-current="page"' : ''}>${t.titel}</a>`).join('');
@@ -136,5 +137,6 @@ const App = {
     Vast.nieuw();
     this.opruimen = tab.bouw(app.firstElementChild);
     Vast.nu();
+    Zoekbalk.land();
   },
 };
