@@ -410,3 +410,12 @@ table.vol8{width:auto;margin-inline:auto}.vol8 .zelfde8 td{border-top-color:tran
 .piramide14{justify-items:center}.piramide14 button{justify-items:center;width:100%}.piramide14 button:nth-child(1){width:52%}.piramide14 button:nth-child(2){width:68%}.piramide14 button:nth-child(3){width:84%}
 .kamer14 rect{fill:none;stroke:var(--veld)}.kamer14 .muur rect{fill:var(--druk)}.kamer14 text{font-size:13px}.kamer14 .plek{font-weight:600;paint-order:stroke;stroke:var(--vlak);stroke-width:6px;stroke-linejoin:round}.kamer14 .weg{fill:none;stroke:var(--stam);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.kamer14 circle{fill:var(--stam)}.kamer14 .eind{fill:var(--goed)}.kamer14 .ding rect{fill:var(--let-l)}.kamer14 .ding text{fill:var(--let);font-weight:600}
 .takken .tak ul{margin:0;padding-left:18px}
+/* examenvragen */
+.vraag20>.spelkop{margin-bottom:8px}.vraag20>.spelvoet{margin-top:16px}
+.vraag20 .opgave20>:last-child{margin-bottom:0}.vraag20 ol{margin:0 0 8px;padding-left:1.5em}.deel20{margin-top:14px;padding-top:12px;border-top:1px solid var(--rand-zacht)}.deel20 [data-na]>*{margin-top:10px}.deel20 .bericht{min-height:0}.deel20 small{white-space:nowrap}
+.deel20 button.juist:disabled,.deel20 button.fout:disabled{opacity:1}
+.velden20{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px 16px}.velden20 label{display:flex;align-items:center;gap:8px}.velden20 span{flex:none;max-width:62%}.velden20 input{font-size:var(--t)}.velden20 input:disabled{opacity:1}.velden20 input.juist{border-color:var(--goed);background:var(--goed-l)}.velden20 input.fout{border-color:var(--laat);background:var(--laat-l)}
+.vak table.streep20{width:auto}.streep20 :is(th,td){vertical-align:middle}.streep20 button{min-width:44px}.streep20 button:disabled{opacity:1}.streep20 s{color:var(--zacht);text-decoration-thickness:2px}
+.vak table.veld20{width:auto;border-collapse:separate;border-spacing:3px}.veld20 td{padding:0;border:0}.veld20 button{width:44px;height:44px;padding:0}.veld20 button:disabled{opacity:1}.veld20 button.mist{border:2px dashed var(--goed)}.veld20 .muur{width:44px;height:44px;border-radius:var(--hoek-s);background:var(--veld-sterk)}
+.examen20{display:grid;gap:inherit}.vast20 :is(th,td){text-align:center;padding-inline:4px}.zelf20{margin-top:10px}[data-klok]{font-variant-numeric:tabular-nums}
+.deel20 .kader .schuif{background:none}

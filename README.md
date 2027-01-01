@@ -44,6 +44,7 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 | `src/oz4/` | oefenzitting 4 |
 | `src/oz5/` … `src/oz12/` | oefenzitting 5 tot 12 |
 | `src/extra/` | extra oefenzitting over kansrekenen (nummer 13 in het menu) |
+| `src/examen/` | examenvragen per onderwerp en een proefexamen (nummer 20 en 21 in het menu); `00-motor.js` kijkt na met giscorrectie en bewaart antwoorden in de browser, `05-bouwers.js` maakt vragen uit gegevens en berekent zelf het antwoord en de uitleg |
 | `src/hulp.js` | gedeeld vanaf oefenzitting 5: tabellen, stappen, vragen, schuifregelaars, Bayesiaanse netwerken en grafieken |
 | `src/elimineer.js` | variabele-eliminatie, voor oefenzitting 6 en 7 |
 | `src/nn.js` | speeltuin met een klein neuraal netwerk, voor oefenzitting 10 en 12 |
@@ -59,3 +60,7 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 
 1. Maak een bestand in `src/ozN/` dat `registerOpgave({ id, zitting, nr, titel, tabs })` oproept.
 2. Is het een nieuwe oefenzitting? Zet `'ozN'` dan in `ZITTINGEN` in `build.js`.
+
+## Een examenvraag toevoegen
+
+Zet de vraag in `src/examen/` bij het juiste `thema(…)`. Gebruik waar het kan een bouwer uit `05-bouwers.js`, bijvoorbeeld `boomvraag('boom3', [[[6, 3], [11, 7]], …])`: die berekent het antwoord zelf. Anders schrijf je `{ id, titel, html, delen }`, met delen zoals `wa(uitspraak, juist, uitleg)`, `vul(vraag, velden, punten, uitleg)` en `open(vraag, punten, modelantwoord)`. Elke `id` is uniek, want daaronder worden de antwoorden bewaard.
